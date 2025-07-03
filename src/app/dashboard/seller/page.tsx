@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -20,6 +20,9 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+
 
 const mockSellerProducts = [
     { id: '1', name: 'Handwoven Kente Scarf', price: 3500, status: 'Active', negotiable: false, stock: 15 },
@@ -450,6 +453,100 @@ export default function SellerHubPage() {
             </Tabs>
         </CardContent>
       </Card>
+
+      <div className="space-y-2 pt-8">
+        <h2 className="text-2xl font-bold font-headline">Customer Insights</h2>
+        <p className="text-muted-foreground">Understand your customers better to grow your business.</p>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Customer Feedback & Ratings</CardTitle>
+            <CardDescription>Your average rating is 4.8 out of 5 stars.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex items-center gap-4">
+              <Avatar>
+                <AvatarImage src="https://placehold.co/40x40.png" alt="Amina" />
+                <AvatarFallback>AY</AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold">Amina Yusuf</p>
+                  <div className="flex items-center gap-0.5 text-primary">
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 fill-primary" />
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">&quot;Incredible quality and fast shipping! Will definitely buy again.&quot;</p>
+              </div>
+            </div>
+            <Separator />
+            <div className="flex items-center gap-4">
+              <Avatar>
+                <AvatarImage src="https://placehold.co/40x40.png" alt="David" />
+                <AvatarFallback>DO</AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold">David Omondi</p>
+                  <div className="flex items-center gap-0.5 text-primary">
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 fill-primary" />
+                    <Star className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">&quot;The product was great, but the packaging could be better.&quot;</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Crown className="h-5 w-5 text-amber-500" /> Top Buyers</CardTitle>
+            <CardDescription>Your most loyal customers.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer</TableHead>
+                  <TableHead className="text-right">Spent</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <div className="font-medium">David Omondi</div>
+                    <div className="text-sm text-muted-foreground">david.o@example.com</div>
+                  </TableCell>
+                  <TableCell className="text-right">KES 24,300</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <div className="font-medium">Juma Khamis</div>
+                    <div className="text-sm text-muted-foreground">j.khamis@example.com</div>
+                  </TableCell>
+                  <TableCell className="text-right">KES 18,900</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <div className="font-medium">Fatima Ibrahim</div>
+                    <div className="text-sm text-muted-foreground">fatima.i@example.com</div>
+                  </TableCell>
+                  <TableCell className="text-right">KES 15,200</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
