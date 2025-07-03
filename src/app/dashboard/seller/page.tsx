@@ -1,7 +1,9 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -9,7 +11,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from '@/hooks/use-auth';
+import { differenceInDays, isAfter } from 'date-fns';
+import { Progress } from '@/components/ui/progress';
 
 const mockSellerProducts = [
     { id: '1', name: 'Handwoven Kente Scarf', price: 3500, status: 'Active', negotiable: false, stock: 15 },
@@ -23,6 +28,67 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } =
   'Out of Stock': 'outline',
 };
 
+function SubscriptionStatusCard() {
+    const { user } = useAuth();
+
+    if (!user) {
+        return null;
+    }
+
+    const endDate = user.subscriptionEndDate ? new Date(user.subscriptionEndDate) : null;
+    const isActive = endDate && isAfter(endDate, new Date());
+    const daysRemaining = endDate ? differenceInDays(endDate, new Date()) : 0;
+    const progress = Math.max(0, (daysRemaining / 30) * 100);
+
+    let statusComponent;
+
+    if (isActive) {
+        statusComponent = (
+            <div className="space-y-4">
+                <div className='flex items-center justify-between'>
+                    <Badge>Active</Badge>
+                    <p className="text-sm font-medium">{daysRemaining} days remaining</p>
+                </div>
+                <Progress value={progress} className="h-2" />
+                <p className="text-sm text-muted-foreground">Your seller account is active. You can list and manage products.</p>
+            </div>
+        );
+    } else if (endDate) { // Expired
+        statusComponent = (
+            <div className="space-y-4 text-center md:text-left">
+                <Badge variant="destructive">Expired</Badge>
+                <p className="font-medium">Your subscription has expired.</p>
+                <p className="text-sm text-muted-foreground">Please renew your subscription to continue selling products.</p>
+                <Button asChild>
+                    <Link href="/sell">Renew Now</Link>
+                </Button>
+            </div>
+        );
+    } else { // Never subscribed
+         statusComponent = (
+            <div className="space-y-4 text-center md:text-left">
+                <Badge variant="secondary">Inactive</Badge>
+                <p className="font-medium">You do not have an active subscription.</p>
+                <p className="text-sm text-muted-foreground">Subscribe to start listing and selling your products.</p>
+                <Button asChild>
+                    <Link href="/sell">Subscribe Now</Link>
+                </Button>
+            </div>
+        );
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><CalendarClock className="h-5 w-5" />Subscription Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {statusComponent}
+            </CardContent>
+        </Card>
+    )
+}
+
 export default function SellerHubPage() {
   return (
     <div className="space-y-8">
@@ -35,6 +101,8 @@ export default function SellerHubPage() {
           </Link>
         </Button>
       </div>
+
+      <SubscriptionStatusCard />
       
       <div className="grid gap-6 md:grid-cols-3">
         <Card>

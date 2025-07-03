@@ -19,7 +19,7 @@ type User = {
     bankName?: string;
     bankAccountNumber?: string;
   };
-  hasPaidFee?: boolean;
+  subscriptionEndDate?: string;
 };
 
 type AuthState = {
@@ -45,7 +45,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (storedAuth === 'true' && storedUser) {
         const userObject = JSON.parse(storedUser);
          if (userObject.email) {
-            userObject.hasPaidFee = userObject.hasPaidFee || false;
             setIsLoggedIn(true);
             setUser(userObject);
          }
@@ -83,7 +82,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const userToSave: User = { 
         name: userData.name,
         email: userData.email,
-        hasPaidFee: false, // Explicitly reset for a new user
     };
     
     setIsLoggedIn(true);

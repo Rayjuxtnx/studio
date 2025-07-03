@@ -4,8 +4,9 @@ import { AddProductForm } from './add-product-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
-import { Rocket, ShieldCheck, BarChart } from 'lucide-react';
+import { Rocket, ShieldCheck, BarChart, Gem } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { addDays, isAfter } from 'date-fns';
 
 export default function SellPage() {
   const { user, updateUser } = useAuth();
@@ -13,7 +14,8 @@ export default function SellPage() {
   const handlePayment = () => {
     // In a real app, this would trigger a payment flow.
     // For this demo, we'll just update the user's status.
-    updateUser({ hasPaidFee: true });
+    const newEndDate = addDays(new Date(), 30);
+    updateUser({ subscriptionEndDate: newEndDate.toISOString() });
   };
 
   if (!user) {
@@ -27,18 +29,20 @@ export default function SellPage() {
       </div>
     );
   }
+  
+  const isSubscribed = user.subscriptionEndDate && isAfter(new Date(user.subscriptionEndDate), new Date());
 
-  // If the user hasn't paid, show the payment gateway.
-  if (!user.hasPaidFee) {
+  // If the user hasn't paid or subscription is expired, show the payment gateway.
+  if (!isSubscribed) {
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-2xl mx-auto">
           <Card>
             <CardHeader className="text-center">
-              <Rocket className="mx-auto h-12 w-12 text-primary mb-4" />
-              <CardTitle className="font-headline text-3xl">Unlock Your Seller Account</CardTitle>
+              <Gem className="mx-auto h-12 w-12 text-primary mb-4" />
+              <CardTitle className="font-headline text-3xl">Activate Your Seller Account</CardTitle>
               <CardDescription>
-                A one-time fee gives you lifetime access to sell your products and our powerful seller tools.
+                A monthly subscription keeps your account active and gives you access to powerful seller tools.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -66,7 +70,7 @@ export default function SellPage() {
                 </div>
               </div>
               <Button size="lg" className="w-full" onClick={handlePayment}>
-                Pay KES 1,000 to Continue
+                Pay KES 500 / month
               </Button>
             </CardContent>
           </Card>
