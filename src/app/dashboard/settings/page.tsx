@@ -81,6 +81,7 @@ export default function SettingsPage() {
     const [name, setName] = React.useState(user?.name || '');
     const [instructions, setInstructions] = React.useState('');
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+    const [mobileNumber, setMobileNumber] = React.useState('');
 
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -88,6 +89,7 @@ export default function SettingsPage() {
         if (user) {
             setName(user.name);
             setImagePreview(user.image || null);
+            setMobileNumber(user.mobileNumber || '');
         }
         try {
             const savedInstructions = localStorage.getItem('deliveryInstructions');
@@ -141,6 +143,14 @@ export default function SettingsPage() {
                 variant: 'destructive',
             });
         }
+    };
+    
+    const handleSaveMobileNumber = () => {
+        updateUser({ mobileNumber });
+        toast({
+            title: 'Success!',
+            description: 'Your mobile money number has been saved.',
+        });
     };
 
     return (
@@ -282,10 +292,16 @@ export default function SettingsPage() {
                                             <Label htmlFor="mobile-number">Mobile Money Number</Label>
                                              <div className="flex items-center gap-2">
                                                 <Phone className="h-4 w-4 text-muted-foreground" />
-                                                <Input id="mobile-number" type="tel" placeholder="+254 712 345 678" />
+                                                <Input 
+                                                    id="mobile-number" 
+                                                    type="tel" 
+                                                    placeholder="+254 712 345 678"
+                                                    value={mobileNumber}
+                                                    onChange={(e) => setMobileNumber(e.target.value)}
+                                                />
                                             </div>
                                         </div>
-                                         <Button className="w-full">Save Mobile Number</Button>
+                                         <Button className="w-full" onClick={handleSaveMobileNumber}>Save Mobile Number</Button>
                                          <p className="text-xs text-muted-foreground text-center">e.g., M-Pesa, MTN Mobile Money, Airtel Money.</p>
                                     </div>
                                 </TabsContent>

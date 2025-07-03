@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 type User = {
   name: string;
   image?: string;
+  mobileNumber?: string;
 };
 
 type AuthState = {
