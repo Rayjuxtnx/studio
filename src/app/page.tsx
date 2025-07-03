@@ -3,15 +3,24 @@
 import { Button } from '@/components/ui/button';
 import { ProductCard } from '@/components/product-card';
 import Link from 'next/link';
-import { mockProducts } from '@/lib/products';
 import { useProducts } from '@/hooks/use-products';
-
-const featuredProducts = mockProducts.slice(0, 4);
+import * as React from 'react';
 
 export default function Home() {
   const { products } = useProducts();
-  const newArrivals = products.slice(0, 4);
-  const artAndHome = products.filter(p => p.category === 'Art' || p.category === 'Home Decor').slice(0, 4);
+  
+  const topOnMarket = React.useMemo(() => {
+    return [...products].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 4);
+  }, [products]);
+
+  const newArrivals = React.useMemo(() => {
+     // Assuming newest products are at the start of the array
+    return products.slice(0, 4);
+  }, [products]);
+
+  const artAndHome = React.useMemo(() => {
+    return products.filter(p => p.category === 'Art' || p.category === 'Home Decor').slice(0, 4);
+  }, [products]);
 
   return (
     <>
@@ -29,11 +38,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="featured" className="py-16">
+      <section id="top-on-market" className="py-16">
         <div className="container mx-auto px-4">
-          <h2 className="font-headline text-3xl font-bold text-center mb-10">Featured Products</h2>
+          <h2 className="font-headline text-3xl font-bold text-center mb-10">Top on The Market</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {featuredProducts.map((product) => (
+            {topOnMarket.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

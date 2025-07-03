@@ -11,6 +11,8 @@ export const mockProducts: Product[] = [
     category: 'Fashion',
     sellerId: 'seller_adjoa_creations',
     sellerName: 'Adjoa Creations',
+    rating: 4.8,
+    reviewCount: 180,
   },
   {
     id: '2',
@@ -23,6 +25,8 @@ export const mockProducts: Product[] = [
     negotiable: true,
     sellerId: 'seller_maasai_mara_gems',
     sellerName: 'Maasai Mara Gems',
+    rating: 4.9,
+    reviewCount: 250,
   },
   {
     id: '3',
@@ -34,6 +38,8 @@ export const mockProducts: Product[] = [
     category: 'Groceries',
     sellerId: 'seller_yirgacheffe_gold',
     sellerName: 'Yirgacheffe Gold',
+    rating: 4.7,
+    reviewCount: 120,
   },
   {
     id: '4',
@@ -46,6 +52,8 @@ export const mockProducts: Product[] = [
     negotiable: true,
     sellerId: 'seller_makonde_artistry',
     sellerName: 'Makonde Artistry',
+    rating: 4.9,
+    reviewCount: 45,
   },
   {
     id: '5',
@@ -57,6 +65,8 @@ export const mockProducts: Product[] = [
     category: 'Fashion',
     sellerId: 'seller_adire_avenue',
     sellerName: 'Adire Avenue',
+    rating: 4.5,
+    reviewCount: 88,
   },
   {
     id: '6',
@@ -68,6 +78,8 @@ export const mockProducts: Product[] = [
     category: 'Footwear',
     sellerId: 'seller_marrakech_souk',
     sellerName: 'Marrakech Souk',
+    rating: 4.6,
+    reviewCount: 165,
   },
    {
     id: '7',
@@ -79,6 +91,8 @@ export const mockProducts: Product[] = [
     category: 'Home Decor',
     sellerId: 'seller_kigali_weavers',
     sellerName: 'Kigali Weavers',
+    rating: 4.9,
+    reviewCount: 95,
   },
    {
     id: '8',
@@ -90,6 +104,8 @@ export const mockProducts: Product[] = [
     category: 'Groceries',
     sellerId: 'seller_cederberg_teas',
     sellerName: 'Cederberg Teas',
+    rating: 4.8,
+    reviewCount: 210,
   },
    {
     id: '9',
@@ -101,6 +117,8 @@ export const mockProducts: Product[] = [
     category: 'Groceries',
     sellerId: 'seller_dakar_spices',
     sellerName: 'Dakar Spices',
+    rating: 4.7,
+    reviewCount: 300,
   },
   {
     id: '10',
@@ -112,6 +130,8 @@ export const mockProducts: Product[] = [
     category: 'Art',
     sellerId: 'seller_harare_sculptors',
     sellerName: 'Harare Sculptors',
+    rating: 5.0,
+    reviewCount: 30,
   },
   {
     id: '11',
@@ -123,6 +143,8 @@ export const mockProducts: Product[] = [
     category: 'Home Decor',
     sellerId: 'seller_nile_textiles',
     sellerName: 'Nile Textiles',
+    rating: 4.8,
+    reviewCount: 190,
   },
   {
     id: '12',
@@ -134,5 +156,7 @@ export const mockProducts: Product[] = [
     category: 'Fashion',
     sellerId: 'seller_kampala_crafts',
     sellerName: 'Kampala Crafts',
+    rating: 4.6,
+    reviewCount: 77,
   },
 ];
