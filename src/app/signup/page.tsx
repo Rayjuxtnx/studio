@@ -27,9 +27,9 @@ export default function SignUpPage() {
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
   return (
-    <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden bg-black">
+    <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden">
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-[url('https://placehold.co/1920x1080.png')]"
+          className="absolute inset-0 bg-cover bg-center bg-auth-background"
           data-ai-hint="office desk"
         >
           <div className="absolute inset-0 bg-black/50" />
