@@ -60,6 +60,7 @@ export default function DashboardLayout({
     { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
     { href: '/dashboard/spending', label: 'Spending', icon: AreaChart },
     { href: '/dashboard/rewards', label: 'Rewards', icon: Medal },
+    { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 
   const programMenuItems = [
@@ -126,14 +127,6 @@ export default function DashboardLayout({
         </SidebarContent>
         <SidebarFooter className="mt-auto">
           <SidebarMenu>
-            <SidebarMenuItem>
-              <Link href="/dashboard/settings">
-                 <SidebarMenuButton tooltip="Settings" isActive={pathname === '/dashboard/settings'}>
-                    <Settings />
-                    <span>Settings</span>
-                  </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
             <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Logout" onClick={logout}>
                     <LogOut />
