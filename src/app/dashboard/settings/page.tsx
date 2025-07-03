@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote } from 'lucide-react';
+import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -182,7 +182,7 @@ export default function SettingsPage() {
 
     return (
         <div className="space-y-8">
-            <h1 className="text-3xl font-bold font-headline">Account Settings</h1>
+            <h1 className="text-3xl font-bold font-headline">My Profile & Settings</h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 <div className="lg:col-span-2 space-y-8">
                     {/* Personal Information */}
@@ -229,21 +229,10 @@ export default function SettingsPage() {
                                     <p className="text-xs text-muted-foreground pl-6">Email cannot be changed.</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="phone">Phone Number</Label>
+                                    <Label htmlFor="userId">Unique ID</Label>
                                     <div className="flex items-center gap-2">
-                                        <Select name="country-code">
-                                            <SelectTrigger className="w-[180px]">
-                                                <SelectValue placeholder="Country Code" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {africanCountries.map((country) => (
-                                                    <SelectItem key={country.value} value={country.dialCode}>
-                                                        {country.name} ({country.dialCode})
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <Input id="phone" type="tel" placeholder="712 345 678" className="flex-1" />
+                                        <Fingerprint className="h-4 w-4 text-muted-foreground" />
+                                        <Input id="userId" disabled value={user?.id || ''} />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
@@ -335,6 +324,24 @@ export default function SettingsPage() {
                                 </TabsContent>
                             </Tabs>
                              <Button onClick={handleSavePayoutInfo} className="mt-4">Save Payout Info</Button>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><LifeBuoy className="h-5 w-5" /> Support</CardTitle>
+                            <CardDescription>Need help? Reach out to our team.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Button className="w-full" onClick={() => {
+                                toast({
+                                    title: 'Coming Soon!',
+                                    description: 'Live chat with our support team will be available shortly.',
+                                });
+                            }}>
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                Chat with Admin
+                            </Button>
                         </CardContent>
                     </Card>
                 </div>

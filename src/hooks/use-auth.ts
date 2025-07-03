@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 type User = {
+  id: string;
   name: string;
   email: string;
   image?: string;
@@ -45,6 +46,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (storedAuth === 'true' && storedUser) {
         const userObject = JSON.parse(storedUser);
          if (userObject.email) {
+            if (!userObject.id) {
+                userObject.id = `user_${Date.now().toString().slice(-6)}`;
+                localStorage.setItem('user', JSON.stringify(userObject));
+            }
             setIsLoggedIn(true);
             setUser(userObject);
          }
@@ -80,6 +85,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     // For a new user, ensure we start with a clean slate.
     const userToSave: User = { 
+        id: `user_${Date.now().toString().slice(-6)}`,
         name: userData.name,
         email: userData.email,
     };
