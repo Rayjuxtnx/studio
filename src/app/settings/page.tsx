@@ -16,9 +16,20 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { africanCountries } from '@/lib/countries';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 export default function SettingsPage() {
-    const { user, updateUser } = useAuth();
+    const { user, updateUser, logout } = useAuth();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
 
@@ -133,6 +144,15 @@ export default function SettingsPage() {
                 variant: 'destructive',
             });
         }
+    };
+
+    const handleDeleteAccount = () => {
+        toast({
+            title: 'Account Deleted',
+            description: 'Your account has been successfully deleted.',
+            variant: 'destructive',
+        });
+        logout(true);
     };
 
     return (
@@ -349,10 +369,32 @@ export default function SettingsPage() {
                             <CardDescription>Manage your account data and status.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                             <Button variant="destructive" className="w-full">
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Delete Account
-                             </Button>
+                             <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                     <Button variant="destructive" className="w-full">
+                                        <Trash2 className="mr-2 h-4 w-4" />
+                                        Delete Account
+                                     </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete your
+                                            account and remove your data from our servers.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction
+                                            onClick={handleDeleteAccount}
+                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                        >
+                                            Delete
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
                              <p className="text-xs text-muted-foreground mt-2 text-center">This action is permanent and cannot be undone.</p>
                         </CardContent>
                     </Card>
