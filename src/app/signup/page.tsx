@@ -8,10 +8,14 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/hooks/use-auth';
 import Link from 'next/link';
+import { africanCountries } from '@/lib/countries';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function SignUpPage() {
   const { login } = useAuth();
   const [name, setName] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,6 +23,8 @@ export default function SignUpPage() {
     // For this demo, we'll just log them in.
     login({ name: name || 'New User' });
   };
+
+  const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
   return (
     <div className="flex items-center justify-center py-12 px-4">
@@ -31,10 +37,10 @@ export default function SignUpPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
-              <Input 
-                id="name" 
-                placeholder="Enter your full name" 
-                required 
+              <Input
+                id="name"
+                placeholder="Enter your full name"
+                required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -44,8 +50,55 @@ export default function SignUpPage() {
               <Input id="email" type="email" placeholder="m@example.com" required />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="phone">Phone Number</Label>
+              <Input id="phone" type="tel" placeholder="+254 712 345 678" required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="country">Country</Label>
+              <Select required>
+                <SelectTrigger id="country">
+                  <SelectValue placeholder="Select your country" />
+                </SelectTrigger>
+                <SelectContent>
+                  {africanCountries.map((country) => (
+                    <SelectItem key={country.value} value={country.value}>
+                      {country.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2 relative">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required />
+              <Input id="password" type={showPassword ? 'text' : 'password'} required placeholder="Enter your password" />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 bottom-1 h-7 w-7"
+                onClick={togglePasswordVisibility}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </Button>
+            </div>
+            <div className="space-y-2 relative">
+              <Label htmlFor="confirm-password">Confirm Password</Label>
+              <Input id="confirm-password" type={showPassword ? 'text' : 'password'} required placeholder="Confirm your password" />
+            </div>
+            <div className="items-top flex space-x-2">
+              <Checkbox id="terms" required />
+              <div className="grid gap-1.5 leading-none">
+                <label
+                  htmlFor="terms"
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                >
+                  I agree to the{' '}
+                  <Link href="/terms" className="underline hover:text-primary">
+                    Terms and Conditions
+                  </Link>
+                </label>
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="role">I am a...</Label>
