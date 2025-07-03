@@ -8,12 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert } from 'lucide-react';
+import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const africanCountries = [
     { value: 'dz', name: 'Algeria' },
@@ -238,28 +239,57 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="lg:col-span-1 space-y-8">
-                    {/* Payment Method */}
+                    {/* Payment Methods */}
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><CreditCard className="h-5 w-5" /> Payment Method</CardTitle>
-                            <CardDescription>Add a debit/credit card for faster checkout.</CardDescription>
+                            <CardTitle>Payment Methods</CardTitle>
+                            <CardDescription>Manage your saved payment methods for faster checkout.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
-                           <div className="space-y-2">
-                               <Label htmlFor="card-number">Card Number</Label>
-                               <Input id="card-number" placeholder="**** **** **** 1234" />
-                           </div>
-                           <div className="grid grid-cols-2 gap-4">
-                               <div className="space-y-2">
-                                   <Label htmlFor="expiry">Expiry</Label>
-                                   <Input id="expiry" placeholder="MM/YY" />
-                               </div>
-                               <div className="space-y-2">
-                                   <Label htmlFor="cvc">CVC</Label>
-                                   <Input id="cvc" placeholder="123" />
-                               </div>
-                           </div>
-                           <Button className="w-full">Add Card</Button>
+                        <CardContent>
+                            <Tabs defaultValue="card">
+                                <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="card">
+                                        <CreditCard className="h-4 w-4 mr-2" />
+                                        Card
+                                    </TabsTrigger>
+                                    <TabsTrigger value="mobile_money">
+                                        <Smartphone className="h-4 w-4 mr-2" />
+                                        Mobile Money
+                                    </TabsTrigger>
+                                </TabsList>
+                                <TabsContent value="card" className="mt-4">
+                                     <div className="space-y-4">
+                                       <div className="space-y-2">
+                                           <Label htmlFor="card-number">Card Number</Label>
+                                           <Input id="card-number" placeholder="**** **** **** 1234" />
+                                       </div>
+                                       <div className="grid grid-cols-2 gap-4">
+                                           <div className="space-y-2">
+                                               <Label htmlFor="expiry">Expiry</Label>
+                                               <Input id="expiry" placeholder="MM/YY" />
+                                           </div>
+                                           <div className="space-y-2">
+                                               <Label htmlFor="cvc">CVC</Label>
+                                               <Input id="cvc" placeholder="123" />
+                                           </div>
+                                       </div>
+                                       <Button className="w-full">Save Card</Button>
+                                    </div>
+                                </TabsContent>
+                                <TabsContent value="mobile_money" className="mt-4">
+                                    <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="mobile-number">Mobile Money Number</Label>
+                                             <div className="flex items-center gap-2">
+                                                <Phone className="h-4 w-4 text-muted-foreground" />
+                                                <Input id="mobile-number" type="tel" placeholder="+254 712 345 678" />
+                                            </div>
+                                        </div>
+                                         <Button className="w-full">Save Mobile Number</Button>
+                                         <p className="text-xs text-muted-foreground text-center">e.g., M-Pesa, MTN Mobile Money, Airtel Money.</p>
+                                    </div>
+                                </TabsContent>
+                            </Tabs>
                         </CardContent>
                     </Card>
 
