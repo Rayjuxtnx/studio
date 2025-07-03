@@ -15,63 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-const africanCountries = [
-    { value: 'dz', name: 'Algeria' },
-    { value: 'ao', name: 'Angola' },
-    { value: 'bj', name: 'Benin' },
-    { value: 'bw', name: 'Botswana' },
-    { value: 'bf', name: 'Burkina Faso' },
-    { value: 'bi', name: 'Burundi' },
-    { value: 'cv', name: 'Cabo Verde' },
-    { value: 'cm', name: 'Cameroon' },
-    { value: 'cf', name: 'Central African Republic' },
-    { value: 'td', name: 'Chad' },
-    { value: 'km', name: 'Comoros' },
-    { value: 'cg', name: 'Congo (Brazzaville)' },
-    { value: 'cd', name: 'Congo (DRC)' },
-    { value: 'ci', name: 'Côte d\'Ivoire' },
-    { value: 'dj', name: 'Djibouti' },
-    { value: 'eg', name: 'Egypt' },
-    { value: 'gq', name: 'Equatorial Guinea' },
-    { value: 'er', name: 'Eritrea' },
-    { value: 'sz', name: 'Eswatini' },
-    { value: 'et', name: 'Ethiopia' },
-    { value: 'ga', name: 'Gabon' },
-    { value: 'gm', name: 'Gambia' },
-    { value: 'gh', name: 'Ghana' },
-    { value: 'gn', name: 'Guinea' },
-    { value: 'gw', name: 'Guinea-Bissau' },
-    { value: 'ke', name: 'Kenya' },
-    { value: 'ls', name: 'Lesotho' },
-    { value: 'lr', name: 'Liberia' },
-    { value: 'ly', name: 'Libya' },
-    { value: 'mg', name: 'Madagascar' },
-    { value: 'mw', name: 'Malawi' },
-    { value: 'ml', name: 'Mali' },
-    { value: 'mr', name: 'Mauritania' },
-    { value: 'mu', name: 'Mauritius' },
-    { value: 'ma', name: 'Morocco' },
-    { value: 'mz', name: 'Mozambique' },
-    { value: 'na', name: 'Namibia' },
-    { value: 'ne', name: 'Niger' },
-    { value: 'ng', name: 'Nigeria' },
-    { value: 'rw', name: 'Rwanda' },
-    { value: 'st', name: 'Sao Tome and Principe' },
-    { value: 'sn', name: 'Senegal' },
-    { value: 'sc', name: 'Seychelles' },
-    { value: 'sl', name: 'Sierra Leone' },
-    { value: 'so', name: 'Somalia' },
-    { value: 'za', name: 'South Africa' },
-    { value: 'ss', name: 'South Sudan' },
-    { value: 'sd', name: 'Sudan' },
-    { value: 'tz', name: 'Tanzania' },
-    { value: 'tg', name: 'Togo' },
-    { value: 'tn', name: 'Tunisia' },
-    { value: 'ug', name: 'Uganda' },
-    { value: 'zm', name: 'Zambia' },
-    { value: 'zw', name: 'Zimbabwe' },
-];
+import { africanCountries } from '@/lib/countries';
 
 export default function SettingsPage() {
     const { user, updateUser } = useAuth();
@@ -242,8 +186,19 @@ export default function SettingsPage() {
                                 <div className="space-y-2">
                                     <Label htmlFor="phone">Phone Number</Label>
                                     <div className="flex items-center gap-2">
-                                        <Phone className="h-4 w-4 text-muted-foreground" />
-                                        <Input id="phone" type="tel" placeholder="+254 712 345 678" />
+                                        <Select name="country-code">
+                                            <SelectTrigger className="w-[180px]">
+                                                <SelectValue placeholder="Country Code" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {africanCountries.map((country) => (
+                                                    <SelectItem key={country.value} value={country.dialCode}>
+                                                        {country.name} ({country.dialCode})
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Input id="phone" type="tel" placeholder="712 345 678" className="flex-1" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
