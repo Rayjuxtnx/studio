@@ -7,4 +7,5 @@ export type Product = {
   category: string;
   'data-ai-hint'?: string;
   negotiable?: boolean;
+  sellerName: string;
 };

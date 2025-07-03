@@ -63,6 +63,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-lg font-headline font-semibold mb-2 line-clamp-2">{product.name}</CardTitle>
         <p className="text-muted-foreground text-sm">{product.category}</p>
+        {product.sellerName && <p className="text-xs text-muted-foreground mt-1">By {product.sellerName}</p>}
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between items-center">
         <div className="flex flex-col items-start">

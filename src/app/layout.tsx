@@ -7,6 +7,7 @@ import { CartProvider } from '@/hooks/use-cart';
 import { AuthProvider } from '@/hooks/use-auth';
 import { WishlistProvider } from '@/hooks/use-wishlist';
 import { ThemeProvider } from '@/components/theme-provider';
+import { ProductsProvider } from '@/hooks/use-products';
 
 export const metadata: Metadata = {
   title: 'Shop Za Africa',
@@ -36,16 +37,18 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AuthProvider>
-            <CartProvider>
-              <WishlistProvider>
-                <div className="min-h-screen flex flex-col">
-                  <Header />
-                  <main className="flex-grow">{children}</main>
-                  <Footer />
-                </div>
-                <Toaster />
-              </WishlistProvider>
-            </CartProvider>
+            <ProductsProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  <div className="min-h-screen flex flex-col">
+                    <Header />
+                    <main className="flex-grow">{children}</main>
+                    <Footer />
+                  </div>
+                  <Toaster />
+                </WishlistProvider>
+              </CartProvider>
+            </ProductsProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>
