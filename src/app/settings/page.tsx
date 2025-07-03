@@ -186,8 +186,19 @@ export default function SettingsPage() {
                                 <div className="space-y-2">
                                     <Label htmlFor="phone">Phone Number</Label>
                                     <div className="flex items-center gap-2">
-                                        <Phone className="h-4 w-4 text-muted-foreground" />
-                                        <Input id="phone" type="tel" placeholder="+254 712 345 678" />
+                                        <Select name="country-code">
+                                            <SelectTrigger className="w-[180px]">
+                                                <SelectValue placeholder="Country Code" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {africanCountries.map((country) => (
+                                                    <SelectItem key={country.value} value={country.dialCode}>
+                                                        {country.name} ({country.dialCode})
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Input id="phone" type="tel" placeholder="712 345 678" className="flex-1" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">

@@ -51,7 +51,21 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
-              <Input id="phone" type="tel" placeholder="+254 712 345 678" required />
+              <div className="flex items-center gap-2">
+                <Select name="country-code" required>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Country Code" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {africanCountries.map((country) => (
+                      <SelectItem key={country.value} value={country.dialCode}>
+                        {country.name} ({country.dialCode})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input id="phone" type="tel" placeholder="712 345 678" required className="flex-1" />
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="country">Country</Label>
