@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -8,6 +9,7 @@ type AuthState = {
   login: (userData: { name: string }) => void;
   logout: () => void;
   user: { name: string } | null;
+  updateUser: (newUserData: Partial<{ name: string }>) => void;
 };
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
@@ -53,8 +55,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     router.push('/login');
   };
+  
+  const updateUser = (newUserData: Partial<{ name: string }>) => {
+    if (isLoggedIn && user) {
+      const updatedUser = { ...user, ...newUserData };
+      setUser(updatedUser);
+      try {
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+      } catch (error) {
+        // Silently fail on localStorage access error
+      }
+    }
+  };
 
-  const value = { isLoggedIn, login, logout, user };
+  const value = { isLoggedIn, login, logout, user, updateUser };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };

@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
 import { Trash2, Home, PlusCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const mockAddresses = [
     // This array is intentionally empty to reflect a new user's dashboard.
@@ -25,7 +27,51 @@ const mockAddresses = [
 ]
 
 export default function SettingsPage() {
-    const { user } = useAuth();
+    const { user, updateUser } = useAuth();
+    const { toast } = useToast();
+
+    const [name, setName] = React.useState(user?.name || '');
+    const [instructions, setInstructions] = React.useState('');
+
+    React.useEffect(() => {
+        if (user) {
+            setName(user.name);
+        }
+        try {
+            const savedInstructions = localStorage.getItem('deliveryInstructions');
+            if (savedInstructions) {
+                setInstructions(savedInstructions);
+            }
+        } catch (error) {
+            // Silently fail on localStorage access error
+        }
+    }, [user]);
+
+    const handleSavePersonalInfo = () => {
+        if (name.trim()) {
+            updateUser({ name });
+            toast({
+                title: 'Success!',
+                description: 'Your personal information has been updated.',
+            });
+        }
+    };
+
+    const handleSaveInstructions = () => {
+        try {
+            localStorage.setItem('deliveryInstructions', instructions);
+            toast({
+                title: 'Success!',
+                description: 'Your delivery instructions have been saved.',
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Could not save instructions.',
+                variant: 'destructive',
+            });
+        }
+    };
 
     return (
         <div className="space-y-8">
@@ -40,14 +86,18 @@ export default function SettingsPage() {
                         <CardContent className="space-y-4">
                             <div className="space-y-2">
                                 <Label htmlFor="name">Full Name</Label>
-                                <Input id="name" defaultValue={user?.name} />
+                                <Input 
+                                    id="name" 
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="email">Email Address</Label>
                                 <Input id="email" type="email" placeholder="e.g., user@example.com" disabled />
                                 <p className="text-xs text-muted-foreground">Email cannot be changed.</p>
                             </div>
-                            <Button>Save Changes</Button>
+                            <Button onClick={handleSavePersonalInfo}>Save Changes</Button>
                         </CardContent>
                     </Card>
                     <Card>
@@ -56,8 +106,12 @@ export default function SettingsPage() {
                             <CardDescription>Add notes for the delivery person.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <Textarea placeholder="e.g., Leave the package at the reception." />
-                            <Button>Save Instructions</Button>
+                            <Textarea 
+                                placeholder="e.g., Leave the package at the reception." 
+                                value={instructions}
+                                onChange={(e) => setInstructions(e.target.value)}
+                            />
+                            <Button onClick={handleSaveInstructions}>Save Instructions</Button>
                         </CardContent>
                     </Card>
                 </div>
