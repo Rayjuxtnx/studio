@@ -8,34 +8,31 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, Home, PlusCircle } from 'lucide-react';
+import { Trash2, Home, PlusCircle, User, Moon, Sun, MonitorSmartphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useTheme } from 'next-themes';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const mockAddresses = [
     // This array is intentionally empty to reflect a new user's dashboard.
-    // Example structure:
-    /*
-    {
-        id: '1',
-        label: 'Home',
-        address: '123 Main St, Parklands',
-        city: 'Nairobi',
-        country: 'Kenya',
-        isDefault: true,
-    }
-    */
 ]
 
 export default function SettingsPage() {
     const { user, updateUser } = useAuth();
     const { toast } = useToast();
+    const { theme, setTheme } = useTheme();
 
     const [name, setName] = React.useState(user?.name || '');
     const [instructions, setInstructions] = React.useState('');
+    const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
 
     React.useEffect(() => {
         if (user) {
             setName(user.name);
+            setImagePreview(user.image || null);
         }
         try {
             const savedInstructions = localStorage.getItem('deliveryInstructions');
@@ -46,6 +43,23 @@ export default function SettingsPage() {
             // Silently fail on localStorage access error
         }
     }, [user]);
+    
+    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const dataUrl = reader.result as string;
+                setImagePreview(dataUrl);
+                updateUser({ image: dataUrl });
+                toast({
+                    title: 'Success!',
+                    description: 'Your profile picture has been updated.',
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     const handleSavePersonalInfo = () => {
         if (name.trim()) {
@@ -80,10 +94,29 @@ export default function SettingsPage() {
                 <div className="lg:col-span-2 space-y-8">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Personal Information</CardTitle>
-                            <CardDescription>Update your personal details here.</CardDescription>
+                            <CardTitle>Profile</CardTitle>
+                            <CardDescription>This is how others will see you on the site.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-6">
+                             <div className="flex items-center gap-6">
+                                <Avatar className="h-24 w-24">
+                                    <AvatarImage src={imagePreview || ''} alt={user?.name} />
+                                    <AvatarFallback>
+                                        <User className="h-12 w-12" />
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div className="space-y-2">
+                                    <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        className="hidden"
+                                        accept="image/png, image/jpeg"
+                                        onChange={handleImageChange}
+                                    />
+                                    <Button onClick={() => fileInputRef.current?.click()}>Change Photo</Button>
+                                    <p className="text-xs text-muted-foreground">PNG or JPG. 1MB max.</p>
+                                </div>
+                            </div>
                             <div className="space-y-2">
                                 <Label htmlFor="name">Full Name</Label>
                                 <Input 
@@ -115,7 +148,32 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
                 </div>
-                <div className="lg:col-span-1">
+                <div className="lg:col-span-1 space-y-8">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Theme</CardTitle>
+                            <CardDescription>Select your preferred color scheme.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <RadioGroup value={theme} onValueChange={setTheme} className="space-y-1">
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="light" id="light" />
+                                    <Sun className="h-4 w-4" />
+                                    <span>Light</span>
+                                </Label>
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="dark" id="dark" />
+                                    <Moon className="h-4 w-4" />
+                                    <span>Dark</span>
+                                </Label>
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="system" id="system" />
+                                    <MonitorSmartphone className="h-4 w-4" />
+                                    <span>System</span>
+                                </Label>
+                            </RadioGroup>
+                        </CardContent>
+                    </Card>
                     <Card>
                         <CardHeader>
                             <CardTitle>Shipping Addresses</CardTitle>
@@ -129,10 +187,10 @@ export default function SettingsPage() {
                                 </div>
                              ) : (
                                 mockAddresses.map(addr => (
-                                    <div key={addr.id} className="border rounded-md p-4 relative">
-                                        <p className="font-semibold">{addr.label} {addr.isDefault && <span className="text-xs text-primary font-normal">(Default)</span>}</p>
-                                        <p className="text-sm text-muted-foreground">{addr.address}</p>
-                                        <p className="text-sm text-muted-foreground">{addr.city}, {addr.country}</p>
+                                    <div key={(addr as any).id} className="border rounded-md p-4 relative">
+                                        <p className="font-semibold">{(addr as any).label} {(addr as any).isDefault && <span className="text-xs text-primary font-normal">(Default)</span>}</p>
+                                        <p className="text-sm text-muted-foreground">{(addr as any).address}</p>
+                                        <p className="text-sm text-muted-foreground">{(addr as any).city}, {(addr as any).country}</p>
                                         <div className="absolute top-2 right-2 flex gap-1">
                                             <Button variant="ghost" size="icon" className="h-7 w-7"><Trash2 className="h-4 w-4 text-destructive" /></Button>
                                         </div>

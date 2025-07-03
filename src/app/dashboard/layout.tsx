@@ -33,6 +33,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default function DashboardLayout({
   children,
@@ -141,7 +142,12 @@ export default function DashboardLayout({
           <SidebarTrigger />
            <div className="flex items-center gap-4">
               <span className="text-sm capitalize">Welcome, {user?.name}!</span>
-              <User/>
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={user?.image} />
+                <AvatarFallback>
+                    {user?.name?.charAt(0) || <User className="h-4 w-4" />}
+                </AvatarFallback>
+            </Avatar>
            </div>
         </header>
         <div className="p-4 md:p-8">{children}</div>

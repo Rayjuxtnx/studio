@@ -4,19 +4,24 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 
+type User = {
+  name: string;
+  image?: string;
+};
+
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: { name: string }) => void;
+  login: (userData: User) => void;
   logout: () => void;
-  user: { name: string } | null;
-  updateUser: (newUserData: Partial<{ name: string }>) => void;
+  user: User | null;
+  updateUser: (newUserData: Partial<User>) => void;
 };
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
-  const [user, setUser] = React.useState<{ name: string } | null>(null);
+  const [user, setUser] = React.useState<User | null>(null);
   const router = useRouter();
 
   React.useEffect(() => {
@@ -32,7 +37,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
-  const login = (userData: {name: string}) => {
+  const login = (userData: User) => {
     setIsLoggedIn(true);
     setUser(userData);
     try {
@@ -56,7 +61,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     router.push('/login');
   };
   
-  const updateUser = (newUserData: Partial<{ name: string }>) => {
+  const updateUser = (newUserData: Partial<User>) => {
     if (isLoggedIn && user) {
       const updatedUser = { ...user, ...newUserData };
       setUser(updatedUser);
