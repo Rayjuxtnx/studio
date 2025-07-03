@@ -27,6 +27,11 @@ import { cn } from '@/lib/utils';
 import { useProducts } from '@/hooks/use-products';
 import { useOrders } from '@/hooks/use-orders';
 import type { Order } from '@/lib/types';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } = {
@@ -181,8 +186,12 @@ export default function SellerHubPage() {
     const { user } = useAuth();
     const { products } = useProducts();
     const { orders } = useOrders();
+    const { toast } = useToast();
+    const [advanceAmount, setAdvanceAmount] = React.useState('');
 
     const PLATFORM_FEE_PERCENTAGE = 0.03;
+    const ADVANCE_FEE_RATE = 0.05; // 5% fee
+    const MAX_ADVANCE_PERCENTAGE = 0.8; // 80% of pending
 
     const [sellerOrders, myProducts, salesData, financials] = React.useMemo(() => {
         if (!user || !orders || !products) {
@@ -211,7 +220,6 @@ export default function SellerHubPage() {
             const orderValue = order.items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
             const sellerEarning = orderValue * (1 - PLATFORM_FEE_PERCENTAGE);
             
-            // This is a simplified logic. A real app would have more complex rules for pending payouts.
             if (order.status === 'Completed') {
                 currentBalance += sellerEarning;
             } else { 
@@ -249,11 +257,33 @@ export default function SellerHubPage() {
 
     const recentOrdersForTable = sellerOrders.map(o => ({
       id: o.id,
-      customerName: 'Valued Customer', // In a real app, this would come from the order data.
+      customerName: 'Valued Customer',
       date: new Date(o.date).toLocaleDateString(),
       total: o.subtotal,
       status: o.status,
     }));
+
+    const maxAdvance = financials.pendingBalance * MAX_ADVANCE_PERCENTAGE;
+    const advanceAmountNum = parseFloat(advanceAmount) || 0;
+    const advanceFee = advanceAmountNum * ADVANCE_FEE_RATE;
+    const receivedAmount = advanceAmountNum - advanceFee;
+
+    const handleRequestAdvance = () => {
+        if (advanceAmountNum <= 0) {
+            toast({ title: "Invalid Amount", description: "Please enter a valid amount.", variant: "destructive" });
+            return;
+        }
+        if (advanceAmountNum > maxAdvance) {
+            toast({ title: "Amount Too High", description: `You can request an advance of up to KES ${maxAdvance.toLocaleString()}.`, variant: "destructive" });
+            return;
+        }
+
+        toast({
+            title: "Advance Request Submitted!",
+            description: `Your request for KES ${advanceAmountNum.toLocaleString()} has been submitted for processing.`
+        });
+        setAdvanceAmount('');
+    }
 
   return (
     <div className="space-y-8">
@@ -269,7 +299,6 @@ export default function SellerHubPage() {
 
       <SubscriptionStatusCard />
       
-      {/* Sales Overview Section */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="lg:col-span-2">
             <CardHeader className="relative flex-row items-start">
@@ -306,7 +335,6 @@ export default function SellerHubPage() {
         </Card>
       </div>
 
-      {/* Earnings & Payouts */}
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Earnings &amp; Payouts</CardTitle>
@@ -335,10 +363,68 @@ export default function SellerHubPage() {
                     Manage Payout Settings
                 </Link>
             </Button>
+            <Dialog onOpenChange={(open) => !open && setAdvanceAmount('')}>
+                <DialogTrigger asChild>
+                    <Button variant="secondary" disabled={financials.pendingBalance <= 0}>
+                        <DollarSign className="mr-2 h-4 w-4" />
+                        Request Advance
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[480px]">
+                    <DialogHeader>
+                        <DialogTitle className="font-headline">Request Payout Advance</DialogTitle>
+                        <DialogDescription>
+                            Get cash now based on your pending payouts. This can help you manage your cash flow while waiting for orders to complete.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <Alert>
+                            <Info className="h-4 w-4" />
+                            <AlertTitle>How it Works</AlertTitle>
+                            <AlertDescription>
+                                You can request an advance of up to <b>{MAX_ADVANCE_PERCENTAGE * 100}%</b> of your pending balance (<b>KES {maxAdvance.toLocaleString()}</b>). A flat <b>{ADVANCE_FEE_RATE * 100}%</b> service fee will be applied to the advance amount.
+                            </AlertDescription>
+                        </Alert>
+                        <div className="space-y-2">
+                            <Label htmlFor="advance-amount">How much would you like to request?</Label>
+                            <Input 
+                                id="advance-amount" 
+                                type="number" 
+                                placeholder={`e.g., ${Math.floor(maxAdvance / 2)}`}
+                                value={advanceAmount}
+                                onChange={(e) => setAdvanceAmount(e.target.value)}
+                            />
+                        </div>
+                        {advanceAmountNum > 0 && (
+                            <Card className="bg-muted/50">
+                                <CardContent className="p-4 space-y-2 text-sm">
+                                    <div className="flex justify-between">
+                                        <span>Requested Advance:</span>
+                                        <span className="font-medium">KES {advanceAmountNum.toLocaleString()}</span>
+                                    </div>
+                                     <div className="flex justify-between text-destructive">
+                                        <span>- {ADVANCE_FEE_RATE * 100}% Service Fee:</span>
+                                        <span className="font-medium">KES {advanceFee.toLocaleString()}</span>
+                                    </div>
+                                    <Separator />
+                                    <div className="flex justify-between font-bold">
+                                        <span>You will receive:</span>
+                                        <span>KES {receivedAmount.toLocaleString()}</span>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </div>
+                    <DialogFooter>
+                        <Button onClick={handleRequestAdvance} disabled={advanceAmountNum <= 0 || advanceAmountNum > maxAdvance}>
+                            Confirm & Request Advance
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </CardFooter>
       </Card>
       
-      {/* Sales Trend and more stats */}
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="lg:col-span-3">
           <CardHeader>
