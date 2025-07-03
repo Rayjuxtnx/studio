@@ -34,6 +34,26 @@ const setUsersInStorage = (users: User[]) => {
     }
 }
 
+const getDeletedUsersFromStorage = (): string[] => {
+    if (typeof window === 'undefined') return [];
+    try {
+        const deletedUsers = localStorage.getItem('deletedUsers');
+        return deletedUsers ? JSON.parse(deletedUsers) : [];
+    } catch (error) {
+        return [];
+    }
+};
+
+const setDeletedUsersInStorage = (deletedUsers: string[]) => {
+    if (typeof window === 'undefined') return;
+    try {
+        localStorage.setItem('deletedUsers', JSON.stringify(deletedUsers));
+    } catch (error) {
+        console.warn('Error writing deleted users to localStorage', error);
+    }
+};
+
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
   const [user, setUser] = React.useState<User | null>(null);
@@ -47,8 +67,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (storedAuth === 'true' && storedUser) {
         const userObject = JSON.parse(storedUser);
          if (userObject.email) {
-            setIsLoggedIn(true);
-            setUser(userObject);
+            const deletedUsers = getDeletedUsersFromStorage();
+            if (!deletedUsers.includes(userObject.email.toLowerCase())) {
+                setIsLoggedIn(true);
+                setUser(userObject);
+            } else {
+                // Clean up if a deleted user is somehow still logged in
+                 logout();
+            }
          }
       }
     } catch (error) {
@@ -57,6 +83,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = (userData: { email: string; name?: string; role?: User['role'] }, isNewUser: boolean = false) => {
+    const deletedUsers = getDeletedUsersFromStorage();
+    if (deletedUsers.includes(userData.email.toLowerCase())) {
+        toast({
+            title: 'Account Deleted',
+            description: 'This account has been permanently deleted and cannot be accessed or re-registered.',
+            variant: 'destructive',
+        });
+        return;
+    }
+      
     const users = getUsersFromStorage();
     const existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
 
@@ -100,22 +136,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = (isDeletion: boolean = false) => {
-    if (isDeletion) {
+    if (isDeletion && user) {
         try {
-            const storedUserRaw = localStorage.getItem('currentUser');
-            if (storedUserRaw) {
-                const storedUser = JSON.parse(storedUserRaw);
-                if (storedUser.email) {
-                    const deletedUsersRaw = localStorage.getItem('deletedUsers');
-                    const deletedUsers = deletedUsersRaw ? JSON.parse(deletedUsersRaw) : [];
-                    if (!deletedUsers.includes(storedUser.email)) {
-                        deletedUsers.push(storedUser.email);
-                    }
-                    localStorage.setItem('deletedUsers', JSON.stringify(deletedUsers));
-                }
+            // Add to deleted users list
+            const deletedUsers = getDeletedUsersFromStorage();
+            if (!deletedUsers.includes(user.email.toLowerCase())) {
+                deletedUsers.push(user.email.toLowerCase());
+                setDeletedUsersInStorage(deletedUsers);
             }
+            
+            // Remove from active users list
+            const allUsers = getUsersFromStorage();
+            const updatedUsers = allUsers.filter(u => u.id !== user.id);
+            setUsersInStorage(updatedUsers);
+
         } catch (error) {
-            // Silently fail
+            console.warn('Error during account deletion persistence', error);
         }
     }
 
