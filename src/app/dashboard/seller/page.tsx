@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -459,13 +459,13 @@ export default function SellerHubPage() {
         <p className="text-muted-foreground">Understand your customers better to grow your business.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-2 flex flex-col">
           <CardHeader>
-            <CardTitle>Customer Feedback & Ratings</CardTitle>
+            <CardTitle>Recent Reviews & Ratings</CardTitle>
             <CardDescription>Your average rating is 4.8 out of 5 stars.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center gap-4">
+          <CardContent className="flex-grow space-y-6">
+            <div className="flex items-start gap-4">
               <Avatar>
                 <AvatarImage src="https://placehold.co/40x40.png" alt="Amina" />
                 <AvatarFallback>AY</AvatarFallback>
@@ -482,10 +482,20 @@ export default function SellerHubPage() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">&quot;Incredible quality and fast shipping! Will definitely buy again.&quot;</p>
+                <div className="mt-2 flex items-center gap-2">
+                    <Button variant="ghost" size="sm">
+                        <CornerUpLeft className="mr-2 h-4 w-4" />
+                        Respond
+                    </Button>
+                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+                        <Flag className="mr-2 h-4 w-4" />
+                        Flag
+                    </Button>
+                </div>
               </div>
             </div>
             <Separator />
-            <div className="flex items-center gap-4">
+            <div className="flex items-start gap-4">
               <Avatar>
                 <AvatarImage src="https://placehold.co/40x40.png" alt="David" />
                 <AvatarFallback>DO</AvatarFallback>
@@ -502,9 +512,22 @@ export default function SellerHubPage() {
                   </div>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">&quot;The product was great, but the packaging could be better.&quot;</p>
+                <div className="mt-2 flex items-center gap-2">
+                    <Button variant="ghost" size="sm">
+                        <CornerUpLeft className="mr-2 h-4 w-4" />
+                        Respond
+                    </Button>
+                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+                        <Flag className="mr-2 h-4 w-4" />
+                        Flag
+                    </Button>
+                </div>
               </div>
             </div>
           </CardContent>
+          <CardFooter>
+            <Button variant="outline" className="w-full">View All Reviews</Button>
+          </CardFooter>
         </Card>
 
         <Card>
