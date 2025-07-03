@@ -1,5 +1,6 @@
 'use client';
 
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,21 +9,30 @@ import { Separator } from '@/components/ui/separator';
 import { useCart } from '@/hooks/use-cart';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CreditCard, Smartphone } from 'lucide-react';
+import { CreditCard, Smartphone, HandCoins } from 'lucide-react';
 import { useOrders } from '@/hooks/use-orders';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import type { Order } from '@/lib/types';
+import type { Order, UserLoan } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
+import { addDays, format } from 'date-fns';
 
 export default function CheckoutPage() {
   const { items, clearCart } = useCart();
   const { addOrder } = useOrders();
+  const { user, updateUser } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const [paymentMethod, setPaymentMethod] = React.useState<'card' | 'mobile_money' | 'loan'>('mobile_money');
 
   const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shippingFee = 500; // Example shipping fee
   const total = subtotal + shippingFee;
+
+  const LOAN_INTEREST_RATE = 0.10; // 10%
+  const loanRepaymentAmount = total * (1 + LOAN_INTEREST_RATE);
+  const loanDueDate = addDays(new Date(), 30);
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,21 +46,43 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!user) {
+        toast({ title: 'Not logged in', description: 'You must be logged in to check out.', variant: 'destructive' });
+        router.push('/login');
+        return;
+    }
+
     const newOrder: Order = {
       id: `ORD-${Date.now().toString().slice(-6)}`,
       date: new Date().toISOString(),
       items: items,
       subtotal: subtotal,
       status: 'Pending',
+      paymentMethod: paymentMethod,
     };
 
-    addOrder(newOrder);
+    if (paymentMethod === 'loan') {
+        const newLoan: UserLoan = {
+            orderId: newOrder.id,
+            amount: total,
+            dueDate: loanDueDate.toISOString(),
+            status: 'unpaid',
+        };
+        const updatedLoans = [...(user.loans || []), newLoan];
+        updateUser({ loans: updatedLoans });
 
-    toast({
-      title: 'Thank you for your order!',
-      description: `Your order #${newOrder.id} has been placed.`,
-    });
-    
+        toast({
+            title: 'Loan Approved!',
+            description: `Your order #${newOrder.id} has been placed with credit.`,
+        });
+    } else {
+         toast({
+            title: 'Thank you for your order!',
+            description: `Your order #${newOrder.id} has been placed.`,
+        });
+    }
+
+    addOrder(newOrder);
     clearCart();
     router.push('/dashboard/orders');
   };
@@ -97,7 +129,11 @@ export default function CheckoutPage() {
               <CardDescription>All transactions are secure and encrypted.</CardDescription>
             </CardHeader>
             <CardContent>
-              <RadioGroup defaultValue="mobile_money" className="space-y-4">
+              <RadioGroup 
+                value={paymentMethod} 
+                onValueChange={(value) => setPaymentMethod(value as any)}
+                className="space-y-4"
+              >
                 <Label className="flex items-center space-x-3 rounded-md border p-4 cursor-pointer">
                   <RadioGroupItem value="mobile_money" id="mobile_money" />
                   <Smartphone className="h-6 w-6 text-primary" />
@@ -108,7 +144,40 @@ export default function CheckoutPage() {
                   <CreditCard className="h-6 w-6 text-primary" />
                   <span className="font-medium">Credit/Debit Card</span>
                 </Label>
+                 <Label className="flex items-center space-x-3 rounded-md border p-4 cursor-pointer">
+                  <RadioGroupItem value="loan" id="loan" />
+                  <HandCoins className="h-6 w-6 text-primary" />
+                  <span className="font-medium">Pay with Loan</span>
+                </Label>
               </RadioGroup>
+               {paymentMethod === 'loan' && (
+                <Card className="mt-4 bg-muted/50 border-primary/50">
+                    <CardHeader>
+                        <CardTitle className="text-lg flex items-center gap-2">
+                            <HandCoins className="h-5 w-5" />
+                            Loan Terms
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-sm space-y-2">
+                        <div className="flex justify-between">
+                            <span>Loan Amount:</span>
+                            <span className="font-semibold">KES {total.toLocaleString()}</span>
+                        </div>
+                         <div className="flex justify-between">
+                            <span>Interest (10%):</span>
+                            <span className="font-semibold">KES {(total * LOAN_INTEREST_RATE).toLocaleString()}</span>
+                        </div>
+                        <Separator />
+                        <div className="flex justify-between font-bold">
+                            <span>Total Repayment:</span>
+                            <span>KES {loanRepaymentAmount.toLocaleString()}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground pt-2">
+                            You must repay the full amount by <span className="font-semibold">{format(loanDueDate, 'PPP')}</span>. By proceeding, you agree to our loan terms and conditions.
+                        </p>
+                    </CardContent>
+                </Card>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -147,7 +216,7 @@ export default function CheckoutPage() {
                 <p>KES {total.toLocaleString()}</p>
               </div>
               <Button type="submit" size="lg" className="w-full">
-                Pay KES {total.toLocaleString()}
+                {paymentMethod === 'loan' ? `Confirm Loan & Place Order` : `Pay KES ${total.toLocaleString()}`}
               </Button>
             </CardContent>
           </Card>

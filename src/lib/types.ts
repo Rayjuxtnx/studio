@@ -24,10 +24,18 @@ export type Order = {
   items: CartItem[];
   subtotal: number;
   status: 'Pending' | 'Shipped' | 'Completed' | 'Cancelled';
+  paymentMethod: 'card' | 'mobile_money' | 'loan';
+};
+
+export type UserLoan = {
+  orderId: string;
+  amount: number;
+  dueDate: string;
+  status: 'unpaid' | 'paid';
 };
 
 export type User = {
-  id: string;
+  id:string;
   name: string;
   email: string;
   role: 'buyer' | 'seller' | 'affiliate' | 'shylock';
@@ -44,4 +52,5 @@ export type User = {
     bankAccountNumber?: string;
   };
   subscriptionEndDate?: string;
+  loans?: UserLoan[];
 };
