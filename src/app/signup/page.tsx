@@ -27,11 +27,11 @@ export default function SignUpPage() {
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
   return (
-    <div className="flex items-center justify-center py-12 px-4">
-      <Card className="w-full max-w-md">
+    <div className="flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 bg-gradient-to-br from-primary/10 via-background to-accent/10">
+      <Card className="w-full max-w-md bg-card/50 backdrop-blur-lg border-border/30 shadow-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
-          <CardDescription>Join Shop Za Africa and start your journey.</CardDescription>
+          <CardDescription className="text-foreground/80">Join Shop Za Africa and start your journey.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -43,17 +43,18 @@ export default function SignUpPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                className="bg-background/50"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="m@example.com" required />
+              <Input id="email" type="email" placeholder="m@example.com" required className="bg-background/50"/>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <div className="flex items-center gap-2">
                 <Select name="country-code" required>
-                  <SelectTrigger className="w-[180px]">
+                  <SelectTrigger className="w-[180px] bg-background/50">
                     <SelectValue placeholder="Country Code" />
                   </SelectTrigger>
                   <SelectContent>
@@ -64,13 +65,13 @@ export default function SignUpPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                <Input id="phone" type="tel" placeholder="712 345 678" required className="flex-1" />
+                <Input id="phone" type="tel" placeholder="712 345 678" required className="flex-1 bg-background/50" />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="country">Country</Label>
               <Select required>
-                <SelectTrigger id="country">
+                <SelectTrigger id="country" className="bg-background/50">
                   <SelectValue placeholder="Select your country" />
                 </SelectTrigger>
                 <SelectContent>
@@ -84,12 +85,12 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2 relative">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type={showPassword ? 'text' : 'password'} required placeholder="Enter your password" />
+              <Input id="password" type={showPassword ? 'text' : 'password'} required placeholder="Enter your password" className="bg-background/50"/>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-1 bottom-1 h-7 w-7"
+                className="absolute right-1 bottom-1 h-7 w-7 text-foreground/70"
                 onClick={togglePasswordVisibility}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
@@ -98,7 +99,7 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2 relative">
               <Label htmlFor="confirm-password">Confirm Password</Label>
-              <Input id="confirm-password" type={showPassword ? 'text' : 'password'} required placeholder="Confirm your password" />
+              <Input id="confirm-password" type={showPassword ? 'text' : 'password'} required placeholder="Confirm your password" className="bg-background/50"/>
             </div>
             <div className="items-top flex space-x-2">
               <Checkbox id="terms" required />
@@ -117,7 +118,7 @@ export default function SignUpPage() {
             <div className="space-y-2">
               <Label htmlFor="role">I am a...</Label>
               <Select defaultValue="buyer">
-                <SelectTrigger id="role">
+                <SelectTrigger id="role" className="bg-background/50">
                   <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
                 <SelectContent>
