@@ -25,16 +25,27 @@ export default function LoginPage() {
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 bg-gradient-to-br from-primary/10 via-background to-accent/10">
-      <Card className="w-full max-w-sm bg-card/50 backdrop-blur-lg border-border/30 shadow-2xl">
+    <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden bg-black">
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-[url('https://placehold.co/1920x1080.png')]"
+        data-ai-hint="office desk"
+      >
+        <div className="absolute inset-0 bg-black/50" />
+      </div>
+
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <h1 className="text-8xl lg:text-9xl font-bold font-headline text-white/10 select-none blur-sm">Shop Za Africa</h1>
+      </div>
+      
+      <Card className="relative w-full max-w-sm bg-black/40 text-white backdrop-blur-lg border border-white/20 shadow-2xl">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-headline">Welcome Back!</CardTitle>
-          <CardDescription className="text-foreground/80">Log in to your Shop Za Africa account.</CardDescription>
+          <CardTitle className="text-2xl font-headline text-white">Welcome Back!</CardTitle>
+          <CardDescription className="text-white/80">Log in to your Shop Za Africa account.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-white/90">Email</Label>
               <Input 
                 id="email" 
                 type="email" 
@@ -42,26 +53,26 @@ export default function LoginPage() {
                 required 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-background/50"
+                className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"
               />
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className="text-white/90">Password</Label>
                 <Link
                   href="/forgot-password"
-                  className="text-sm underline hover:text-primary"
+                  className="text-sm text-white/80 underline hover:text-primary"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <Input id="password" type={showPassword ? 'text' : 'password'} required defaultValue="password" placeholder="Enter your password" className="bg-background/50" />
+                <Input id="password" type={showPassword ? 'text' : 'password'} required defaultValue="password" placeholder="Enter your password" className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary" />
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute right-1 bottom-1 h-7 w-7 text-foreground/70"
+                  className="absolute right-1 bottom-1 h-7 w-7 text-white/70 hover:text-white"
                   onClick={togglePasswordVisibility}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
@@ -73,7 +84,7 @@ export default function LoginPage() {
               Log In
             </Button>
           </form>
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-4 text-center text-sm text-white/80">
             Don&apos;t have an account?{' '}
             <Link href="/signup" className="underline hover:text-primary">
               Sign up
