@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -11,6 +11,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from '@/hooks/use-auth';
 import { differenceInDays, isAfter } from 'date-fns';
@@ -46,6 +47,21 @@ const chartConfig = {
     label: "Sales (KES)",
     color: "hsl(var(--primary))",
   },
+};
+
+const mockRecentOrders = [
+  { id: 'ORD-001', customerName: 'Juma Khamis', date: '2024-07-28', total: 3500, status: 'Shipped' },
+  { id: 'ORD-002', customerName: 'Amina Yusuf', date: '2024-07-28', total: 2800, status: 'Pending' },
+  { id: 'ORD-003', customerName: 'David Omondi', date: '2024-07-27', total: 9800, status: 'Completed' },
+  { id: 'ORD-004', customerName: 'Fatima Ibrahim', date: '2024-07-26', total: 2100, status: 'Completed' },
+  { id: 'ORD-005', customerName: 'Brian Mwangi', date: '2024-07-26', total: 5000, status: 'Pending' },
+];
+
+const orderStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
+  Pending: 'outline',
+  Shipped: 'secondary',
+  Completed: 'default',
+  Cancelled: 'destructive',
 };
 
 function SubscriptionStatusCard() {
@@ -107,6 +123,69 @@ function SubscriptionStatusCard() {
             </CardContent>
         </Card>
     )
+}
+
+function OrderTable({ orders }: { orders: typeof mockRecentOrders }) {
+  if (orders.length === 0) {
+    return <p className="text-center text-muted-foreground py-8">No orders in this category.</p>;
+  }
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Order ID</TableHead>
+          <TableHead>Customer</TableHead>
+          <TableHead>Date</TableHead>
+          <TableHead>Amount</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {orders.map((order) => (
+          <TableRow key={order.id}>
+            <TableCell className="font-medium">{order.id}</TableCell>
+            <TableCell>{order.customerName}</TableCell>
+            <TableCell>{order.date}</TableCell>
+            <TableCell>KES {order.total.toLocaleString()}</TableCell>
+            <TableCell>
+              <Badge variant={orderStatusVariantMap[order.status] || 'default'}>{order.status}</Badge>
+            </TableCell>
+            <TableCell className="text-right">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem>
+                    <EyeIcon className="mr-2 h-4 w-4" />
+                    <span>View Details</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <PackageCheck className="mr-2 h-4 w-4" />
+                    <span>Update Status</span>
+                  </DropdownMenuItem>
+                   <DropdownMenuItem>
+                    <Printer className="mr-2 h-4 w-4" />
+                    <span>Print Invoice</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    <span>Contact Buyer</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
 }
 
 export default function SellerHubPage() {
@@ -298,6 +377,35 @@ export default function SellerHubPage() {
               )}
             </TableBody>
           </Table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Recent Orders</CardTitle>
+          <CardDescription>Manage and fulfill your customer orders.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <Tabs defaultValue="all">
+                <TabsList>
+                    <TabsTrigger value="all">All</TabsTrigger>
+                    <TabsTrigger value="pending">Pending</TabsTrigger>
+                    <TabsTrigger value="shipped">Shipped</TabsTrigger>
+                    <TabsTrigger value="completed">Completed</TabsTrigger>
+                </TabsList>
+                <TabsContent value="all" className="mt-4">
+                    <OrderTable orders={mockRecentOrders} />
+                </TabsContent>
+                <TabsContent value="pending" className="mt-4">
+                    <OrderTable orders={mockRecentOrders.filter(o => o.status === 'Pending')} />
+                </TabsContent>
+                <TabsContent value="shipped" className="mt-4">
+                    <OrderTable orders={mockRecentOrders.filter(o => o.status === 'Shipped')} />
+                </TabsContent>
+                <TabsContent value="completed" className="mt-4">
+                    <OrderTable orders={mockRecentOrders.filter(o => o.status === 'Completed')} />
+                </TabsContent>
+            </Tabs>
         </CardContent>
       </Card>
     </div>
