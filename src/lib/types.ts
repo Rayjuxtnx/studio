@@ -9,6 +9,8 @@ export type Product = {
   negotiable?: boolean;
   sellerId: string;
   sellerName: string;
+  stock?: number;
+  status?: 'Active' | 'Inactive' | 'Out of Stock';
 };
 
 export type CartItem = {
@@ -22,4 +24,24 @@ export type Order = {
   items: CartItem[];
   subtotal: number;
   status: 'Pending' | 'Shipped' | 'Completed' | 'Cancelled';
+};
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: 'buyer' | 'seller' | 'affiliate' | 'shylock';
+  image?: string;
+  mobileNumber?: string;
+  card?: {
+    number: string;
+    expiry: string;
+    cvc: string;
+  };
+  sellerPayout?: {
+    mobileMoneyNumber?: string;
+    bankName?: string;
+    bankAccountNumber?: string;
+  };
+  subscriptionEndDate?: string;
 };

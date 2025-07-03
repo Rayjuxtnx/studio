@@ -16,10 +16,7 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd validate credentials here.
-    // For this demo, we'll just extract a name from the email.
-    const name = email.split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'User';
-    login({ name, email });
+    login({ email }, false);
   };
   
   const togglePasswordVisibility = () => setShowPassword(!showPassword);

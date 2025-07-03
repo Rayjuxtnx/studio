@@ -3,35 +3,36 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-
-type User = {
-  id: string;
-  name: string;
-  email: string;
-  image?: string;
-  mobileNumber?: string;
-  card?: {
-    number: string;
-    expiry: string;
-    cvc: string;
-  };
-  sellerPayout?: {
-    mobileMoneyNumber?: string;
-    bankName?: string;
-    bankAccountNumber?: string;
-  };
-  subscriptionEndDate?: string;
-};
+import type { User } from '@/lib/types';
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: Pick<User, 'name' | 'email'>, isNewUser?: boolean) => void;
+  login: (userData: { email: string; name?: string; role?: User['role'] }, isNewUser?: boolean) => void;
   logout: (isDeletion?: boolean) => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
 };
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
+
+const getUsersFromStorage = (): User[] => {
+    if (typeof window === 'undefined') return [];
+    try {
+        const users = localStorage.getItem('users');
+        return users ? JSON.parse(users) : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+const setUsersInStorage = (users: User[]) => {
+    if (typeof window === 'undefined') return;
+    try {
+        localStorage.setItem('users', JSON.stringify(users));
+    } catch (error) {
+        console.warn('Error writing users to localStorage', error);
+    }
+}
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
@@ -42,14 +43,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   React.useEffect(() => {
     try {
       const storedAuth = localStorage.getItem('isLoggedIn');
-      const storedUser = localStorage.getItem('user');
+      const storedUser = localStorage.getItem('currentUser');
       if (storedAuth === 'true' && storedUser) {
         const userObject = JSON.parse(storedUser);
          if (userObject.email) {
-            if (!userObject.id) {
-                userObject.id = `user_${Date.now().toString().slice(-6)}`;
-                localStorage.setItem('user', JSON.stringify(userObject));
-            }
             setIsLoggedIn(true);
             setUser(userObject);
          }
@@ -59,57 +56,53 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
-  const login = (userData: Pick<User, 'name' | 'email'>, isNewUser: boolean = false) => {
-     try {
-        const deletedUsersRaw = localStorage.getItem('deletedUsers');
-        const deletedUsers = deletedUsersRaw ? JSON.parse(deletedUsersRaw) : [];
-        
-        if (deletedUsers.includes(userData.email)) {
-            if (isNewUser) {
-                // This is a new sign-up. Allow it and remove the email from the deleted list.
-                const updatedDeletedUsers = deletedUsers.filter((email: string) => email !== userData.email);
-                localStorage.setItem('deletedUsers', JSON.stringify(updatedDeletedUsers));
-            } else {
-                // This is a login attempt for a deleted account. Block it.
-                toast({
-                    title: 'Login Failed',
-                    description: 'This account has been deleted. Please create a new account.',
-                    variant: 'destructive',
-                });
-                return;
-            }
-        }
-    } catch (error) {
-        // Silently fail on localStorage access error
-    }
+  const login = (userData: { email: string; name?: string; role?: User['role'] }, isNewUser: boolean = false) => {
+    const users = getUsersFromStorage();
+    const existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
 
-    // For a new user, ensure we start with a clean slate.
-    const userToSave: User = { 
-        id: `user_${Date.now().toString().slice(-6)}`,
-        name: userData.name,
-        email: userData.email,
-    };
-    
-    setIsLoggedIn(true);
-    setUser(userToSave);
-    try {
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('user', JSON.stringify(userToSave));
-    } catch (error) {
-        // Silently fail on localStorage access error
-    }
     if (isNewUser) {
-      router.push('/welcome/profile');
-    } else {
-      router.push('/dashboard');
+        if (existingUser) {
+            toast({ title: 'Sign Up Failed', description: 'An account with this email already exists.', variant: 'destructive' });
+            return;
+        }
+        if (!userData.name || !userData.role) {
+             toast({ title: 'Sign Up Failed', description: 'Missing name or role for new user.', variant: 'destructive' });
+             return;
+        }
+
+        const newUser: User = {
+            id: `user_${Date.now().toString().slice(-6)}`,
+            email: userData.email,
+            name: userData.name,
+            role: userData.role,
+        };
+
+        setUsersInStorage([...users, newUser]);
+        
+        setUser(newUser);
+        setIsLoggedIn(true);
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('currentUser', JSON.stringify(newUser));
+        
+        router.push('/welcome/profile');
+    } else { // Handle Login
+        if (!existingUser) {
+            toast({ title: 'Login Failed', description: 'No account found with this email. Please sign up.', variant: 'destructive' });
+            return;
+        }
+
+        setUser(existingUser);
+        setIsLoggedIn(true);
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('currentUser', JSON.stringify(existingUser));
+        router.push('/dashboard');
     }
   };
 
   const logout = (isDeletion: boolean = false) => {
     if (isDeletion) {
         try {
-            // Read directly from storage to ensure we have the correct user data
-            const storedUserRaw = localStorage.getItem('user');
+            const storedUserRaw = localStorage.getItem('currentUser');
             if (storedUserRaw) {
                 const storedUser = JSON.parse(storedUserRaw);
                 if (storedUser.email) {
@@ -130,7 +123,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     try {
         localStorage.removeItem('isLoggedIn');
-        localStorage.removeItem('user');
+        localStorage.removeItem('currentUser');
     } catch(error) {
         // Silently fail on localStorage access error
     }
@@ -142,7 +135,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const updatedUser = { ...user, ...newUserData };
       setUser(updatedUser);
       try {
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+        localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+        
+        const users = getUsersFromStorage();
+        const userIndex = users.findIndex(u => u.id === updatedUser.id);
+        if (userIndex > -1) {
+            users[userIndex] = updatedUser;
+            setUsersInStorage(users);
+        }
       } catch (error) {
         // Silently fail on localStorage access error
       }

@@ -11,18 +11,18 @@ import Link from 'next/link';
 import { africanCountries } from '@/lib/countries';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
+import type { User } from '@/lib/types';
 
 export default function SignUpPage() {
   const { login } = useAuth();
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
+  const [role, setRole] = React.useState<User['role']>('buyer');
   const [showPassword, setShowPassword] = React.useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd create the user here.
-    // For this demo, we'll log them in and start the onboarding flow.
-    login({ name: name || 'New User', email }, true);
+    login({ name: name || 'New User', email, role }, true);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
@@ -136,7 +136,7 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="role" className="text-white/90">I am a...</Label>
-              <Select defaultValue="buyer">
+              <Select value={role} onValueChange={(value) => setRole(value as User['role'])} defaultValue="buyer">
                 <SelectTrigger id="role" className="bg-white/10 border-white/20 text-white focus:ring-primary [&>span]:text-white/90">
                   <SelectValue placeholder="Select a role" />
                 </SelectTrigger>

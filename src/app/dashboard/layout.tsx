@@ -54,7 +54,7 @@ export default function DashboardLayout({
     } else {
       setIsCheckingAuth(false);
     }
-  }, [router]);
+  }, [router, user]);
 
   const handleNavigate = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
@@ -72,7 +72,7 @@ export default function DashboardLayout({
     }, 5000);
   };
 
-  const buyerMenuItems = [
+  const allAccountItems = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/orders', label: 'My Orders', icon: Package },
     { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
@@ -82,13 +82,25 @@ export default function DashboardLayout({
     { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 
-  const programMenuItems = [
-    { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag },
-    { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon },
-    { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins },
+  const allProgramItems = [
+    { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
+    { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
+    { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
   ];
 
-  if (isCheckingAuth) {
+  const buyerMenuItems = user?.role === 'buyer'
+    ? allAccountItems
+    : [
+        allAccountItems.find(i => i.href === '/dashboard'),
+        allAccountItems.find(i => i.href === '/dashboard/settings'),
+      ].filter((item): item is typeof allAccountItems[0] => !!item);
+
+  const programMenuItems = user?.role === 'buyer'
+    ? []
+    : allProgramItems.filter(link => link.role === user?.role);
+
+
+  if (isCheckingAuth || !user) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="w-full max-w-md p-8 space-y-4">
@@ -126,23 +138,29 @@ export default function DashboardLayout({
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
-          <SidebarSeparator className="my-4" />
-          <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Programs</p>
-          <SidebarMenu>
-            {programMenuItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
-                  <SidebarMenuButton
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </a>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
+          
+          {programMenuItems.length > 0 && (
+            <>
+              <SidebarSeparator className="my-4" />
+              <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Programs</p>
+              <SidebarMenu>
+                {programMenuItems.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
+                      <SidebarMenuButton
+                        isActive={pathname === item.href}
+                        tooltip={item.label}
+                      >
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                    </a>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </>
+          )}
+
         </SidebarContent>
         <SidebarFooter className="mt-auto">
           <SidebarMenu>
