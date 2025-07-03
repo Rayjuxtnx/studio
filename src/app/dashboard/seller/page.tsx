@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2, LifeBuoy, HelpCircle } from 'lucide-react';
+import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2, LifeBuoy, HelpCircle, Landmark } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -188,6 +188,8 @@ export default function SellerHubPage() {
     const { orders } = useOrders();
     const { toast } = useToast();
     const [advanceAmount, setAdvanceAmount] = React.useState('');
+    const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
+
 
     const PLATFORM_FEE_PERCENTAGE = 0.03;
     const ADVANCE_FEE_RATE = 0.05; // 5% fee
@@ -283,6 +285,24 @@ export default function SellerHubPage() {
             description: `Your request for KES ${advanceAmountNum.toLocaleString()} has been submitted for processing.`
         });
         setAdvanceAmount('');
+    };
+
+    const handleRequestWithdrawal = () => {
+        const withdrawalAmountNum = parseFloat(withdrawalAmount) || 0;
+         if (withdrawalAmountNum <= 0) {
+            toast({ title: "Invalid Amount", description: "Please enter a valid withdrawal amount.", variant: "destructive" });
+            return;
+        }
+        if (withdrawalAmountNum > financials.currentBalance) {
+            toast({ title: "Insufficient Funds", description: "Your withdrawal request exceeds your available balance.", variant: "destructive" });
+            return;
+        }
+
+        toast({
+            title: "Withdrawal Request Submitted",
+            description: `Your request to withdraw KES ${withdrawalAmountNum.toLocaleString()} is being processed.`
+        });
+        setWithdrawalAmount('');
     }
 
   return (
@@ -337,14 +357,14 @@ export default function SellerHubPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Earnings &amp; Payouts</CardTitle>
+          <CardTitle className="font-headline">Seller Wallet &amp; Payouts</CardTitle>
           <CardDescription>Manage your balance and view payout history. Balances are net after 3% platform fee.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-8 md:grid-cols-2">
             <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
+                <p className="text-sm font-medium text-muted-foreground">Available for Payout</p>
                 <p className="text-4xl font-bold">KES {financials.currentBalance.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">Available for your next scheduled payout.</p>
+                <p className="text-xs text-muted-foreground">This is your current wallet balance.</p>
             </div>
             <div className="space-y-1">
                 <p className="text-sm font-medium text-muted-foreground">Pending Payouts</p>
@@ -353,16 +373,48 @@ export default function SellerHubPage() {
             </div>
         </CardContent>
         <CardFooter className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={sellerOrders.length === 0}>
-                <History className="mr-2 h-4 w-4" />
-                View Payout History
-            </Button>
-            <Button asChild>
-                <Link href="/dashboard/settings">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Manage Payout Settings
-                </Link>
-            </Button>
+            <Dialog onOpenChange={(open) => !open && setWithdrawalAmount('')}>
+                <DialogTrigger asChild>
+                    <Button variant="default" disabled={financials.currentBalance <= 0}>
+                        <Landmark className="mr-2 h-4 w-4" />
+                        Withdraw Funds
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="font-headline">Request Withdrawal</DialogTitle>
+                        <DialogDescription>
+                            Withdraw funds to your linked payout method. Requests are processed within 2-3 business days.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                        <Card className="bg-muted/50">
+                            <CardContent className="p-4">
+                                <Label>Available Balance</Label>
+                                <p className="text-2xl font-bold">KES {financials.currentBalance.toLocaleString()}</p>
+                            </CardContent>
+                        </Card>
+                        <div className="space-y-2">
+                            <Label htmlFor="withdrawal-amount">Amount to Withdraw</Label>
+                            <Input
+                                id="withdrawal-amount"
+                                type="number"
+                                placeholder={`e.g., ${Math.floor(financials.currentBalance)}`}
+                                value={withdrawalAmount}
+                                onChange={(e) => setWithdrawalAmount(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button
+                            onClick={handleRequestWithdrawal}
+                            disabled={!withdrawalAmount || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > financials.currentBalance}
+                        >
+                            Confirm Withdrawal
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
             <Dialog onOpenChange={(open) => !open && setAdvanceAmount('')}>
                 <DialogTrigger asChild>
                     <Button variant="secondary" disabled={financials.pendingBalance <= 0}>
@@ -422,6 +474,10 @@ export default function SellerHubPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+             <Button variant="outline" disabled={sellerOrders.length === 0}>
+                <History className="mr-2 h-4 w-4" />
+                View Payout History
+            </Button>
         </CardFooter>
       </Card>
       
