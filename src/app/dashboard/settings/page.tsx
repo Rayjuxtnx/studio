@@ -8,15 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, Home, PlusCircle, User, Moon, Sun, MonitorSmartphone } from 'lucide-react';
+import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-
-const mockAddresses = [
-    // This array is intentionally empty to reflect a new user's dashboard.
-]
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function SettingsPage() {
     const { user, updateUser } = useAuth();
@@ -64,6 +61,7 @@ export default function SettingsPage() {
     const handleSavePersonalInfo = () => {
         if (name.trim()) {
             updateUser({ name });
+            // TODO: Save other personal info like phone number and country
             toast({
                 title: 'Success!',
                 description: 'Your personal information has been updated.',
@@ -89,16 +87,17 @@ export default function SettingsPage() {
 
     return (
         <div className="space-y-8">
-            <h1 className="text-3xl font-bold font-headline">Settings</h1>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <h1 className="text-3xl font-bold font-headline">Account Settings</h1>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 <div className="lg:col-span-2 space-y-8">
+                    {/* Personal Information */}
                     <Card>
                         <CardHeader>
-                            <CardTitle>Profile</CardTitle>
-                            <CardDescription>This is how others will see you on the site.</CardDescription>
+                            <CardTitle className="flex items-center gap-2"><User className="h-5 w-5" /> Personal Information</CardTitle>
+                            <CardDescription>Update your photo and personal details here.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                             <div className="flex items-center gap-6">
+                            <div className="flex items-center gap-6">
                                 <Avatar className="h-24 w-24">
                                     <AvatarImage src={imagePreview || ''} alt={user?.name} />
                                     <AvatarFallback>
@@ -117,22 +116,54 @@ export default function SettingsPage() {
                                     <p className="text-xs text-muted-foreground">PNG or JPG. 1MB max.</p>
                                 </div>
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="name">Full Name</Label>
-                                <Input 
-                                    id="name" 
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="name">Full Name</Label>
+                                    <Input 
+                                        id="name" 
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="email">Email Address</Label>
+                                    <div className="flex items-center gap-2">
+                                        <Mail className="h-4 w-4 text-muted-foreground" />
+                                        <Input id="email" type="email" placeholder="user@example.com" disabled value={user ? 'user@example.com' : ''} />
+                                    </div>
+                                    <p className="text-xs text-muted-foreground pl-6">Email cannot be changed.</p>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="phone">Phone Number</Label>
+                                    <div className="flex items-center gap-2">
+                                        <Phone className="h-4 w-4 text-muted-foreground" />
+                                        <Input id="phone" type="tel" placeholder="+254 712 345 678" />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="country">Country</Label>
+                                     <div className="flex items-center gap-2">
+                                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                                        <Select>
+                                            <SelectTrigger id="country">
+                                                <SelectValue placeholder="Select your country" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="ke">Kenya</SelectItem>
+                                                <SelectItem value="ng">Nigeria</SelectItem>
+                                                <SelectItem value="gh">Ghana</SelectItem>
+                                                <SelectItem value="za">South Africa</SelectItem>
+                                                <SelectItem value="tz">Tanzania</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="email">Email Address</Label>
-                                <Input id="email" type="email" placeholder="e.g., user@example.com" disabled />
-                                <p className="text-xs text-muted-foreground">Email cannot be changed.</p>
-                            </div>
-                            <Button onClick={handleSavePersonalInfo}>Save Changes</Button>
+                            <Button onClick={handleSavePersonalInfo}>Save Personal Info</Button>
                         </CardContent>
                     </Card>
+
+                    {/* Delivery Instructions */}
                     <Card>
                         <CardHeader>
                             <CardTitle>Delivery Instructions</CardTitle>
@@ -148,10 +179,37 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
                 </div>
+
                 <div className="lg:col-span-1 space-y-8">
+                    {/* Payment Method */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><CreditCard className="h-5 w-5" /> Payment Method</CardTitle>
+                            <CardDescription>Add a debit/credit card for faster checkout.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                           <div className="space-y-2">
+                               <Label htmlFor="card-number">Card Number</Label>
+                               <Input id="card-number" placeholder="**** **** **** 1234" />
+                           </div>
+                           <div className="grid grid-cols-2 gap-4">
+                               <div className="space-y-2">
+                                   <Label htmlFor="expiry">Expiry</Label>
+                                   <Input id="expiry" placeholder="MM/YY" />
+                               </div>
+                               <div className="space-y-2">
+                                   <Label htmlFor="cvc">CVC</Label>
+                                   <Input id="cvc" placeholder="123" />
+                               </div>
+                           </div>
+                           <Button className="w-full">Add Card</Button>
+                        </CardContent>
+                    </Card>
+
+                    {/* Theme */}
                      <Card>
                         <CardHeader>
-                            <CardTitle>Theme</CardTitle>
+                            <CardTitle>Display Theme</CardTitle>
                             <CardDescription>Select your preferred color scheme.</CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -174,33 +232,19 @@ export default function SettingsPage() {
                             </RadioGroup>
                         </CardContent>
                     </Card>
+                    
+                    {/* Account Actions */}
                     <Card>
                         <CardHeader>
-                            <CardTitle>Shipping Addresses</CardTitle>
-                            <CardDescription>Manage your saved addresses.</CardDescription>
+                            <CardTitle className="flex items-center gap-2 text-destructive"><ShieldAlert className="h-5 w-5" /> Account Actions</CardTitle>
+                            <CardDescription>Manage your account data and status.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-4">
-                             {mockAddresses.length === 0 ? (
-                                <div className="text-center text-muted-foreground py-8">
-                                    <Home className="mx-auto h-12 w-12" />
-                                    <p className="mt-4">No addresses saved.</p>
-                                </div>
-                             ) : (
-                                mockAddresses.map(addr => (
-                                    <div key={(addr as any).id} className="border rounded-md p-4 relative">
-                                        <p className="font-semibold">{(addr as any).label} {(addr as any).isDefault && <span className="text-xs text-primary font-normal">(Default)</span>}</p>
-                                        <p className="text-sm text-muted-foreground">{(addr as any).address}</p>
-                                        <p className="text-sm text-muted-foreground">{(addr as any).city}, {(addr as any).country}</p>
-                                        <div className="absolute top-2 right-2 flex gap-1">
-                                            <Button variant="ghost" size="icon" className="h-7 w-7"><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                                        </div>
-                                    </div>
-                                ))
-                             )}
-                             <Button variant="outline" className="w-full">
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Add New Address
+                        <CardContent>
+                             <Button variant="destructive" className="w-full">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete Account
                              </Button>
+                             <p className="text-xs text-muted-foreground mt-2 text-center">This action is permanent and cannot be undone.</p>
                         </CardContent>
                     </Card>
                 </div>
