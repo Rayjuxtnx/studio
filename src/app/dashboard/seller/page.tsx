@@ -626,10 +626,19 @@ export default function SellerHubPage() {
                 <CardTitle>Download Reports</CardTitle>
                 <CardDescription>Export your data in CSV format.</CardDescription>
             </div>
-            <Button variant="outline" disabled>
-                <CalendarDays className="mr-2 h-4 w-4" />
-                <span>Last 30 Days</span>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" disabled>
+                  <CalendarDays className="mr-2 h-4 w-4" />
+                  <span>Last 30 Days</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem>Last 7 Days</DropdownMenuItem>
+                <DropdownMenuItem>Last 30 Days</DropdownMenuItem>
+                <DropdownMenuItem>Last 90 Days</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             </CardHeader>
             <CardContent className="flex-grow">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
