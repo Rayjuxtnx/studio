@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info } from 'lucide-react';
+import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -22,6 +22,7 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recha
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
 
 
 const mockSellerProducts: any[] = [];
@@ -49,6 +50,8 @@ const orderStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'destruc
   Completed: 'default',
   Cancelled: 'destructive',
 };
+
+const mockNotificationsData: any[] = [];
 
 function SubscriptionStatusCard() {
     const { user } = useAuth();
@@ -494,6 +497,56 @@ export default function SellerHubPage() {
           </CardContent>
         </Card>
       </div>
+
+      <div className="space-y-2 pt-8">
+        <h2 className="text-2xl font-bold font-headline">Notifications & Alerts</h2>
+        <p className="text-muted-foreground">Stay updated with important events in your store.</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Bell className="h-5 w-5" /> Notifications</CardTitle>
+          <CardDescription>A log of important events and announcements in your store.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {mockNotificationsData.length > 0 ? (
+            <div className="space-y-4">
+              {mockNotificationsData.map((notification, index) => {
+                const Icon = notification.icon;
+                return (
+                  <div key={index} className="flex items-start gap-4">
+                    <div className="mt-1">
+                      <Icon className={cn("h-5 w-5", notification.iconColor)} />
+                    </div>
+                    <div className="flex-grow">
+                      <p className="font-semibold">{notification.title}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {notification.description}
+                      </p>
+                    </div>
+                    <p className="text-xs text-muted-foreground whitespace-nowrap">
+                      {notification.time}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex h-full min-h-[150px] flex-col items-center justify-center gap-4 text-center">
+              <Bell className="h-16 w-16 text-muted-foreground" />
+              <div className="space-y-1">
+                <h3 className="font-semibold">No New Notifications</h3>
+                <p className="text-sm text-muted-foreground">
+                  Your notifications will appear here.
+                </p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+        <CardFooter>
+          <Button variant="outline" className="w-full" disabled>View All Notifications</Button>
+        </CardFooter>
+      </Card>
     </div>
   );
 }
