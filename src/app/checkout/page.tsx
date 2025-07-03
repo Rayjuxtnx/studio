@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import type { Order, UserLoan } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { addDays, format } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function CheckoutPage() {
   const { items, clearCart } = useCart();
@@ -24,6 +25,12 @@ export default function CheckoutPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [paymentMethod, setPaymentMethod] = React.useState<'card' | 'mobile_money' | 'loan'>('mobile_money');
+  const [isMounted, setIsMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    // This effect runs only on the client, after the initial render.
+    setIsMounted(true);
+  }, []);
 
   const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shippingFee = 500; // Example shipping fee
@@ -31,8 +38,7 @@ export default function CheckoutPage() {
 
   const LOAN_INTEREST_RATE = 0.10; // 10%
   const loanRepaymentAmount = total * (1 + LOAN_INTEREST_RATE);
-  const loanDueDate = addDays(new Date(), 30);
-
+  const loanDueDate = addDays(new Date(), 30); // This will be different on server and client, but we gate its display
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,6 +92,57 @@ export default function CheckoutPage() {
     clearCart();
     router.push('/dashboard/orders');
   };
+  
+  if (!isMounted) {
+    return (
+        <div className="container mx-auto px-4 py-12">
+            <h1 className="text-3xl font-bold font-headline text-center mb-8">Checkout</h1>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div>
+                    <Card>
+                        <CardHeader><CardTitle className="font-headline">Shipping Information</CardTitle></CardHeader>
+                        <CardContent className="space-y-4">
+                             <div className="grid grid-cols-2 gap-4">
+                                <Skeleton className="h-10 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                            <Skeleton className="h-10 w-full" />
+                            <div className="grid grid-cols-2 gap-4">
+                                <Skeleton className="h-10 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card className="mt-8">
+                        <CardHeader>
+                            <CardTitle className="font-headline">Payment Method</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-36 w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
+                <div>
+                    <Card>
+                        <CardHeader><CardTitle className="font-headline">Order Summary</CardTitle></CardHeader>
+                        <CardContent className="space-y-4">
+                           <div className="space-y-4">
+                             <Skeleton className="h-16 w-full" />
+                             <Skeleton className="h-16 w-full" />
+                           </div>
+                            <Separator />
+                            <div className="flex justify-between"><p>Subtotal</p><Skeleton className="h-6 w-24" /></div>
+                            <div className="flex justify-between"><p>Shipping</p><Skeleton className="h-6 w-20" /></div>
+                            <Separator />
+                            <div className="flex justify-between font-bold text-lg"><p>Total</p><Skeleton className="h-7 w-28" /></div>
+                            <Skeleton className="h-11 w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-12">
