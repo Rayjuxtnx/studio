@@ -83,6 +83,12 @@ export default function SettingsPage() {
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
     const [mobileNumber, setMobileNumber] = React.useState('');
 
+    // State for card form
+    const [isEditingCard, setIsEditingCard] = React.useState(false);
+    const [cardNumber, setCardNumber] = React.useState('');
+    const [cardExpiry, setCardExpiry] = React.useState('');
+    const [cardCvc, setCardCvc] = React.useState('');
+
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
     React.useEffect(() => {
@@ -90,6 +96,15 @@ export default function SettingsPage() {
             setName(user.name);
             setImagePreview(user.image || null);
             setMobileNumber(user.mobileNumber || '');
+            
+            if (user.card?.number) {
+                setCardNumber(user.card.number);
+                setCardExpiry(user.card.expiry);
+                setCardCvc(user.card.cvc);
+                setIsEditingCard(false);
+            } else {
+                setIsEditingCard(true); // No card saved, so show form
+            }
         }
         try {
             const savedInstructions = localStorage.getItem('deliveryInstructions');
@@ -151,6 +166,29 @@ export default function SettingsPage() {
             title: 'Success!',
             description: 'Your mobile money number has been saved.',
         });
+    };
+
+    const handleSaveCard = () => {
+        if (cardNumber && cardExpiry && cardCvc) {
+             updateUser({
+                card: {
+                    number: cardNumber,
+                    expiry: cardExpiry,
+                    cvc: cardCvc,
+                },
+             });
+             toast({
+                title: 'Success!',
+                description: 'Your card has been saved.',
+             });
+             setIsEditingCard(false);
+        } else {
+            toast({
+                title: 'Error',
+                description: 'Please fill in all card details.',
+                variant: 'destructive',
+            });
+        }
     };
 
     return (
@@ -268,23 +306,36 @@ export default function SettingsPage() {
                                     </TabsTrigger>
                                 </TabsList>
                                 <TabsContent value="card" className="mt-4">
-                                     <div className="space-y-4">
-                                       <div className="space-y-2">
-                                           <Label htmlFor="card-number">Card Number</Label>
-                                           <Input id="card-number" placeholder="**** **** **** 1234" />
-                                       </div>
-                                       <div className="grid grid-cols-2 gap-4">
-                                           <div className="space-y-2">
-                                               <Label htmlFor="expiry">Expiry</Label>
-                                               <Input id="expiry" placeholder="MM/YY" />
-                                           </div>
-                                           <div className="space-y-2">
-                                               <Label htmlFor="cvc">CVC</Label>
-                                               <Input id="cvc" placeholder="123" />
-                                           </div>
-                                       </div>
-                                       <Button className="w-full">Save Card</Button>
-                                    </div>
+                                     {isEditingCard || !user?.card?.number ? (
+                                        <div className="space-y-4">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="card-number">Card Number</Label>
+                                                <Input id="card-number" placeholder="**** **** **** 1234" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} />
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="expiry">Expiry</Label>
+                                                    <Input id="expiry" placeholder="MM/YY" value={cardExpiry} onChange={(e) => setCardExpiry(e.target.value)} />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="cvc">CVC</Label>
+                                                    <Input id="cvc" placeholder="123" value={cardCvc} onChange={(e) => setCardCvc(e.target.value)} />
+                                                </div>
+                                            </div>
+                                            <Button className="w-full" onClick={handleSaveCard}>Save Card</Button>
+                                        </div>
+                                     ) : (
+                                        <div className="flex items-center justify-between rounded-md border p-4">
+                                            <div className="flex items-center gap-3">
+                                                <CreditCard className="h-6 w-6" />
+                                                <div>
+                                                    <p className="font-medium">Card ending in {user.card.number.slice(-4)}</p>
+                                                    <p className="text-sm text-muted-foreground">Expires {user.card.expiry}</p>
+                                                </div>
+                                            </div>
+                                            <Button variant="ghost" size="sm" onClick={() => setIsEditingCard(true)}>Edit</Button>
+                                        </div>
+                                     )}
                                 </TabsContent>
                                 <TabsContent value="mobile_money" className="mt-4">
                                     <div className="space-y-4">

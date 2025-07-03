@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -8,6 +7,11 @@ type User = {
   name: string;
   image?: string;
   mobileNumber?: string;
+  card?: {
+    number: string;
+    expiry: string;
+    cvc: string;
+  };
 };
 
 type AuthState = {
