@@ -92,14 +92,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = (isDeletion: boolean = false) => {
-    if (isDeletion && user?.email) {
+    if (isDeletion) {
         try {
-            const deletedUsersRaw = localStorage.getItem('deletedUsers');
-            const deletedUsers = deletedUsersRaw ? JSON.parse(deletedUsersRaw) : [];
-            if (!deletedUsers.includes(user.email)) {
-                deletedUsers.push(user.email);
+            const storedUserRaw = localStorage.getItem('user');
+            if (storedUserRaw) {
+                const storedUser = JSON.parse(storedUserRaw);
+                if (storedUser.email) {
+                    const deletedUsersRaw = localStorage.getItem('deletedUsers');
+                    const deletedUsers = deletedUsersRaw ? JSON.parse(deletedUsersRaw) : [];
+                    if (!deletedUsers.includes(storedUser.email)) {
+                        deletedUsers.push(storedUser.email);
+                    }
+                    localStorage.setItem('deletedUsers', JSON.stringify(deletedUsers));
+                }
             }
-            localStorage.setItem('deletedUsers', JSON.stringify(deletedUsers));
         } catch (error) {
             // Silently fail
         }
