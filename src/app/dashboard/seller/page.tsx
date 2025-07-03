@@ -1,9 +1,10 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -256,6 +257,38 @@ export default function SellerHubPage() {
             </CardContent>
         </Card>
       </div>
+
+      {/* Earnings & Payouts */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Earnings &amp; Payouts</CardTitle>
+          <CardDescription>Manage your balance and view payout history.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-8 md:grid-cols-2">
+            <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
+                <p className="text-4xl font-bold">KES 89,500</p>
+                <p className="text-xs text-muted-foreground">Available for your next scheduled payout.</p>
+            </div>
+            <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Pending Payouts</p>
+                <p className="text-4xl font-bold">KES 12,000</p>
+                <p className="text-xs text-muted-foreground">From orders still in their return window.</p>
+            </div>
+        </CardContent>
+        <CardFooter className="flex flex-wrap gap-2">
+            <Button variant="outline">
+                <History className="mr-2 h-4 w-4" />
+                View Payout History
+            </Button>
+            <Button asChild>
+                <Link href="/dashboard/settings">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Manage Payout Settings
+                </Link>
+            </Button>
+        </CardFooter>
+      </Card>
       
       {/* Sales Trend and more stats */}
        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
