@@ -5,41 +5,25 @@ import { Facebook, Twitter, Instagram } from 'lucide-react';
 export function Footer() {
   return (
     <footer className="bg-card border-t">
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="mb-6 md:mb-0">
+      <div className="container mx-auto px-4 py-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
             <Logo />
-            <p className="text-muted-foreground mt-4">The premier marketplace for authentic African products.</p>
+            <p className="text-xs text-muted-foreground mt-2">
+              &copy; {new Date().getFullYear()} Shop Za Africa. All Rights Reserved.
+            </p>
           </div>
-          <div>
-            <h3 className="font-headline font-semibold mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              <li><Link href="/" className="text-muted-foreground hover:text-primary">Home</Link></li>
-              <li><Link href="/sell" className="text-muted-foreground hover:text-primary">Sell on Shop Za Africa</Link></li>
-              <li><Link href="/dashboard" className="text-muted-foreground hover:text-primary">My Account</Link></li>
-              <li><Link href="/about" className="text-muted-foreground hover:text-primary">About Us</Link></li>
-            </ul>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+             <Link href="/about" className="text-sm text-muted-foreground hover:text-primary">About</Link>
+             <Link href="/contact" className="text-sm text-muted-foreground hover:text-primary">Contact</Link>
+             <Link href="/terms" className="text-sm text-muted-foreground hover:text-primary">Terms</Link>
+             <Link href="/privacy" className="text-sm text-muted-foreground hover:text-primary">Privacy</Link>
+             <div className="flex space-x-4">
+                <Link href="#" aria-label="Facebook" className="text-muted-foreground hover:text-primary"><Facebook className="h-5 w-5"/></Link>
+                <Link href="#" aria-label="Twitter" className="text-muted-foreground hover:text-primary"><Twitter className="h-5 w-5"/></Link>
+                <Link href="#" aria-label="Instagram" className="text-muted-foreground hover:text-primary"><Instagram className="h-5 w-5"/></Link>
+             </div>
           </div>
-          <div>
-            <h3 className="font-headline font-semibold mb-4">Support</h3>
-            <ul className="space-y-2">
-              <li><Link href="/faq" className="text-muted-foreground hover:text-primary">FAQ</Link></li>
-              <li><Link href="/contact" className="text-muted-foreground hover:text-primary">Contact</Link></li>
-              <li><Link href="/terms" className="text-muted-foreground hover:text-primary">Terms of Service</Link></li>
-              <li><Link href="/privacy" className="text-muted-foreground hover:text-primary">Privacy Policy</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-headline font-semibold mb-4">Follow Us</h3>
-            <div className="flex space-x-4">
-              <Link href="#" className="text-muted-foreground hover:text-primary"><Facebook /></Link>
-              <Link href="#" className="text-muted-foreground hover:text-primary"><Twitter /></Link>
-              <Link href="#" className="text-muted-foreground hover:text-primary"><Instagram /></Link>
-            </div>
-          </div>
-        </div>
-        <div className="border-t mt-8 pt-6 text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} Shop Za Africa. All Rights Reserved.</p>
         </div>
       </div>
     </footer>
