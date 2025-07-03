@@ -39,6 +39,7 @@ export type User = {
   name: string;
   email: string;
   role: 'buyer' | 'seller' | 'affiliate' | 'shylock';
+  status?: 'active' | 'frozen';
   image?: string;
   mobileNumber?: string;
   card?: {

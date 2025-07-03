@@ -111,6 +111,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             email: userData.email,
             name: userData.name,
             role: userData.role,
+            status: 'active',
         };
 
         setUsersInStorage([...users, newUser]);
@@ -124,6 +125,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } else { // Handle Login
         if (!existingUser) {
             toast({ title: 'Login Failed', description: 'No account found with this email. Please sign up.', variant: 'destructive' });
+            return;
+        }
+
+        if (existingUser.status === 'frozen') {
+            toast({
+                title: 'Account Suspended',
+                description: 'Your account has been suspended. Please contact support.',
+                variant: 'destructive',
+            });
             return;
         }
 
