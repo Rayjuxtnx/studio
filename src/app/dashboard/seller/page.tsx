@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -23,7 +23,7 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 const mockSellerProducts = [
     { id: '1', name: 'Handwoven Kente Scarf', price: 3500, status: 'Active', negotiable: false, stock: 15 },
     { id: '5', name: 'Nigerian Adire T-Shirt', price: 2800, status: 'Active', negotiable: true, stock: 32 },
-    { id: '12', name: 'Ugandan Barkcloth Wallet', price: 2100, status: 'Inactive', negotiable: false, stock: 0 },
+    { id: '12', name: 'Ugandan Barkcloth Wallet', price: 2100, status: 'Out of Stock', negotiable: false, stock: 0 },
 ];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } = {
@@ -357,9 +357,18 @@ export default function SellerHubPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem>
+                          <EyeIcon className="mr-2 h-4 w-4" />
+                          <span>View Listing</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
                           <Pencil className="mr-2 h-4 w-4" />
                           <span>Edit</span>
                         </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <LineChart className="mr-2 h-4 w-4" />
+                          <span>View Performance</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive">
                           <Trash2 className="mr-2 h-4 w-4" />
                           <span>Delist</span>
