@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2 } from 'lucide-react';
+import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2, LifeBuoy, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -687,6 +687,41 @@ export default function SellerHubPage() {
             </CardContent>
         </Card>
       </div>
+
+      <div className="space-y-2 pt-8">
+        <h2 className="text-2xl font-bold font-headline">Support &amp; Resources</h2>
+        <p className="text-muted-foreground">Find answers to your questions and get help from our team.</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+            <CardTitle>Help Center</CardTitle>
+            <CardDescription>Access resources to help you succeed as a seller.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                <LifeBuoy className="mr-4 h-6 w-6 text-primary" />
+                <div className="text-left">
+                    <p className="font-semibold">Contact Support</p>
+                    <p className="text-xs text-muted-foreground">Get help from our team.</p>
+                </div>
+            </Button>
+            <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                <HelpCircle className="mr-4 h-6 w-6 text-green-500" />
+                <div className="text-left">
+                    <p className="font-semibold">Knowledge Base</p>
+                    <p className="text-xs text-muted-foreground">Read how-to articles.</p>
+                </div>
+            </Button>
+            <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                <Info className="mr-4 h-6 w-6 text-blue-500" />
+                <div className="text-left">
+                    <p className="font-semibold">Seller Policies</p>
+                    <p className="text-xs text-muted-foreground">Understand the rules.</p>
+                </div>
+            </Button>
+        </CardContent>
+      </Card>
 
     </div>
   );
