@@ -16,6 +16,7 @@ import { useProducts } from '@/hooks/use-products';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import type { Product } from '@/lib/types';
 
 const productFormSchema = z.object({
   productName: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -105,7 +106,7 @@ export function AddProductForm() {
     const reader = new FileReader();
 
     reader.onloadend = () => {
-      const newProduct = {
+      const newProduct: Product = {
         id: new Date().toISOString(),
         name: data.productName,
         description: data.description || '',
@@ -113,6 +114,7 @@ export function AddProductForm() {
         image: reader.result as string,
         category: data.category,
         negotiable: data.negotiable,
+        sellerId: user.id,
         sellerName: user.name,
       };
 
@@ -123,7 +125,7 @@ export function AddProductForm() {
         description: `Your product "${data.productName}" has been listed.`,
       });
 
-      router.push('/');
+      router.push('/dashboard/seller');
     };
 
     reader.readAsDataURL(imageFile);

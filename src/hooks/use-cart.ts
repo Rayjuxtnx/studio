@@ -1,12 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { Product } from '@/lib/types';
-
-export type CartItem = {
-  product: Product;
-  quantity: number;
-};
+import type { Product, CartItem } from '@/lib/types';
 
 type CartState = {
   items: CartItem[];

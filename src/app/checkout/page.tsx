@@ -9,18 +9,50 @@ import { useCart } from '@/hooks/use-cart';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { CreditCard, Smartphone } from 'lucide-react';
+import { useOrders } from '@/hooks/use-orders';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
+import type { Order } from '@/lib/types';
 
 export default function CheckoutPage() {
   const { items, clearCart } = useCart();
+  const { addOrder } = useOrders();
+  const { toast } = useToast();
+  const router = useRouter();
+
   const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
   const shippingFee = 500; // Example shipping fee
   const total = subtotal + shippingFee;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert('Thank you for your order! (This is a demo)');
+    
+    if (items.length === 0) {
+      toast({
+        title: 'Your cart is empty',
+        description: 'Please add items to your cart before checking out.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const newOrder: Order = {
+      id: `ORD-${Date.now().toString().slice(-6)}`,
+      date: new Date().toISOString(),
+      items: items,
+      subtotal: subtotal,
+      status: 'Pending',
+    };
+
+    addOrder(newOrder);
+
+    toast({
+      title: 'Thank you for your order!',
+      description: `Your order #${newOrder.id} has been placed.`,
+    });
+    
     clearCart();
-    // Redirect or update UI
+    router.push('/dashboard/orders');
   };
 
   return (

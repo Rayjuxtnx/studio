@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -23,9 +24,10 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import { useProducts } from '@/hooks/use-products';
+import { useOrders } from '@/hooks/use-orders';
+import type { Order } from '@/lib/types';
 
-
-const mockSellerProducts: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } = {
   Active: 'default',
@@ -33,7 +35,6 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } =
   'Out of Stock': 'outline',
 };
 
-const mockSalesData: any[] = [];
 
 const chartConfig = {
   sales: {
@@ -42,7 +43,6 @@ const chartConfig = {
   },
 };
 
-const mockRecentOrders: any[] = [];
 
 const orderStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Pending: 'outline',
@@ -114,7 +114,7 @@ function SubscriptionStatusCard() {
     )
 }
 
-function OrderTable({ orders }: { orders: typeof mockRecentOrders }) {
+function OrderTable({ orders }: { orders: any[] }) {
   if (orders.length === 0) {
     return <p className="text-center text-muted-foreground py-8">No orders in this category.</p>;
   }
@@ -178,6 +178,83 @@ function OrderTable({ orders }: { orders: typeof mockRecentOrders }) {
 }
 
 export default function SellerHubPage() {
+    const { user } = useAuth();
+    const { products } = useProducts();
+    const { orders } = useOrders();
+
+    const PLATFORM_FEE_PERCENTAGE = 0.03;
+
+    const [sellerOrders, myProducts, salesData, financials] = React.useMemo(() => {
+        if (!user || !orders || !products) {
+            return [[], [], [], { currentBalance: 0, pendingBalance: 0, totalRevenue: 0, totalSales: 0, pendingOrders: 0, completedOrders: 0 }];
+        }
+        
+        const myProducts = products.filter(p => p.sellerId === user.id);
+        const myProductIds = myProducts.map(p => p.id);
+
+        const sellerOrders = orders.filter(order =>
+            order.items.some(item => myProductIds.includes(item.product.id))
+        ).map(order => ({
+            ...order,
+            items: order.items.filter(item => myProductIds.includes(item.product.id)),
+        }));
+
+        const totalRevenue = sellerOrders.reduce((acc, order) => {
+            const orderTotal = order.items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            return acc + orderTotal;
+        }, 0);
+        
+        let currentBalance = 0;
+        let pendingBalance = 0;
+
+        sellerOrders.forEach(order => {
+            const orderValue = order.items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
+            const sellerEarning = orderValue * (1 - PLATFORM_FEE_PERCENTAGE);
+            
+            // This is a simplified logic. A real app would have more complex rules for pending payouts.
+            if (order.status === 'Completed') {
+                currentBalance += sellerEarning;
+            } else { 
+                pendingBalance += sellerEarning;
+            }
+        });
+
+        const financials = {
+            currentBalance,
+            pendingBalance,
+            totalRevenue,
+            totalSales: sellerOrders.length,
+            pendingOrders: sellerOrders.filter(o => o.status === 'Pending').length,
+            completedOrders: sellerOrders.filter(o => o.status === 'Completed').length,
+        };
+        
+        const salesData = Array.from({ length: 7 }).map((_, i) => {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            const dateString = date.toISOString().split('T')[0];
+            
+            const dailySales = sellerOrders
+                .filter(order => order.date.startsWith(dateString))
+                .reduce((sum, order) => sum + order.subtotal, 0);
+
+            return {
+                date: date.toLocaleDateString('en-US', { weekday: 'short' }),
+                sales: dailySales,
+            };
+        }).reverse();
+        
+        return [sellerOrders, myProducts, salesData, financials];
+
+    }, [user, orders, products]);
+
+    const recentOrdersForTable = sellerOrders.map(o => ({
+      id: o.id,
+      customerName: 'Valued Customer', // In a real app, this would come from the order data.
+      date: new Date(o.date).toLocaleDateString(),
+      total: o.subtotal,
+      status: o.status,
+    }));
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -198,30 +275,13 @@ export default function SellerHubPage() {
             <CardHeader className="relative flex-row items-start">
                 <div className="flex-1">
                     <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-                    <CardDescription>Your income over different periods.</CardDescription>
+                    <CardDescription>Gross sales before platform fees.</CardDescription>
                 </div>
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <Tabs defaultValue="weekly" className="w-full">
-                    <TabsList className="grid w-full grid-cols-3 h-9">
-                        <TabsTrigger value="daily">Daily</TabsTrigger>
-                        <TabsTrigger value="weekly">Weekly</TabsTrigger>
-                        <TabsTrigger value="monthly">Monthly</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="daily" className="pt-6">
-                        <div className="text-3xl font-bold">KES 0.00</div>
-                        <p className="text-xs text-muted-foreground">No sales today</p>
-                    </TabsContent>
-                    <TabsContent value="weekly" className="pt-6">
-                        <div className="text-3xl font-bold">KES 0.00</div>
-                        <p className="text-xs text-muted-foreground">No sales this week</p>
-                    </TabsContent>
-                    <TabsContent value="monthly" className="pt-6">
-                        <div className="text-3xl font-bold">KES 0.00</div>
-                        <p className="text-xs text-muted-foreground">No sales this month</p>
-                    </TabsContent>
-                </Tabs>
+                <div className="text-3xl font-bold">KES {financials.totalRevenue.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">Platform fee of {PLATFORM_FEE_PERCENTAGE * 100}% will be deducted from payouts.</p>
             </CardContent>
         </Card>
         <Card>
@@ -230,8 +290,8 @@ export default function SellerHubPage() {
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">No pending orders</p>
+            <div className="text-2xl font-bold">{financials.pendingOrders}</div>
+            <p className="text-xs text-muted-foreground">Orders awaiting fulfillment.</p>
             </CardContent>
         </Card>
         <Card>
@@ -240,8 +300,8 @@ export default function SellerHubPage() {
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">No completed orders</p>
+            <div className="text-2xl font-bold">{financials.completedOrders}</div>
+            <p className="text-xs text-muted-foreground">All time</p>
             </CardContent>
         </Card>
       </div>
@@ -250,22 +310,22 @@ export default function SellerHubPage() {
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Earnings &amp; Payouts</CardTitle>
-          <CardDescription>Manage your balance and view payout history.</CardDescription>
+          <CardDescription>Manage your balance and view payout history. Balances are net after 3% platform fee.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-8 md:grid-cols-2">
             <div className="space-y-1">
                 <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
-                <p className="text-4xl font-bold">KES 0.00</p>
+                <p className="text-4xl font-bold">KES {financials.currentBalance.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Available for your next scheduled payout.</p>
             </div>
             <div className="space-y-1">
                 <p className="text-sm font-medium text-muted-foreground">Pending Payouts</p>
-                <p className="text-4xl font-bold">KES 0.00</p>
+                <p className="text-4xl font-bold">KES {financials.pendingBalance.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">From orders still in their return window.</p>
             </div>
         </CardContent>
         <CardFooter className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled>
+            <Button variant="outline" disabled={sellerOrders.length === 0}>
                 <History className="mr-2 h-4 w-4" />
                 View Payout History
             </Button>
@@ -286,10 +346,10 @@ export default function SellerHubPage() {
             <CardDescription>Your sales performance over the last 7 days.</CardDescription>
           </CardHeader>
           <CardContent>
-            {mockSalesData.length > 0 ? (
+            {financials.totalSales > 0 ? (
                 <ChartContainer config={chartConfig} className="h-[300px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={mockSalesData}>
+                        <BarChart data={salesData}>
                         <XAxis
                             dataKey="date"
                             stroke="hsl(var(--muted-foreground))"
@@ -330,7 +390,7 @@ export default function SellerHubPage() {
                 <PackageCheck className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                <div className="text-2xl font-bold">0</div>
+                <div className="text-2xl font-bold">{financials.totalSales}</div>
                 <p className="text-xs text-muted-foreground">All time</p>
                 </CardContent>
             </Card>
@@ -365,19 +425,19 @@ export default function SellerHubPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockSellerProducts.length > 0 ? mockSellerProducts.map(product => (
+              {myProducts.length > 0 ? myProducts.map(product => (
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>KES {product.price.toLocaleString()}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariantMap[product.status] || 'default'}>{product.status}</Badge>
+                    <Badge variant={statusVariantMap[product.status] || 'default'}>{product.status || 'Active'}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={product.negotiable ? 'secondary' : 'outline'}>
                       {product.negotiable ? 'Yes' : 'No'}
                     </Badge>
                   </TableCell>
-                   <TableCell>{product.stock}</TableCell>
+                   <TableCell>{product.stock || 'N/A'}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -434,16 +494,16 @@ export default function SellerHubPage() {
                     <TabsTrigger value="completed">Completed</TabsTrigger>
                 </TabsList>
                 <TabsContent value="all" className="mt-4">
-                    <OrderTable orders={mockRecentOrders} />
+                    <OrderTable orders={recentOrdersForTable} />
                 </TabsContent>
                 <TabsContent value="pending" className="mt-4">
-                    <OrderTable orders={mockRecentOrders.filter(o => o.status === 'Pending')} />
+                    <OrderTable orders={recentOrdersForTable.filter(o => o.status === 'Pending')} />
                 </TabsContent>
                 <TabsContent value="shipped" className="mt-4">
-                    <OrderTable orders={mockRecentOrders.filter(o => o.status === 'Shipped')} />
+                    <OrderTable orders={recentOrdersForTable.filter(o => o.status === 'Shipped')} />
                 </TabsContent>
                 <TabsContent value="completed" className="mt-4">
-                    <OrderTable orders={mockRecentOrders.filter(o => o.status === 'Completed')} />
+                    <OrderTable orders={recentOrdersForTable.filter(o => o.status === 'Completed')} />
                 </TabsContent>
             </Tabs>
         </CardContent>
@@ -628,7 +688,7 @@ export default function SellerHubPage() {
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" disabled>
+                <Button variant="outline" disabled={sellerOrders.length === 0}>
                   <CalendarDays className="mr-2 h-4 w-4" />
                   <span>Last 30 Days</span>
                 </Button>
@@ -642,14 +702,14 @@ export default function SellerHubPage() {
             </CardHeader>
             <CardContent className="flex-grow">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled={sellerOrders.length === 0}>
                     <FileText className="mr-4 h-6 w-6 text-primary" />
                     <div className="text-left">
                         <p className="font-semibold">Sales Report</p>
                         <p className="text-xs text-muted-foreground">Detailed breakdown of all sales.</p>
                     </div>
                 </Button>
-                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled={sellerOrders.length === 0}>
                     <FileText className="mr-4 h-6 w-6 text-green-500" />
                     <div className="text-left">
                         <p className="font-semibold">Payouts Report</p>

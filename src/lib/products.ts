@@ -9,6 +9,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'african fabric',
     category: 'Fashion',
+    sellerId: 'seller_adjoa_creations',
     sellerName: 'Adjoa Creations',
   },
   {
@@ -20,6 +21,7 @@ export const mockProducts: Product[] = [
     'data-ai-hint': 'african jewelry',
     category: 'Jewelry',
     negotiable: true,
+    sellerId: 'seller_maasai_mara_gems',
     sellerName: 'Maasai Mara Gems',
   },
   {
@@ -30,6 +32,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'coffee beans',
     category: 'Groceries',
+    sellerId: 'seller_yirgacheffe_gold',
     sellerName: 'Yirgacheffe Gold',
   },
   {
@@ -41,6 +44,7 @@ export const mockProducts: Product[] = [
     'data-ai-hint': 'wood sculpture',
     category: 'Art',
     negotiable: true,
+    sellerId: 'seller_makonde_artistry',
     sellerName: 'Makonde Artistry',
   },
   {
@@ -51,6 +55,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'african fashion',
     category: 'Fashion',
+    sellerId: 'seller_adire_avenue',
     sellerName: 'Adire Avenue',
   },
   {
@@ -61,6 +66,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'leather shoes',
     category: 'Footwear',
+    sellerId: 'seller_marrakech_souk',
     sellerName: 'Marrakech Souk',
   },
    {
@@ -71,6 +77,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'woven basket',
     category: 'Home Decor',
+    sellerId: 'seller_kigali_weavers',
     sellerName: 'Kigali Weavers',
   },
    {
@@ -81,6 +88,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'tea box',
     category: 'Groceries',
+    sellerId: 'seller_cederberg_teas',
     sellerName: 'Cederberg Teas',
   },
    {
@@ -91,6 +99,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'spices cooking',
     category: 'Groceries',
+    sellerId: 'seller_dakar_spices',
     sellerName: 'Dakar Spices',
   },
   {
@@ -101,6 +110,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'stone sculpture',
     category: 'Art',
+    sellerId: 'seller_harare_sculptors',
     sellerName: 'Harare Sculptors',
   },
   {
@@ -111,6 +121,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'luxury bedding',
     category: 'Home Decor',
+    sellerId: 'seller_nile_textiles',
     sellerName: 'Nile Textiles',
   },
   {
@@ -121,6 +132,7 @@ export const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'leather wallet',
     category: 'Fashion',
+    sellerId: 'seller_kampala_crafts',
     sellerName: 'Kampala Crafts',
   },
 ];
