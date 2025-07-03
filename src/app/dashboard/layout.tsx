@@ -26,6 +26,8 @@ import {
   Package,
   Heart,
   Undo2,
+  AreaChart,
+  Medal,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -56,6 +58,8 @@ export default function DashboardLayout({
     { href: '/dashboard/orders', label: 'My Orders', icon: Package },
     { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
     { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
+    { href: '/dashboard/spending', label: 'Spending', icon: AreaChart },
+    { href: '/dashboard/rewards', label: 'Rewards', icon: Medal },
   ];
 
   const programMenuItems = [

@@ -3,16 +3,31 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User, LogOut } from 'lucide-react';
+import { Menu, ShoppingCart, User, LogOut, Bell, Truck, Tag } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Separator } from '@/components/ui/separator';
 
 const mainNav = [
   { href: '/', label: 'Home' },
   { href: '/#featured', label: 'Products' },
   { href: '/sell', label: 'Sell' },
+];
+
+const mockNotifications = [
+  {
+    title: "Your order has shipped!",
+    description: "Order #ORD-001 is on its way.",
+    icon: Truck,
+  },
+  {
+    title: "Price drop alert!",
+    description: "An item in your wishlist is on sale.",
+    icon: Tag,
+  }
 ];
 
 export function Header() {
@@ -70,7 +85,7 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="flex flex-1 items-center justify-end gap-4">
+        <div className="flex flex-1 items-center justify-end gap-2">
           <div className="md:hidden">
              <Link href="/">
               <Logo />
@@ -93,6 +108,42 @@ export function Header() {
               </Button>
             </div>
           )}
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative">
+                <Bell className="h-5 w-5" />
+                {isMounted && mockNotifications.length > 0 && (
+                   <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs font-bold">
+                    {mockNotifications.length}
+                  </span>
+                )}
+                <span className="sr-only">Notifications</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80" align="end">
+              <div className="grid gap-4">
+                <div className="space-y-2">
+                  <h4 className="font-medium leading-none">Notifications</h4>
+                  <p className="text-sm text-muted-foreground">
+                    You have {mockNotifications.length} unread messages.
+                  </p>
+                </div>
+                <Separator />
+                <div className="grid gap-2">
+                 {mockNotifications.map((notification, index) => (
+                    <div key={index} className="grid grid-cols-[25px_1fr] items-start pb-4 last:mb-0 last:pb-0">
+                      <span className="flex h-2 w-2 translate-y-1.5 rounded-full bg-primary" />
+                      <div className="grid gap-1">
+                        <p className="text-sm font-medium">{notification.title}</p>
+                        <p className="text-sm text-muted-foreground">{notification.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
 
           <Link href="/dashboard">
             <Button variant="ghost" size="icon">
