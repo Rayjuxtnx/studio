@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Sparkles } from 'lucide-react';
 import { useFormState } from 'react-dom';
 import { generateDescriptionAction } from './actions';
+import { Switch } from '@/components/ui/switch';
+import * as React from 'react';
 
 const productFormSchema = z.object({
   productName: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -19,6 +21,7 @@ const productFormSchema = z.object({
   tone: z.string().optional(),
   description: z.string().optional(),
   price: z.coerce.number().positive({ message: 'Price must be a positive number.' }),
+  negotiable: z.boolean().default(false),
 });
 
 type ProductFormValues = z.infer<typeof productFormSchema>;
@@ -38,6 +41,7 @@ export function AddProductForm() {
       keywords: '',
       tone: 'Friendly',
       description: '',
+      negotiable: false,
     },
   });
 
@@ -144,19 +148,41 @@ export function AddProductForm() {
             </Button>
         </div>
         
-        <FormField
-          control={form.control}
-          name="price"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Price (KES)</FormLabel>
-              <FormControl>
-                <Input type="number" placeholder="e.g., 3500" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
+            <FormField
+            control={form.control}
+            name="price"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Price (KES)</FormLabel>
+                <FormControl>
+                    <Input type="number" placeholder="e.g., 3500" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+                control={form.control}
+                name="negotiable"
+                render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                    <FormLabel className="text-base">Price Negotiable?</FormLabel>
+                    <FormDescription>
+                        Allow customers to make offers on this product.
+                    </FormDescription>
+                    </div>
+                    <FormControl>
+                    <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                    />
+                    </FormControl>
+                </FormItem>
+                )}
+            />
+        </div>
         <Button type="submit" className="w-full md:w-auto">List Product</Button>
       </form>
     </Form>

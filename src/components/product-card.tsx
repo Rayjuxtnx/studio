@@ -9,6 +9,7 @@ import { useCart } from '@/hooks/use-cart';
 import { useWishlist } from '@/hooks/use-wishlist';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 interface ProductCardProps {
   product: Product;
@@ -64,9 +65,14 @@ export function ProductCard({ product }: ProductCardProps) {
         <p className="text-muted-foreground text-sm">{product.category}</p>
       </CardContent>
       <CardFooter className="p-4 pt-0 flex justify-between items-center">
-        <p className="text-xl font-bold font-headline text-foreground">
-          KES {product.price.toLocaleString()}
-        </p>
+        <div className="flex flex-col items-start">
+            <p className="text-xl font-bold font-headline text-foreground">
+            KES {product.price.toLocaleString()}
+            </p>
+            {product.negotiable && (
+                <Badge variant="secondary" className="mt-1">Negotiable</Badge>
+            )}
+        </div>
         <Button size="icon" variant="outline" onClick={handleAddToCart} aria-label="Add to cart">
           <ShoppingCart className="h-5 w-5" />
         </Button>

@@ -21,6 +21,7 @@ const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'african jewelry',
     category: 'Jewelry',
+    negotiable: true,
   },
   {
     id: '3',
@@ -39,6 +40,7 @@ const mockProducts: Product[] = [
     image: 'https://placehold.co/600x400.png',
     'data-ai-hint': 'wood sculpture',
     category: 'Art',
+    negotiable: true,
   },
   {
     id: '5',
