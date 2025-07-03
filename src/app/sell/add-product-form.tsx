@@ -16,7 +16,6 @@ import { useProducts } from '@/hooks/use-products';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const productFormSchema = z.object({
   productName: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -25,7 +24,7 @@ const productFormSchema = z.object({
   keywords: z.string().min(3, { message: 'Please provide some keywords.' }),
   tone: z.string().optional(),
   description: z.string().optional(),
-  category: z.string({ required_error: 'Please select a category.' }),
+  category: z.string().min(1, { message: 'Please enter a category.' }),
   price: z.coerce.number().positive({ message: 'Price must be a positive number.' }),
   negotiable: z.boolean().default(false),
   image: z.any().refine((files) => files?.length === 1, 'Product image is required.'),
@@ -57,6 +56,7 @@ export function AddProductForm() {
       tone: 'Friendly',
       description: '',
       negotiable: false,
+      category: '',
     },
   });
 
@@ -251,21 +251,10 @@ export function AddProductForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Category</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a product category" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Fashion">Fashion</SelectItem>
-                      <SelectItem value="Jewelry">Jewelry</SelectItem>
-                      <SelectItem value="Art">Art</SelectItem>
-                      <SelectItem value="Home Decor">Home Decor</SelectItem>
-                      <SelectItem value="Groceries">Groceries</SelectItem>
-                      <SelectItem value="Footwear">Footwear</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Input placeholder="e.g., Fashion, Home Decor" {...field} />
+                  </FormControl>
+                  <FormDescription>Enter a custom category for your product.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

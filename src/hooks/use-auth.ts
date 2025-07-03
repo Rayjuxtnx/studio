@@ -12,6 +12,11 @@ type User = {
     expiry: string;
     cvc: string;
   };
+  sellerPayout?: {
+    mobileMoneyNumber?: string;
+    bankName?: string;
+    bankAccountNumber?: string;
+  };
 };
 
 type AuthState = {

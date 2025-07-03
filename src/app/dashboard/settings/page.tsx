@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone } from 'lucide-react';
+import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -43,6 +43,12 @@ export default function SettingsPage() {
     const [cardExpiry, setCardExpiry] = React.useState('');
     const [cardCvc, setCardCvc] = React.useState('');
 
+    // State for seller payout form
+    const [sellerMobileNumber, setSellerMobileNumber] = React.useState('');
+    const [sellerBankName, setSellerBankName] = React.useState('');
+    const [sellerBankAccountNumber, setSellerBankAccountNumber] = React.useState('');
+
+
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
     React.useEffect(() => {
@@ -58,6 +64,12 @@ export default function SettingsPage() {
                 setIsEditingCard(false);
             } else {
                 setIsEditingCard(true); // No card saved, so show form
+            }
+
+            if (user.sellerPayout) {
+                setSellerMobileNumber(user.sellerPayout.mobileMoneyNumber || '');
+                setSellerBankName(user.sellerPayout.bankName || '');
+                setSellerBankAccountNumber(user.sellerPayout.bankAccountNumber || '');
             }
         }
         try {
@@ -145,6 +157,20 @@ export default function SettingsPage() {
         }
     };
     
+    const handleSavePayoutInfo = () => {
+        updateUser({
+            sellerPayout: {
+                mobileMoneyNumber: sellerMobileNumber,
+                bankName: sellerBankName,
+                bankAccountNumber: sellerBankAccountNumber,
+            }
+        });
+        toast({
+            title: 'Success!',
+            description: 'Your payout information has been updated.',
+        });
+    };
+
     const handleDeleteAccount = () => {
         toast({
             title: 'Account Deleted',
@@ -256,6 +282,59 @@ export default function SettingsPage() {
                                 onChange={(e) => setInstructions(e.target.value)}
                             />
                             <Button onClick={handleSaveInstructions}>Save Instructions</Button>
+                        </CardContent>
+                    </Card>
+
+                    {/* Seller Payout Settings */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Banknote className="h-5 w-5" /> Seller Payout Settings</CardTitle>
+                            <CardDescription>How you want to receive payments for your sales. This is optional.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <Tabs defaultValue="mobile_money">
+                                <TabsList className="grid w-full grid-cols-2">
+                                     <TabsTrigger value="mobile_money">
+                                        <Smartphone className="h-4 w-4 mr-2" />
+                                        Mobile Money
+                                    </TabsTrigger>
+                                    <TabsTrigger value="bank">
+                                        <CreditCard className="h-4 w-4 mr-2" />
+                                        Bank Account
+                                    </TabsTrigger>
+                                </TabsList>
+                                <TabsContent value="mobile_money" className="mt-4">
+                                     <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="seller-mobile-number">Payout Mobile Money Number</Label>
+                                             <div className="flex items-center gap-2">
+                                                <Phone className="h-4 w-4 text-muted-foreground" />
+                                                <Input 
+                                                    id="seller-mobile-number" 
+                                                    type="tel" 
+                                                    placeholder="+254 712 345 678"
+                                                    value={sellerMobileNumber}
+                                                    onChange={(e) => setSellerMobileNumber(e.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                         <p className="text-xs text-muted-foreground">e.g., M-Pesa, MTN Mobile Money, Airtel Money.</p>
+                                    </div>
+                                </TabsContent>
+                                <TabsContent value="bank" className="mt-4">
+                                    <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="bank-name">Bank Name</Label>
+                                            <Input id="bank-name" placeholder="Equity Bank" value={sellerBankName} onChange={(e) => setSellerBankName(e.target.value)} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="bank-account">Bank Account Number</Label>
+                                            <Input id="bank-account" placeholder="0123456789" value={sellerBankAccountNumber} onChange={(e) => setSellerBankAccountNumber(e.target.value)} />
+                                        </div>
+                                    </div>
+                                </TabsContent>
+                            </Tabs>
+                             <Button onClick={handleSavePayoutInfo} className="mt-4">Save Payout Info</Button>
                         </CardContent>
                     </Card>
                 </div>
