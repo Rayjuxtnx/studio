@@ -1,8 +1,9 @@
+
 'use client';
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Menu, ShoppingCart, User, LogOut, Bell, Truck, Tag } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
@@ -52,6 +53,7 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="left">
+              <SheetTitle className="sr-only">Mobile Menu</SheetTitle>
               <Logo />
               <nav className="mt-8 flex flex-col gap-4">
                 {mainNav.map((item) => (
