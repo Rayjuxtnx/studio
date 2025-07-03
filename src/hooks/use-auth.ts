@@ -17,6 +17,7 @@ type User = {
     bankName?: string;
     bankAccountNumber?: string;
   };
+  hasPaidFee?: boolean;
 };
 
 type AuthState = {
@@ -39,8 +40,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const storedAuth = localStorage.getItem('isLoggedIn');
       const storedUser = localStorage.getItem('user');
       if (storedAuth === 'true' && storedUser) {
+        const userObject = JSON.parse(storedUser);
+        userObject.hasPaidFee = userObject.hasPaidFee || false;
         setIsLoggedIn(true);
-        setUser(JSON.parse(storedUser));
+        setUser(userObject);
       }
     } catch (error) {
         // Silently fail on localStorage access error (e.g., in private browsing)
@@ -48,11 +51,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = (userData: User, isNewUser: boolean = false) => {
+    const userToSave = { ...userData, hasPaidFee: userData.hasPaidFee || false };
     setIsLoggedIn(true);
-    setUser(userData);
+    setUser(userToSave);
     try {
         localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('user', JSON.stringify(userData));
+        localStorage.setItem('user', JSON.stringify(userToSave));
     } catch (error) {
         // Silently fail on localStorage access error
     }
