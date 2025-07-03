@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -24,11 +24,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 
-const mockSellerProducts = [
-    { id: '1', name: 'Handwoven Kente Scarf', price: 3500, status: 'Active', negotiable: false, stock: 15 },
-    { id: '5', name: 'Nigerian Adire T-Shirt', price: 2800, status: 'Active', negotiable: true, stock: 32 },
-    { id: '12', name: 'Ugandan Barkcloth Wallet', price: 2100, status: 'Out of Stock', negotiable: false, stock: 0 },
-];
+const mockSellerProducts: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } = {
   Active: 'default',
@@ -36,15 +32,7 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } =
   'Out of Stock': 'outline',
 };
 
-const mockSalesData = [
-  { date: "Sun", sales: 2000 },
-  { date: "Mon", sales: 3400 },
-  { date: "Tue", sales: 2800 },
-  { date: "Wed", sales: 5100 },
-  { date: "Thu", sales: 4200 },
-  { date: "Fri", sales: 6000 },
-  { date: "Sat", sales: 7500 },
-];
+const mockSalesData: any[] = [];
 
 const chartConfig = {
   sales: {
@@ -53,13 +41,7 @@ const chartConfig = {
   },
 };
 
-const mockRecentOrders = [
-  { id: 'ORD-001', customerName: 'Juma Khamis', date: '2024-07-28', total: 3500, status: 'Shipped' },
-  { id: 'ORD-002', customerName: 'Amina Yusuf', date: '2024-07-28', total: 2800, status: 'Pending' },
-  { id: 'ORD-003', customerName: 'David Omondi', date: '2024-07-27', total: 9800, status: 'Completed' },
-  { id: 'ORD-004', customerName: 'Fatima Ibrahim', date: '2024-07-26', total: 2100, status: 'Completed' },
-  { id: 'ORD-005', customerName: 'Brian Mwangi', date: '2024-07-26', total: 5000, status: 'Pending' },
-];
+const mockRecentOrders: any[] = [];
 
 const orderStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Pending: 'outline',
@@ -225,16 +207,16 @@ export default function SellerHubPage() {
                         <TabsTrigger value="monthly">Monthly</TabsTrigger>
                     </TabsList>
                     <TabsContent value="daily" className="pt-6">
-                        <div className="text-3xl font-bold">KES 7,500</div>
-                        <p className="text-xs text-muted-foreground">+20% from yesterday</p>
+                        <div className="text-3xl font-bold">KES 0.00</div>
+                        <p className="text-xs text-muted-foreground">No sales today</p>
                     </TabsContent>
                     <TabsContent value="weekly" className="pt-6">
-                        <div className="text-3xl font-bold">KES 31,000</div>
-                        <p className="text-xs text-muted-foreground">+15% from last week</p>
+                        <div className="text-3xl font-bold">KES 0.00</div>
+                        <p className="text-xs text-muted-foreground">No sales this week</p>
                     </TabsContent>
                     <TabsContent value="monthly" className="pt-6">
-                        <div className="text-3xl font-bold">KES 124,500</div>
-                        <p className="text-xs text-muted-foreground">+5% from last month</p>
+                        <div className="text-3xl font-bold">KES 0.00</div>
+                        <p className="text-xs text-muted-foreground">No sales this month</p>
                     </TabsContent>
                 </Tabs>
             </CardContent>
@@ -245,8 +227,8 @@ export default function SellerHubPage() {
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-            <div className="text-2xl font-bold">3</div>
-            <p className="text-xs text-muted-foreground">Needs fulfillment</p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No pending orders</p>
             </CardContent>
         </Card>
         <Card>
@@ -255,8 +237,8 @@ export default function SellerHubPage() {
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-            <div className="text-2xl font-bold">25</div>
-            <p className="text-xs text-muted-foreground">+10 from last week</p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No completed orders</p>
             </CardContent>
         </Card>
       </div>
@@ -270,17 +252,17 @@ export default function SellerHubPage() {
         <CardContent className="grid gap-8 md:grid-cols-2">
             <div className="space-y-1">
                 <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
-                <p className="text-4xl font-bold">KES 89,500</p>
+                <p className="text-4xl font-bold">KES 0.00</p>
                 <p className="text-xs text-muted-foreground">Available for your next scheduled payout.</p>
             </div>
             <div className="space-y-1">
                 <p className="text-sm font-medium text-muted-foreground">Pending Payouts</p>
-                <p className="text-4xl font-bold">KES 12,000</p>
+                <p className="text-4xl font-bold">KES 0.00</p>
                 <p className="text-xs text-muted-foreground">From orders still in their return window.</p>
             </div>
         </CardContent>
         <CardFooter className="flex flex-wrap gap-2">
-            <Button variant="outline">
+            <Button variant="outline" disabled>
                 <History className="mr-2 h-4 w-4" />
                 View Payout History
             </Button>
@@ -301,31 +283,41 @@ export default function SellerHubPage() {
             <CardDescription>Your sales performance over the last 7 days.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={chartConfig} className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={mockSalesData}>
-                  <XAxis
-                    dataKey="date"
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(value) => `KES ${value / 1000}k`}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'hsl(var(--muted))' }}
-                    content={<ChartTooltipContent indicator="dot" />}
-                  />
-                  <Bar dataKey="sales" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartContainer>
+            {mockSalesData.length > 0 ? (
+                <ChartContainer config={chartConfig} className="h-[300px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={mockSalesData}>
+                        <XAxis
+                            dataKey="date"
+                            stroke="hsl(var(--muted-foreground))"
+                            fontSize={12}
+                            tickLine={false}
+                            axisLine={false}
+                        />
+                        <YAxis
+                            stroke="hsl(var(--muted-foreground))"
+                            fontSize={12}
+                            tickLine={false}
+                            axisLine={false}
+                            tickFormatter={(value) => `KES ${value / 1000}k`}
+                        />
+                        <Tooltip
+                            cursor={{ fill: 'hsl(var(--muted))' }}
+                            content={<ChartTooltipContent indicator="dot" />}
+                        />
+                        <Bar dataKey="sales" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                </ChartContainer>
+            ) : (
+                <div className="flex h-[300px] flex-col items-center justify-center gap-4 text-center">
+                    <LineChart className="h-16 w-16 text-muted-foreground" />
+                    <div className="space-y-1">
+                        <h3 className="font-semibold">No Sales Data</h3>
+                        <p className="text-sm text-muted-foreground">Your sales trends will appear here once you make a sale.</p>
+                    </div>
+                </div>
+            )}
           </CardContent>
         </Card>
         <div className="space-y-6">
@@ -335,7 +327,7 @@ export default function SellerHubPage() {
                 <PackageCheck className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                <div className="text-2xl font-bold">150</div>
+                <div className="text-2xl font-bold">0</div>
                 <p className="text-xs text-muted-foreground">All time</p>
                 </CardContent>
             </Card>
@@ -345,7 +337,7 @@ export default function SellerHubPage() {
                 <XCircle className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                <div className="text-2xl font-bold">1</div>
+                <div className="text-2xl font-bold">0</div>
                 <p className="text-xs text-muted-foreground">This month</p>
                 </CardContent>
             </Card>
@@ -462,71 +454,19 @@ export default function SellerHubPage() {
         <Card className="lg:col-span-2 flex flex-col">
           <CardHeader>
             <CardTitle>Recent Reviews & Ratings</CardTitle>
-            <CardDescription>Your average rating is 4.8 out of 5 stars.</CardDescription>
+            <CardDescription>Your average rating will appear here after your first review.</CardDescription>
           </CardHeader>
-          <CardContent className="flex-grow space-y-6">
-            <div className="flex items-start gap-4">
-              <Avatar>
-                <AvatarImage src="https://placehold.co/40x40.png" alt="Amina" />
-                <AvatarFallback>AY</AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold">Amina Yusuf</p>
-                  <div className="flex items-center gap-0.5 text-primary">
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 fill-primary" />
-                  </div>
+          <CardContent className="flex-grow">
+             <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-4 text-center">
+                <Star className="h-16 w-16 text-muted-foreground" />
+                <div className="space-y-1">
+                    <h3 className="font-semibold">No Reviews Yet</h3>
+                    <p className="text-sm text-muted-foreground">Customer reviews will be displayed here.</p>
                 </div>
-                <p className="text-sm text-muted-foreground mt-1">&quot;Incredible quality and fast shipping! Will definitely buy again.&quot;</p>
-                <div className="mt-2 flex items-center gap-2">
-                    <Button variant="ghost" size="sm">
-                        <CornerUpLeft className="mr-2 h-4 w-4" />
-                        Respond
-                    </Button>
-                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
-                        <Flag className="mr-2 h-4 w-4" />
-                        Flag
-                    </Button>
-                </div>
-              </div>
-            </div>
-            <Separator />
-            <div className="flex items-start gap-4">
-              <Avatar>
-                <AvatarImage src="https://placehold.co/40x40.png" alt="David" />
-                <AvatarFallback>DO</AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold">David Omondi</p>
-                  <div className="flex items-center gap-0.5 text-primary">
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 fill-primary" />
-                    <Star className="h-4 w-4 text-muted-foreground" />
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground mt-1">&quot;The product was great, but the packaging could be better.&quot;</p>
-                <div className="mt-2 flex items-center gap-2">
-                    <Button variant="ghost" size="sm">
-                        <CornerUpLeft className="mr-2 h-4 w-4" />
-                        Respond
-                    </Button>
-                    <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
-                        <Flag className="mr-2 h-4 w-4" />
-                        Flag
-                    </Button>
-                </div>
-              </div>
             </div>
           </CardContent>
           <CardFooter>
-            <Button variant="outline" className="w-full">View All Reviews</Button>
+            <Button variant="outline" className="w-full" disabled>View All Reviews</Button>
           </CardFooter>
         </Card>
 
@@ -545,25 +485,9 @@ export default function SellerHubPage() {
               </TableHeader>
               <TableBody>
                 <TableRow>
-                  <TableCell>
-                    <div className="font-medium">David Omondi</div>
-                    <div className="text-sm text-muted-foreground">david.o@example.com</div>
+                  <TableCell colSpan={2} className="h-48 text-center text-muted-foreground">
+                    Your top buyers will appear here.
                   </TableCell>
-                  <TableCell className="text-right">KES 24,300</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Juma Khamis</div>
-                    <div className="text-sm text-muted-foreground">j.khamis@example.com</div>
-                  </TableCell>
-                  <TableCell className="text-right">KES 18,900</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Fatima Ibrahim</div>
-                    <div className="text-sm text-muted-foreground">fatima.i@example.com</div>
-                  </TableCell>
-                  <TableCell className="text-right">KES 15,200</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
