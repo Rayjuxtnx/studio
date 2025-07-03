@@ -21,7 +21,7 @@ type User = {
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: User) => void;
+  login: (userData: User, isNewUser?: boolean) => void;
   logout: () => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
-  const login = (userData: User) => {
+  const login = (userData: User, isNewUser: boolean = false) => {
     setIsLoggedIn(true);
     setUser(userData);
     try {
@@ -56,7 +56,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (error) {
         // Silently fail on localStorage access error
     }
-    router.push('/dashboard');
+    if (isNewUser) {
+      router.push('/welcome/profile');
+    } else {
+      router.push('/dashboard');
+    }
   };
 
   const logout = () => {

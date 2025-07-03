@@ -20,8 +20,8 @@ export default function SignUpPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // In a real app, you'd create the user here.
-    // For this demo, we'll just log them in.
-    login({ name: name || 'New User' });
+    // For this demo, we'll log them in and start the onboarding flow.
+    login({ name: name || 'New User' }, true);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
