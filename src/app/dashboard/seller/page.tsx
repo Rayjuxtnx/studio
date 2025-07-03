@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info } from 'lucide-react';
+import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -547,6 +547,73 @@ export default function SellerHubPage() {
           <Button variant="outline" className="w-full" disabled>View All Notifications</Button>
         </CardFooter>
       </Card>
+
+      <div className="space-y-2 pt-8">
+        <h2 className="text-2xl font-bold font-headline">Marketing & Promotions</h2>
+        <p className="text-muted-foreground">Boost your sales with promotional tools.</p>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2 flex flex-col">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Megaphone className="h-5 w-5" /> Marketing Tools</CardTitle>
+            <CardDescription>Create discounts and promotions to attract more customers.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex-grow">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                    <Ticket className="mr-4 h-6 w-6 text-primary" />
+                    <div className="text-left">
+                        <p className="font-semibold">Manage Coupons</p>
+                        <p className="text-xs text-muted-foreground">Create unique discount codes.</p>
+                    </div>
+                </Button>
+                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                    <Tag className="mr-4 h-6 w-6 text-green-500" />
+                    <div className="text-left">
+                        <p className="font-semibold">Product Promotions</p>
+                        <p className="text-xs text-muted-foreground">Run sales on specific items.</p>
+                    </div>
+                </Button>
+                 <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                    <BarChartHorizontal className="mr-4 h-6 w-6 text-blue-500" />
+                    <div className="text-left">
+                        <p className="font-semibold">Run Ad Campaigns</p>
+                        <p className="text-xs text-muted-foreground">Feature your products (coming soon).</p>
+                    </div>
+                </Button>
+            </div>
+          </CardContent>
+           <CardFooter>
+            <Button variant="outline" className="w-full" disabled>View All Marketing Tools</Button>
+          </CardFooter>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Best Sellers</CardTitle>
+            <CardDescription>Your top-performing products.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Product</TableHead>
+                  <TableHead className="text-right">Sales</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell colSpan={2} className="h-48 text-center text-muted-foreground">
+                    Your best sellers will appear here.
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+
     </div>
   );
 }
