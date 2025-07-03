@@ -59,21 +59,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
      try {
         const deletedUsersRaw = localStorage.getItem('deletedUsers');
         const deletedUsers = deletedUsersRaw ? JSON.parse(deletedUsersRaw) : [];
+        
         if (deletedUsers.includes(userData.email)) {
-            toast({
-                title: 'Login Failed',
-                description: 'This account has been deleted. Please create a new account.',
-                variant: 'destructive',
-            });
-            return;
+            if (isNewUser) {
+                // This is a new sign-up. Allow it and remove the email from the deleted list.
+                const updatedDeletedUsers = deletedUsers.filter((email: string) => email !== userData.email);
+                localStorage.setItem('deletedUsers', JSON.stringify(updatedDeletedUsers));
+            } else {
+                // This is a login attempt for a deleted account. Block it.
+                toast({
+                    title: 'Login Failed',
+                    description: 'This account has been deleted. Please create a new account.',
+                    variant: 'destructive',
+                });
+                return;
+            }
         }
     } catch (error) {
-        // Silently fail
+        // Silently fail on localStorage access error
     }
 
+    // For a new user, ensure we start with a clean slate.
     const userToSave: User = { 
         name: userData.name,
         email: userData.email,
+        hasPaidFee: false, // Explicitly reset for a new user
     };
     
     setIsLoggedIn(true);
@@ -94,6 +104,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = (isDeletion: boolean = false) => {
     if (isDeletion) {
         try {
+            // Read directly from storage to ensure we have the correct user data
             const storedUserRaw = localStorage.getItem('user');
             if (storedUserRaw) {
                 const storedUser = JSON.parse(storedUserRaw);
