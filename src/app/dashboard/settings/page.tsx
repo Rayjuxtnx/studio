@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SettingsPage() {
     const { user, updateUser, logout } = useAuth();
@@ -180,6 +181,24 @@ export default function SettingsPage() {
         logout(true);
     };
 
+    if (!user) {
+        return (
+            <div className="space-y-8">
+                <Skeleton className="h-12 w-1/3" />
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    <div className="lg:col-span-2 space-y-8">
+                        <Skeleton className="h-64 w-full" />
+                        <Skeleton className="h-48 w-full" />
+                    </div>
+                     <div className="lg:col-span-1 space-y-8">
+                        <Skeleton className="h-64 w-full" />
+                        <Skeleton className="h-48 w-full" />
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className="space-y-8">
             <h1 className="text-3xl font-bold font-headline">My Profile & Settings</h1>
@@ -275,57 +294,60 @@ export default function SettingsPage() {
                     </Card>
 
                     {/* Seller Payout Settings */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Banknote className="h-5 w-5" /> Seller Payout Settings</CardTitle>
-                            <CardDescription>How you want to receive payments for your sales. This is optional.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <Tabs defaultValue="mobile_money">
-                                <TabsList className="grid w-full grid-cols-2">
-                                     <TabsTrigger value="mobile_money">
-                                        <Smartphone className="h-4 w-4 mr-2" />
-                                        Mobile Money
-                                    </TabsTrigger>
-                                    <TabsTrigger value="bank">
-                                        <CreditCard className="h-4 w-4 mr-2" />
-                                        Bank Account
-                                    </TabsTrigger>
-                                </TabsList>
-                                <TabsContent value="mobile_money" className="mt-4">
-                                     <div className="space-y-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="seller-mobile-number">Payout Mobile Money Number</Label>
-                                             <div className="flex items-center gap-2">
-                                                <Phone className="h-4 w-4 text-muted-foreground" />
-                                                <Input 
-                                                    id="seller-mobile-number" 
-                                                    type="tel" 
-                                                    placeholder="+254 712 345 678"
-                                                    value={sellerMobileNumber}
-                                                    onChange={(e) => setSellerMobileNumber(e.target.value)}
-                                                />
+                    {user.role !== 'buyer' && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2"><Banknote className="h-5 w-5" /> Seller Payout Settings</CardTitle>
+                                <CardDescription>How you want to receive payments for your sales. This is optional.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                <Tabs defaultValue="mobile_money">
+                                    <TabsList className="grid w-full grid-cols-2">
+                                        <TabsTrigger value="mobile_money">
+                                            <Smartphone className="h-4 w-4 mr-2" />
+                                            Mobile Money
+                                        </TabsTrigger>
+                                        <TabsTrigger value="bank">
+                                            <CreditCard className="h-4 w-4 mr-2" />
+                                            Bank Account
+                                        </TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent value="mobile_money" className="mt-4">
+                                        <div className="space-y-4">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="seller-mobile-number">Payout Mobile Money Number</Label>
+                                                <div className="flex items-center gap-2">
+                                                    <Phone className="h-4 w-4 text-muted-foreground" />
+                                                    <Input 
+                                                        id="seller-mobile-number" 
+                                                        type="tel" 
+                                                        placeholder="+254 712 345 678"
+                                                        value={sellerMobileNumber}
+                                                        onChange={(e) => setSellerMobileNumber(e.target.value)}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <p className="text-xs text-muted-foreground">e.g., M-Pesa, MTN Mobile Money, Airtel Money.</p>
+                                        </div>
+                                    </TabsContent>
+                                    <TabsContent value="bank" className="mt-4">
+                                        <div className="space-y-4">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="bank-name">Bank Name</Label>
+                                                <Input id="bank-name" placeholder="Equity Bank" value={sellerBankName} onChange={(e) => setSellerBankName(e.target.value)} />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="bank-account">Bank Account Number</Label>
+                                                <Input id="bank-account" placeholder="0123456789" value={sellerBankAccountNumber} onChange={(e) => setSellerBankAccountNumber(e.target.value)} />
                                             </div>
                                         </div>
-                                         <p className="text-xs text-muted-foreground">e.g., M-Pesa, MTN Mobile Money, Airtel Money.</p>
-                                    </div>
-                                </TabsContent>
-                                <TabsContent value="bank" className="mt-4">
-                                    <div className="space-y-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="bank-name">Bank Name</Label>
-                                            <Input id="bank-name" placeholder="Equity Bank" value={sellerBankName} onChange={(e) => setSellerBankName(e.target.value)} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="bank-account">Bank Account Number</Label>
-                                            <Input id="bank-account" placeholder="0123456789" value={sellerBankAccountNumber} onChange={(e) => setSellerBankAccountNumber(e.target.value)} />
-                                        </div>
-                                    </div>
-                                </TabsContent>
-                            </Tabs>
-                             <Button onClick={handleSavePayoutInfo} className="mt-4">Save Payout Info</Button>
-                        </CardContent>
-                    </Card>
+                                    </TabsContent>
+                                </Tabs>
+                                <Button onClick={handleSavePayoutInfo} className="mt-4">Save Payout Info</Button>
+                            </CardContent>
+                        </Card>
+                    )}
+
 
                     <Card>
                         <CardHeader>
