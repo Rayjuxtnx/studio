@@ -30,7 +30,7 @@ export default function SignUpPage() {
     <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-auth-background"
-          data-ai-hint="office desk"
+          data-ai-hint="mountains river"
         >
           <div className="absolute inset-0 bg-black/50" />
         </div>
