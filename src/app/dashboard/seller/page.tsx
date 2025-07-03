@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag } from 'lucide-react';
+import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -611,6 +611,71 @@ export default function SellerHubPage() {
               </TableBody>
             </Table>
           </CardContent>
+        </Card>
+      </div>
+
+       <div className="space-y-2 pt-8">
+        <h2 className="text-2xl font-bold font-headline">Reports &amp; Analytics</h2>
+        <p className="text-muted-foreground">Dive deep into your sales data to make informed decisions.</p>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2 flex flex-col">
+            <CardHeader className="flex-row items-center justify-between">
+            <div>
+                <CardTitle>Download Reports</CardTitle>
+                <CardDescription>Export your data in CSV format.</CardDescription>
+            </div>
+            <Button variant="outline" disabled>
+                <CalendarDays className="mr-2 h-4 w-4" />
+                <span>Last 30 Days</span>
+            </Button>
+            </CardHeader>
+            <CardContent className="flex-grow">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                    <FileText className="mr-4 h-6 w-6 text-primary" />
+                    <div className="text-left">
+                        <p className="font-semibold">Sales Report</p>
+                        <p className="text-xs text-muted-foreground">Detailed breakdown of all sales.</p>
+                    </div>
+                </Button>
+                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
+                    <FileText className="mr-4 h-6 w-6 text-green-500" />
+                    <div className="text-left">
+                        <p className="font-semibold">Payouts Report</p>
+                        <p className="text-xs text-muted-foreground">History of all payouts to you.</p>
+                    </div>
+                </Button>
+            </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Return Rate</CardTitle>
+            <Undo2 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+            <div className="text-2xl font-bold">0%</div>
+            <p className="text-xs text-muted-foreground">No returns this month</p>
+            </CardContent>
+        </Card>
+        
+        <Card className="lg:col-span-3">
+            <CardHeader>
+            <CardTitle>Product Views vs. Purchases</CardTitle>
+            <CardDescription>Understand your conversion funnel.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex h-[300px] flex-col items-center justify-center gap-4 text-center">
+                    <AreaChartIcon className="h-16 w-16 text-muted-foreground" />
+                    <div className="space-y-1">
+                        <h3 className="font-semibold">No Analytics Data</h3>
+                        <p className="text-sm text-muted-foreground">Data will appear here once customers start viewing your products.</p>
+                    </div>
+                </div>
+            </CardContent>
         </Card>
       </div>
 
