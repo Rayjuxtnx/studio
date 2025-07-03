@@ -12,6 +12,7 @@ import {
   SidebarInset,
   SidebarTrigger,
   SidebarFooter,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/shared/logo';
 import {
@@ -22,6 +23,9 @@ import {
   User,
   LogOut,
   Settings,
+  Package,
+  Heart,
+  Undo2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -35,12 +39,10 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isLoggedIn, user, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [isCheckingAuth, setIsCheckingAuth] = React.useState(true);
 
   React.useEffect(() => {
-    // A simple check to prevent flicker on load.
-    // In a real app, this logic would be more robust, probably involving tokens.
     const authStatus = typeof window !== 'undefined' ? localStorage.getItem('isLoggedIn') : null;
     if (authStatus !== 'true') {
       router.replace('/login');
@@ -49,11 +51,17 @@ export default function DashboardLayout({
     }
   }, [router]);
 
-  const menuItems = [
+  const buyerMenuItems = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { href: '/dashboard/orders', label: 'My Orders', icon: Package },
+    { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
+    { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
+  ];
+
+  const programMenuItems = [
     { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag },
-    { href: '/dashboard/affiliate', label: 'Affiliate', icon: LinkIcon },
-    { href: '/dashboard/shylock', label: 'Lending', icon: HandCoins },
+    { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon },
+    { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins },
   ];
 
   if (isCheckingAuth) {
@@ -78,8 +86,26 @@ export default function DashboardLayout({
           <Logo />
         </SidebarHeader>
         <SidebarContent>
+          <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">My Account</p>
           <SidebarMenu>
-            {menuItems.map((item) => (
+            {buyerMenuItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <Link href={item.href}>
+                  <SidebarMenuButton
+                    isActive={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+          <SidebarSeparator className="my-4" />
+          <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Programs</p>
+          <SidebarMenu>
+            {programMenuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <Link href={item.href}>
                   <SidebarMenuButton
@@ -98,7 +124,7 @@ export default function DashboardLayout({
           <SidebarMenu>
             <SidebarMenuItem>
               <Link href="/dashboard/settings">
-                 <SidebarMenuButton tooltip="Settings">
+                 <SidebarMenuButton tooltip="Settings" isActive={pathname === '/dashboard/settings'}>
                     <Settings />
                     <span>Settings</span>
                   </SidebarMenuButton>
