@@ -1,13 +1,25 @@
 'use client';
 
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useAuth } from '@/hooks/use-auth';
 import Link from 'next/link';
 
 export default function SignUpPage() {
+  const { login } = useAuth();
+  const [name, setName] = React.useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // In a real app, you'd create the user here.
+    // For this demo, we'll just log them in.
+    login({ name: name || 'New User' });
+  };
+
   return (
     <div className="flex items-center justify-center py-12 px-4">
       <Card className="w-full max-w-md">
@@ -16,10 +28,16 @@ export default function SignUpPage() {
           <CardDescription>Join Shop Za Africa and start your journey.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
-              <Input id="name" placeholder="Enter your full name" required />
+              <Input 
+                id="name" 
+                placeholder="Enter your full name" 
+                required 
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -31,7 +49,7 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="role">I am a...</Label>
-              <Select>
+              <Select defaultValue="buyer">
                 <SelectTrigger id="role">
                   <SelectValue placeholder="Select a role" />
                 </SelectTrigger>

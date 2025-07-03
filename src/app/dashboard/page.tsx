@@ -14,8 +14,8 @@ export default function DashboardOverviewPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 45,231.89</div>
-            <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+            <div className="text-2xl font-bold">KES 0.00</div>
+            <p className="text-xs text-muted-foreground">No revenue this month</p>
           </CardContent>
         </Card>
         <Card>
@@ -24,8 +24,8 @@ export default function DashboardOverviewPage() {
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+1,234</div>
-            <p className="text-xs text-muted-foreground">+19% from last month</p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No sales this month</p>
           </CardContent>
         </Card>
         <Card>
@@ -34,8 +34,8 @@ export default function DashboardOverviewPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+235</div>
-            <p className="text-xs text-muted-foreground">+180.1% from last month</p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">No clicks this month</p>
           </CardContent>
         </Card>
         <Card>
@@ -44,8 +44,8 @@ export default function DashboardOverviewPage() {
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 12,300</div>
-            <p className="text-xs text-muted-foreground">+2 since yesterday</p>
+            <div className="text-2xl font-bold">KES 0.00</div>
+            <p className="text-xs text-muted-foreground">No active loans</p>
           </CardContent>
         </Card>
       </div>

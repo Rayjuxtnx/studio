@@ -5,12 +5,6 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Banknote, Percent, TrendingUp, HandCoins } from 'lucide-react';
 
-const activeLoans = [
-  { id: 'LOAN001', borrower: 'John Doe', principal: 'KES 5,000', interest: '10%', due: '2023-11-15' },
-  { id: 'LOAN002', borrower: 'Jane Smith', principal: 'KES 10,000', interest: '12%', due: '2023-12-01' },
-  { id: 'LOAN003', borrower: 'Peter Jones', principal: 'KES 2,500', interest: '15%', due: '2023-11-20' },
-];
-
 export default function ShylockPage() {
   return (
     <div className="space-y-8">
@@ -22,8 +16,8 @@ export default function ShylockPage() {
             <Banknote className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 175,000</div>
-            <p className="text-xs text-muted-foreground">Across 15 loans</p>
+            <div className="text-2xl font-bold">KES 0.00</div>
+            <p className="text-xs text-muted-foreground">Across 0 loans</p>
           </CardContent>
         </Card>
         <Card>
@@ -32,8 +26,8 @@ export default function ShylockPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 21,500</div>
-            <p className="text-xs text-muted-foreground">+KES 1,200 this month</p>
+            <div className="text-2xl font-bold">KES 0.00</div>
+            <p className="text-xs text-muted-foreground">No interest earned yet</p>
           </CardContent>
         </Card>
         <Card>
@@ -42,8 +36,8 @@ export default function ShylockPage() {
             <Percent className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12.5%</div>
-            <p className="text-xs text-muted-foreground">Current average APR</p>
+            <div className="text-2xl font-bold">0%</div>
+            <p className="text-xs text-muted-foreground">No loans issued</p>
           </CardContent>
         </Card>
          <Card>
@@ -99,18 +93,11 @@ export default function ShylockPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {activeLoans.map((loan) => (
-                <TableRow key={loan.id}>
-                  <TableCell>{loan.id}</TableCell>
-                  <TableCell>{loan.borrower}</TableCell>
-                  <TableCell>{loan.principal}</TableCell>
-                  <TableCell>{loan.interest}</TableCell>
-                  <TableCell>{loan.due}</TableCell>
-                  <TableCell>
-                    <Button variant="outline" size="sm">Manage</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  No active loans.
+                </TableCell>
+              </TableRow>
             </TableBody>
           </Table>
         </CardContent>

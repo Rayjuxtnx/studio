@@ -3,19 +3,21 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User } from 'lucide-react';
+import { Menu, ShoppingCart, User, LogOut } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/use-auth';
 
 const mainNav = [
   { href: '/', label: 'Home' },
-  { href: '/categories', label: 'Categories' },
-  { href: '/deals', label: 'Deals' },
+  { href: '/#featured', label: 'Products' },
+  { href: '/sell', label: 'Sell' },
 ];
 
 export function Header() {
   const { items } = useCart();
+  const { isLoggedIn, logout } = useAuth();
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -74,14 +76,24 @@ export function Header() {
               <Logo />
             </Link>
           </div>
-          <div className="hidden md:flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/login">Login</Link>
-            </Button>
-            <Button size="sm" asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
-              <Link href="/signup">Sign Up</Link>
-            </Button>
-          </div>
+          {isMounted && isLoggedIn ? (
+             <div className="hidden md:flex items-center gap-2">
+                <Button variant="ghost" size="sm" onClick={logout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </Button>
+              </div>
+          ) : (
+            <div className="hidden md:flex items-center gap-2">
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button size="sm" asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                <Link href="/signup">Sign Up</Link>
+              </Button>
+            </div>
+          )}
+
           <Link href="/dashboard">
             <Button variant="ghost" size="icon">
               <User className="h-5 w-5" />

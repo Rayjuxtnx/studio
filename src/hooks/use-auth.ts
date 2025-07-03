@@ -1,0 +1,68 @@
+'use client';
+
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+
+type AuthState = {
+  isLoggedIn: boolean;
+  login: (userData: { name: string }) => void;
+  logout: () => void;
+  user: { name: string } | null;
+};
+
+const AuthContext = React.createContext<AuthState | undefined>(undefined);
+
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const [isLoggedIn, setIsLoggedIn] = React.useState(false);
+  const [user, setUser] = React.useState<{ name: string } | null>(null);
+  const router = useRouter();
+
+  React.useEffect(() => {
+    try {
+      const storedAuth = localStorage.getItem('isLoggedIn');
+      const storedUser = localStorage.getItem('user');
+      if (storedAuth === 'true' && storedUser) {
+        setIsLoggedIn(true);
+        setUser(JSON.parse(storedUser));
+      }
+    } catch (error) {
+        // Silently fail on localStorage access error (e.g., in private browsing)
+    }
+  }, []);
+
+  const login = (userData: {name: string}) => {
+    setIsLoggedIn(true);
+    setUser(userData);
+    try {
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('user', JSON.stringify(userData));
+    } catch (error) {
+        // Silently fail on localStorage access error
+    }
+    router.push('/dashboard');
+  };
+
+  const logout = () => {
+    setIsLoggedIn(false);
+    setUser(null);
+    try {
+        localStorage.removeItem('isLoggedIn');
+        localStorage.removeItem('user');
+    } catch(error) {
+        // Silently fail on localStorage access error
+    }
+    router.push('/login');
+  };
+
+  const value = { isLoggedIn, login, logout, user };
+
+  return React.createElement(AuthContext.Provider, { value }, children);
+};
+
+export const useAuth = () => {
+  const context = React.useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
