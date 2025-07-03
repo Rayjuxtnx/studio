@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock } from 'lucide-react';
+import { PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -15,6 +15,9 @@ import {
 import { useAuth } from '@/hooks/use-auth';
 import { differenceInDays, isAfter } from 'date-fns';
 import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 const mockSellerProducts = [
     { id: '1', name: 'Handwoven Kente Scarf', price: 3500, status: 'Active', negotiable: false, stock: 15 },
@@ -26,6 +29,23 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } =
   Active: 'default',
   Inactive: 'secondary',
   'Out of Stock': 'outline',
+};
+
+const mockSalesData = [
+  { date: "Sun", sales: 2000 },
+  { date: "Mon", sales: 3400 },
+  { date: "Tue", sales: 2800 },
+  { date: "Wed", sales: 5100 },
+  { date: "Thu", sales: 4200 },
+  { date: "Fri", sales: 6000 },
+  { date: "Sat", sales: 7500 },
+];
+
+const chartConfig = {
+  sales: {
+    label: "Sales (KES)",
+    color: "hsl(var(--primary))",
+  },
 };
 
 function SubscriptionStatusCard() {
@@ -104,37 +124,117 @@ export default function SellerHubPage() {
 
       <SubscriptionStatusCard />
       
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">KES 12,400</div>
-            <p className="text-xs text-muted-foreground">+5% from last month</p>
-          </CardContent>
+      {/* Sales Overview Section */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="lg:col-span-2">
+            <CardHeader className="relative flex-row items-start">
+                <div className="flex-1">
+                    <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                    <CardDescription>Your income over different periods.</CardDescription>
+                </div>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <Tabs defaultValue="weekly" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3 h-9">
+                        <TabsTrigger value="daily">Daily</TabsTrigger>
+                        <TabsTrigger value="weekly">Weekly</TabsTrigger>
+                        <TabsTrigger value="monthly">Monthly</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="daily" className="pt-6">
+                        <div className="text-3xl font-bold">KES 7,500</div>
+                        <p className="text-xs text-muted-foreground">+20% from yesterday</p>
+                    </TabsContent>
+                    <TabsContent value="weekly" className="pt-6">
+                        <div className="text-3xl font-bold">KES 31,000</div>
+                        <p className="text-xs text-muted-foreground">+15% from last week</p>
+                    </TabsContent>
+                    <TabsContent value="monthly" className="pt-6">
+                        <div className="text-3xl font-bold">KES 124,500</div>
+                        <p className="text-xs text-muted-foreground">+5% from last month</p>
+                    </TabsContent>
+                </Tabs>
+            </CardContent>
         </Card>
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Listings</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">2</div>
-            <p className="text-xs text-muted-foreground">3 products in total</p>
-          </CardContent>
-        </Card>
-         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Pending Orders</CardTitle>
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
+            </CardHeader>
+            <CardContent>
             <div className="text-2xl font-bold">3</div>
             <p className="text-xs text-muted-foreground">Needs fulfillment</p>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Completed Orders</CardTitle>
+            <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+            <div className="text-2xl font-bold">25</div>
+            <p className="text-xs text-muted-foreground">+10 from last week</p>
+            </CardContent>
+        </Card>
+      </div>
+      
+      {/* Sales Trend and more stats */}
+       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="font-headline">Sales Trend</CardTitle>
+            <CardDescription>Your sales performance over the last 7 days.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={chartConfig} className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={mockSalesData}>
+                  <XAxis
+                    dataKey="date"
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    stroke="hsl(var(--muted-foreground))"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(value) => `KES ${value / 1000}k`}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'hsl(var(--muted))' }}
+                    content={<ChartTooltipContent indicator="dot" />}
+                  />
+                  <Bar dataKey="sales" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
+        <div className="space-y-6">
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+                <PackageCheck className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                <div className="text-2xl font-bold">150</div>
+                <p className="text-xs text-muted-foreground">All time</p>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Cancelled/Refunded</CardTitle>
+                <XCircle className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                <div className="text-2xl font-bold">1</div>
+                <p className="text-xs text-muted-foreground">This month</p>
+                </CardContent>
+            </Card>
+        </div>
       </div>
       
       <Card>
