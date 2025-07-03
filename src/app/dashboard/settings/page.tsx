@@ -177,7 +177,7 @@ export default function SettingsPage() {
             description: 'Your account has been successfully deleted.',
             variant: 'destructive',
         });
-        logout();
+        logout(true);
     };
 
     return (
@@ -224,7 +224,7 @@ export default function SettingsPage() {
                                     <Label htmlFor="email">Email Address</Label>
                                     <div className="flex items-center gap-2">
                                         <Mail className="h-4 w-4 text-muted-foreground" />
-                                        <Input id="email" type="email" placeholder="user@example.com" disabled value={user ? 'user@example.com' : ''} />
+                                        <Input id="email" type="email" placeholder="user@example.com" disabled value={user?.email || ''} />
                                     </div>
                                     <p className="text-xs text-muted-foreground pl-6">Email cannot be changed.</p>
                                 </div>

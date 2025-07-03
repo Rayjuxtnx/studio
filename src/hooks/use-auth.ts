@@ -2,9 +2,11 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 type User = {
   name: string;
+  email: string;
   image?: string;
   mobileNumber?: string;
   card?: {
@@ -22,8 +24,8 @@ type User = {
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: User, isNewUser?: boolean) => void;
-  logout: () => void;
+  login: (userData: Pick<User, 'name' | 'email'>, isNewUser?: boolean) => void;
+  logout: (isDeletion?: boolean) => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
 };
@@ -34,6 +36,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
   const [user, setUser] = React.useState<User | null>(null);
   const router = useRouter();
+  const { toast } = useToast();
 
   React.useEffect(() => {
     try {
@@ -41,17 +44,38 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const storedUser = localStorage.getItem('user');
       if (storedAuth === 'true' && storedUser) {
         const userObject = JSON.parse(storedUser);
-        userObject.hasPaidFee = userObject.hasPaidFee || false;
-        setIsLoggedIn(true);
-        setUser(userObject);
+         if (userObject.email) {
+            userObject.hasPaidFee = userObject.hasPaidFee || false;
+            setIsLoggedIn(true);
+            setUser(userObject);
+         }
       }
     } catch (error) {
         // Silently fail on localStorage access error (e.g., in private browsing)
     }
   }, []);
 
-  const login = (userData: User, isNewUser: boolean = false) => {
-    const userToSave = { ...userData, hasPaidFee: userData.hasPaidFee || false };
+  const login = (userData: Pick<User, 'name' | 'email'>, isNewUser: boolean = false) => {
+     try {
+        const deletedUsersRaw = localStorage.getItem('deletedUsers');
+        const deletedUsers = deletedUsersRaw ? JSON.parse(deletedUsersRaw) : [];
+        if (deletedUsers.includes(userData.email)) {
+            toast({
+                title: 'Login Failed',
+                description: 'This account has been deleted. Please create a new account.',
+                variant: 'destructive',
+            });
+            return;
+        }
+    } catch (error) {
+        // Silently fail
+    }
+
+    const userToSave: User = { 
+        name: userData.name,
+        email: userData.email,
+    };
+    
     setIsLoggedIn(true);
     setUser(userToSave);
     try {
@@ -67,7 +91,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const logout = () => {
+  const logout = (isDeletion: boolean = false) => {
+    if (isDeletion && user?.email) {
+        try {
+            const deletedUsersRaw = localStorage.getItem('deletedUsers');
+            const deletedUsers = deletedUsersRaw ? JSON.parse(deletedUsersRaw) : [];
+            if (!deletedUsers.includes(user.email)) {
+                deletedUsers.push(user.email);
+            }
+            localStorage.setItem('deletedUsers', JSON.stringify(deletedUsers));
+        } catch (error) {
+            // Silently fail
+        }
+    }
+
     setIsLoggedIn(false);
     setUser(null);
     try {

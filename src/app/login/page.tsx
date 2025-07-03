@@ -19,7 +19,7 @@ export default function LoginPage() {
     // In a real app, you'd validate credentials here.
     // For this demo, we'll just extract a name from the email.
     const name = email.split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'User';
-    login({ name });
+    login({ name, email });
   };
   
   const togglePasswordVisibility = () => setShowPassword(!showPassword);

@@ -15,13 +15,14 @@ import { Eye, EyeOff } from 'lucide-react';
 export default function SignUpPage() {
   const { login } = useAuth();
   const [name, setName] = React.useState('');
+  const [email, setEmail] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // In a real app, you'd create the user here.
     // For this demo, we'll log them in and start the onboarding flow.
-    login({ name: name || 'New User' }, true);
+    login({ name: name || 'New User', email }, true);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
@@ -58,7 +59,15 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="email" className="text-white/90">Email</Label>
-              <Input id="email" type="email" placeholder="m@example.com" required className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"/>
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="m@example.com" 
+                required 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone" className="text-white/90">Phone Number</Label>
