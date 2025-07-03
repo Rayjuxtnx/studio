@@ -34,6 +34,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useLoading } from '@/hooks/use-loading';
 
 export default function DashboardLayout({
   children,
@@ -43,6 +44,7 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { startLoading } = useLoading();
   const [isCheckingAuth, setIsCheckingAuth] = React.useState(true);
 
   React.useEffect(() => {
@@ -53,6 +55,22 @@ export default function DashboardLayout({
       setIsCheckingAuth(false);
     }
   }, [router]);
+
+  const handleNavigate = (e: React.MouseEvent, href: string) => {
+    e.preventDefault();
+    if (pathname === href) return; // Don't trigger on same page
+    startLoading();
+    setTimeout(() => {
+      router.push(href);
+    }, 5000);
+  };
+  
+  const handleLogout = () => {
+    startLoading();
+    setTimeout(() => {
+      logout();
+    }, 5000);
+  };
 
   const buyerMenuItems = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -96,7 +114,7 @@ export default function DashboardLayout({
           <SidebarMenu>
             {buyerMenuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href}>
+                <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
                     isActive={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))}
                     tooltip={item.label}
@@ -104,7 +122,7 @@ export default function DashboardLayout({
                     <item.icon />
                     <span>{item.label}</span>
                   </SidebarMenuButton>
-                </Link>
+                </a>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -113,7 +131,7 @@ export default function DashboardLayout({
           <SidebarMenu>
             {programMenuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <Link href={item.href}>
+                <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
@@ -121,7 +139,7 @@ export default function DashboardLayout({
                     <item.icon />
                     <span>{item.label}</span>
                   </SidebarMenuButton>
-                </Link>
+                </a>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -129,7 +147,7 @@ export default function DashboardLayout({
         <SidebarFooter className="mt-auto">
           <SidebarMenu>
             <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Logout" onClick={logout}>
+                <SidebarMenuButton tooltip="Logout" onClick={handleLogout}>
                     <LogOut />
                     <span>Logout</span>
                 </SidebarMenuButton>

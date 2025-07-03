@@ -8,6 +8,9 @@ import { AuthProvider } from '@/hooks/use-auth';
 import { WishlistProvider } from '@/hooks/use-wishlist';
 import { ThemeProvider } from '@/components/theme-provider';
 import { ProductsProvider } from '@/hooks/use-products';
+import { LoadingProvider } from '@/hooks/use-loading';
+import { LoadingOverlay } from '@/components/shared/loading-overlay';
+import { AppInitializer } from '@/components/app-initializer';
 
 export const metadata: Metadata = {
   title: 'Shop Za Africa',
@@ -36,20 +39,24 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>
-            <ProductsProvider>
-              <CartProvider>
-                <WishlistProvider>
-                  <div className="min-h-screen flex flex-col">
-                    <Header />
-                    <main className="flex-grow">{children}</main>
-                    <Footer />
-                  </div>
-                  <Toaster />
-                </WishlistProvider>
-              </CartProvider>
-            </ProductsProvider>
-          </AuthProvider>
+          <LoadingProvider>
+            <AuthProvider>
+              <ProductsProvider>
+                <CartProvider>
+                  <WishlistProvider>
+                    <AppInitializer />
+                    <div className="min-h-screen flex flex-col">
+                      <Header />
+                      <main className="flex-grow">{children}</main>
+                      <Footer />
+                    </div>
+                    <Toaster />
+                    <LoadingOverlay />
+                  </WishlistProvider>
+                </CartProvider>
+              </ProductsProvider>
+            </AuthProvider>
+          </LoadingProvider>
         </ThemeProvider>
       </body>
     </html>
