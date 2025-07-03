@@ -8,7 +8,6 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Sparkles } from 'lucide-react';
-import { useFormState } from 'react-dom';
 import { generateDescriptionAction } from './actions';
 import { Switch } from '@/components/ui/switch';
 import * as React from 'react';
@@ -45,7 +44,7 @@ export function AddProductForm() {
     },
   });
 
-  const [state, formAction] = useFormState(generateDescriptionAction, initialState);
+  const [state, formAction] = React.useActionState(generateDescriptionAction, initialState);
 
   const handleGenerateDescription = async () => {
     const values = form.getValues();
