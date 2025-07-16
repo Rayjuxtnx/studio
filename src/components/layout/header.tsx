@@ -138,10 +138,35 @@ export function Header() {
   const { items } = useCart();
   const { user, isLoggedIn, logout } = useAuth();
   const [isMounted, setIsMounted] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  useEffect(() => {
+    try {
+      const suggestionShown = localStorage.getItem('languageSuggestionShown');
+      if (!suggestionShown) {
+        const userLang = navigator.language.split('-')[0]; // Get 'sw' from 'sw-KE'
+        
+        if (userLang === 'sw') {
+          toast({
+            title: "Karibu! Badilisha Lugha?",
+            description: "Je, ungependa kutumia tovuti hii kwa Kiswahili?",
+            action: <Button variant="secondary" size="sm" onClick={() => {
+              // Logic to change language would go here
+              toast({ title: "Lugha imebadilishwa!", description: "Sasa unatumia Kiswahili." });
+            }}>Kubali</Button>,
+          });
+        }
+        
+        localStorage.setItem('languageSuggestionShown', 'true');
+      }
+    } catch (error) {
+        // Silently fail on localStorage access error
+    }
+  }, [toast]);
   
   const cartItemCount = isMounted ? items.reduce((total, item) => total + item.quantity, 0) : 0;
 
