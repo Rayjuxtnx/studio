@@ -32,7 +32,7 @@ import { useDataSaver } from '@/hooks/use-data-saver';
 import { Switch } from '@/components/ui/switch';
 
 export default function SettingsPage() {
-    const { user, updateUser, logout } = useAuth();
+    const { user, updateUser, deleteCurrentUser } = useAuth();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
     const { isDataSaver, setIsDataSaver } = useDataSaver();
@@ -181,12 +181,12 @@ export default function SettingsPage() {
     };
 
     const handleDeleteAccount = () => {
+        deleteCurrentUser();
         toast({
             title: 'Account Deleted',
             description: 'Your account has been successfully deleted.',
             variant: 'destructive',
         });
-        logout(true);
     };
 
     if (!user) {
@@ -616,3 +616,5 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+    

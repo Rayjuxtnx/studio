@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -8,7 +9,8 @@ import type { User } from '@/lib/types';
 type AuthState = {
   isLoggedIn: boolean;
   login: (userData: { email: string; name?: string; role?: User['role'] }, isNewUser?: boolean) => void;
-  logout: (isDeletion?: boolean) => void;
+  logout: () => void;
+  deleteCurrentUser: () => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
 };
@@ -147,8 +149,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const logout = (isDeletion: boolean = false) => {
-    if (isDeletion && user) {
+  const logout = () => {
+    setIsLoggedIn(false);
+    setUser(null);
+    try {
+        localStorage.removeItem('isLoggedIn');
+        localStorage.removeItem('currentUser');
+    } catch(error) {
+        // Silently fail on localStorage access error
+    }
+    router.push('/login');
+  };
+
+  const deleteCurrentUser = () => {
+    if (user) {
         try {
             // Add to deleted users list
             const deletedUsers = getDeletedUsersFromStorage();
@@ -166,16 +180,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             console.warn('Error during account deletion persistence', error);
         }
     }
-
-    setIsLoggedIn(false);
-    setUser(null);
-    try {
-        localStorage.removeItem('isLoggedIn');
-        localStorage.removeItem('currentUser');
-    } catch(error) {
-        // Silently fail on localStorage access error
-    }
-    router.push('/login');
+    // After deleting, log the user out
+    logout();
   };
   
   const updateUser = (newUserData: Partial<User>) => {
@@ -197,7 +203,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const value = { isLoggedIn, login, logout, user, updateUser };
+  const value = { isLoggedIn, login, logout, deleteCurrentUser, user, updateUser };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };
@@ -209,3 +215,5 @@ export const useAuth = () => {
   }
   return context;
 };
+
+    
