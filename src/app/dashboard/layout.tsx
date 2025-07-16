@@ -33,6 +33,7 @@ import {
   Calendar,
   Shield,
   MessageSquare,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -92,6 +93,7 @@ export default function DashboardLayout({
 
   const allProgramItems = [
     { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
+    { href: '/dashboard/alliances', label: 'My Alliances', icon: Users, role: 'seller' },
     { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
     { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
   ];
@@ -162,7 +164,7 @@ export default function DashboardLayout({
                   <SidebarMenuItem key={item.href}>
                     <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                       <SidebarMenuButton
-                        isActive={pathname === item.href}
+                        isActive={pathname.startsWith(item.href)}
                         tooltip={item.label}
                       >
                         <item.icon />

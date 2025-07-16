@@ -53,6 +53,19 @@ export type Conversation = {
     lastMessage: Message;
 };
 
+export type AllianceMember = {
+    userId: string;
+    role: 'Founder' | 'Moderator' | 'Contributor';
+}
+
+export type Alliance = {
+    id: string;
+    name: string;
+    description: string;
+    image?: string;
+    members: AllianceMember[];
+}
+
 export type User = {
   id:string;
   name: string;
@@ -85,4 +98,5 @@ export type User = {
     status?: 'unverified' | 'pending' | 'verified' | 'rejected';
   };
   messages?: Conversation[];
+  alliances?: Alliance[];
 };
