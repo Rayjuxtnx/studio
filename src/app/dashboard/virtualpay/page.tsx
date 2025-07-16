@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone, Banknote, Mail, Bitcoin, QrCode } from 'lucide-react';
+import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone, Banknote, Mail, Bitcoin, QrCode, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,6 +34,7 @@ import Link from 'next/link';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 
 export default function VirtualPayPage() {
@@ -45,6 +46,7 @@ export default function VirtualPayPage() {
     const [withdrawalMethod, setWithdrawalMethod] = React.useState('mobile_money');
     const [withdrawalDestination, setWithdrawalDestination] = React.useState('');
     const [isConfirmingTransfer, setIsConfirmingTransfer] = React.useState(false);
+    const [isAccountNumberVisible, setIsAccountNumberVisible] = React.useState(false);
 
 
     const [topUpAmount, setTopUpAmount] = React.useState('');
@@ -269,8 +271,24 @@ export default function VirtualPayPage() {
                             <p className="text-4xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</p>
                         </div>
                          <div>
-                            <p className="text-sm text-muted-foreground">Virtual Account Number</p>
-                            <p className="text-2xl font-semibold font-mono tracking-wider">{user.virtualAccountNumber || 'Generating...'}</p>
+                            <div className="flex items-center gap-2">
+                                <p className="text-sm text-muted-foreground">Virtual Account Number</p>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-6 w-6"
+                                    onClick={() => setIsAccountNumberVisible(!isAccountNumberVisible)}
+                                    aria-label={isAccountNumberVisible ? 'Hide account number' : 'Show account number'}
+                                >
+                                    {isAccountNumberVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </Button>
+                            </div>
+                            <p className={cn(
+                                "text-2xl font-semibold font-mono tracking-wider transition-all",
+                                !isAccountNumberVisible && "blur-sm"
+                            )}>
+                                {user.virtualAccountNumber || 'Generating...'}
+                            </p>
                         </div>
                     </CardContent>
                 </Card>
