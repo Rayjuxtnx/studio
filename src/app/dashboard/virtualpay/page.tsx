@@ -37,6 +37,14 @@ export default function VirtualPayPage() {
 
     const [topUpAmount, setTopUpAmount] = React.useState('');
     const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
+
+    React.useEffect(() => {
+        // If the user exists but doesn't have a virtual account number, generate one.
+        if (user && !user.virtualAccountNumber) {
+            const newAccountNumber = Math.floor(100000000000 + Math.random() * 900000000000).toString();
+            updateUser({ virtualAccountNumber: newAccountNumber });
+        }
+    }, [user, updateUser]);
     
     const hasPayoutInfo = user?.sellerPayout && (user.sellerPayout.mobileMoneyNumber || user.sellerPayout.paypalEmail || user.sellerPayout.bankAccountNumber);
 
