@@ -1,16 +1,22 @@
+
 'use client';
 
 import * as React from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/use-auth';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 
 export default function SellerProfilePage() {
   const params = useParams();
+  const router = useRouter();
+  const { user: currentUser } = useAuth();
   const sellerId = params.sellerId as string;
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
@@ -35,12 +41,20 @@ export default function SellerProfilePage() {
     }
   }, [sellerId, products]);
 
+  const handleMessageSeller = () => {
+    // In a real app, you might pass the sellerId to the messages page
+    // e.g., router.push(`/dashboard/messages?recipient=${sellerId}`);
+    router.push('/dashboard/messages');
+  };
+
+
   if (isLoading) {
     return (
         <div className="container mx-auto px-4 py-12">
             <div className="flex flex-col items-center gap-4 mb-12">
                 <Skeleton className="h-32 w-32 rounded-full" />
                 <Skeleton className="h-10 w-48" />
+                <Skeleton className="h-10 w-32" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 {[...Array(4)].map((_, i) => (
@@ -83,10 +97,15 @@ export default function SellerProfilePage() {
           </AvatarFallback>
         </Avatar>
         <h1 className="text-4xl font-bold font-headline">{seller.name}</h1>
-        {/* Placeholder for future bio/details */}
         <p className="text-muted-foreground max-w-xl">
             Explore all products from {seller.name}. More details and seller reviews coming soon.
         </p>
+         {currentUser && currentUser.id !== seller.id && (
+            <Button onClick={handleMessageSeller}>
+                <MessageSquare className="mr-2 h-4 w-4" />
+                Message Seller
+            </Button>
+        )}
       </header>
 
       <main>

@@ -39,6 +39,20 @@ export type UserLoan = {
   status: 'unpaid' | 'paid';
 };
 
+export type Message = {
+    id: string;
+    senderId: string;
+    text: string;
+    timestamp: string;
+}
+
+export type Conversation = {
+    id: string;
+    participant: Pick<User, 'id' | 'name' | 'image'>;
+    messages: Message[];
+    lastMessage: Message;
+};
+
 export type User = {
   id:string;
   name: string;
@@ -69,5 +83,6 @@ export type User = {
     idNumber?: string;
     documentUrl?: string;
     status?: 'unverified' | 'pending' | 'verified' | 'rejected';
-  }
+  };
+  messages?: Conversation[];
 };
