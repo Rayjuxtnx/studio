@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Eye, Users } from 'lucide-react';
+import { Check, X, Eye, Users, ShieldCheck } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 
 
 export default function AdminPage() {
@@ -45,10 +46,13 @@ export default function AdminPage() {
     const handleKycAction = (userId: string, newStatus: 'verified' | 'rejected') => {
         const user = allUsers.find(u => u.id === userId);
         if (user) {
-            const updatedUser = {
+            const updatedUser: User = {
                 ...user,
                 kyc: {
                     ...user.kyc,
+                    idType: user.kyc?.idType || 'national_id',
+                    idNumber: user.kyc?.idNumber || 'N/A',
+                    documentUrl: user.kyc?.documentUrl || '',
                     status: newStatus,
                 }
             };
@@ -181,8 +185,23 @@ export default function AdminPage() {
                           {user.kyc?.status || 'Unverified'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="sm">View Profile</Button>
+                      <TableCell className="text-right space-x-2">
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={`/seller/${user.id}`}>
+                                <Eye className="mr-2 h-4 w-4" />
+                                View Profile
+                            </Link>
+                        </Button>
+                        <Button 
+                            variant="secondary" 
+                            size="sm" 
+                            onClick={() => handleKycAction(user.id, 'verified')} 
+                            disabled={user.kyc?.status === 'verified'}
+                            className="gap-2"
+                        >
+                            <ShieldCheck className="h-4 w-4" />
+                            Grant Verification
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))
