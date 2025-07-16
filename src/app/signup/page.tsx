@@ -145,6 +145,7 @@ export default function SignUpPage() {
                   <SelectItem value="seller">Seller</SelectItem>
                   <SelectItem value="affiliate">Affiliate</SelectItem>
                   <SelectItem value="shylock">Shylock (Lender)</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
                 </SelectContent>
               </Select>
             </div>

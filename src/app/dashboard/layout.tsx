@@ -31,6 +31,7 @@ import {
   Medal,
   Wallet,
   Calendar,
+  Shield,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -91,6 +92,10 @@ export default function DashboardLayout({
     { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
     { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
     { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
+  ];
+  
+  const adminMenuItems = [
+    { href: '/dashboard/admin', label: 'Admin Panel', icon: Shield, role: 'admin' },
   ];
 
   const buyerMenuItems = user?.role === 'buyer'
@@ -155,6 +160,28 @@ export default function DashboardLayout({
                     <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                       <SidebarMenuButton
                         isActive={pathname === item.href}
+                        tooltip={item.label}
+                      >
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </SidebarMenuButton>
+                    </a>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </>
+          )}
+
+           {user?.role === 'admin' && adminMenuItems.length > 0 && (
+            <>
+              <SidebarSeparator className="my-4" />
+              <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Admin</p>
+              <SidebarMenu>
+                {adminMenuItems.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
+                      <SidebarMenuButton
+                        isActive={pathname.startsWith(item.href)}
                         tooltip={item.label}
                       >
                         <item.icon />
