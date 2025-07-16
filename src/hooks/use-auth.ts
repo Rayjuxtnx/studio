@@ -112,6 +112,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             name: userData.name,
             role: userData.role,
             status: 'active',
+            walletBalance: 10000, // Give a starting balance
         };
 
         setUsersInStorage([...users, newUser]);

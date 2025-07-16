@@ -44,6 +44,7 @@ export type User = {
   status?: 'active' | 'frozen';
   image?: string;
   mobileNumber?: string;
+  walletBalance?: number;
   card?: {
     number: string;
     expiry: string;
