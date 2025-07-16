@@ -5,13 +5,22 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { BarChart2, Briefcase, FileCheck2, ShieldAlert, Users, Wallet, Check, X } from 'lucide-react';
+import { BarChart2, Briefcase, FileCheck2, ShieldAlert, Users, Wallet, Check, X, Eye } from 'lucide-react';
 import Link from 'next/link';
 import type { User } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import Image from 'next/image';
 
 
 export default function AdminPage() {
@@ -96,6 +105,7 @@ export default function AdminPage() {
                   <TableHead>User</TableHead>
                   <TableHead>ID Type</TableHead>
                   <TableHead>ID Number</TableHead>
+                  <TableHead>Document</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -112,6 +122,28 @@ export default function AdminPage() {
                       </TableCell>
                       <TableCell className="uppercase">{user.kyc?.idType?.replace('_', ' ')}</TableCell>
                       <TableCell>{user.kyc?.idNumber}</TableCell>
+                       <TableCell>
+                          {user.kyc?.documentUrl ? (
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline" size="sm" className="gap-2">
+                                        <Eye className="h-4 w-4" /> View
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="max-w-xl">
+                                    <DialogHeader>
+                                        <DialogTitle>KYC Document for {user.name}</DialogTitle>
+                                        <DialogDescription>ID Type: {user.kyc?.idType?.replace('_', ' ')} | ID Number: {user.kyc?.idNumber}</DialogDescription>
+                                    </DialogHeader>
+                                    <div className="relative w-full aspect-video mt-4">
+                                        <Image src={user.kyc.documentUrl} alt="KYC Document" fill className="object-contain rounded-md" />
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">No Doc</span>
+                          )}
+                      </TableCell>
                       <TableCell className="text-right space-x-2">
                          <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleKycAction(user.id, 'verified')}>
                             <Check className="h-4 w-4" />
@@ -124,7 +156,7 @@ export default function AdminPage() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="h-24 text-center">
+                    <TableCell colSpan={5} className="h-24 text-center">
                       No pending verifications.
                     </TableCell>
                   </TableRow>

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -21,6 +21,7 @@ import { useDataSaver } from '@/hooks/use-data-saver';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 
 export default function SettingsPage() {
     const { user, updateUser } = useAuth();
@@ -45,8 +46,11 @@ export default function SettingsPage() {
 
     const [idType, setIdType] = React.useState(user?.kyc?.idType || '');
     const [idNumber, setIdNumber] = React.useState(user?.kyc?.idNumber || '');
+    const [idDocumentPreview, setIdDocumentPreview] = React.useState<string | null>(null);
 
-    const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const profileFileInputRef = React.useRef<HTMLInputElement>(null);
+    const idFileInputRef = React.useRef<HTMLInputElement>(null);
+
 
     React.useEffect(() => {
         if (user) {
@@ -73,6 +77,7 @@ export default function SettingsPage() {
             if (user.kyc) {
                 setIdType(user.kyc.idType || '');
                 setIdNumber(user.kyc.idNumber || '');
+                setIdDocumentPreview(user.kyc.documentUrl || null);
             }
         }
         try {
@@ -85,7 +90,7 @@ export default function SettingsPage() {
         }
     }, [user]);
     
-    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleProfileImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
             const reader = new FileReader();
@@ -97,6 +102,17 @@ export default function SettingsPage() {
                     title: 'Success!',
                     description: 'Your profile picture has been updated.',
                 });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleIdDocumentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setIdDocumentPreview(reader.result as string);
             };
             reader.readAsDataURL(file);
         }
@@ -176,14 +192,15 @@ export default function SettingsPage() {
     };
 
     const handleSubmitForVerification = () => {
-        if (!idType || !idNumber) {
-            toast({ title: "Incomplete Information", description: "Please select an ID type and enter an ID number.", variant: "destructive"});
+        if (!idType || !idNumber || !idDocumentPreview) {
+            toast({ title: "Incomplete Information", description: "Please select an ID type, enter an ID number, and upload a document.", variant: "destructive"});
             return;
         }
         updateUser({
             kyc: {
                 idType: idType as any,
                 idNumber: idNumber,
+                documentUrl: idDocumentPreview,
                 status: 'pending'
             }
         });
@@ -191,6 +208,7 @@ export default function SettingsPage() {
     };
 
     const isKycSubmitted = user?.kyc?.status && user.kyc.status !== 'unverified';
+    const isKycFormComplete = idType && idNumber && idDocumentPreview;
 
 
     if (!user) {
@@ -233,15 +251,15 @@ export default function SettingsPage() {
                                     </Avatar>
                                      <input
                                         type="file"
-                                        ref={fileInputRef}
+                                        ref={profileFileInputRef}
                                         className="hidden"
                                         accept="image/png, image/jpeg"
-                                        onChange={handleImageChange}
+                                        onChange={handleProfileImageChange}
                                     />
                                     <Button 
                                         size="icon" 
                                         className="absolute bottom-0 right-0 rounded-full h-8 w-8"
-                                        onClick={() => fileInputRef.current?.click()}
+                                        onClick={() => profileFileInputRef.current?.click()}
                                     >
                                         <Camera className="h-4 w-4" />
                                     </Button>
@@ -338,13 +356,43 @@ export default function SettingsPage() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Upload ID Document</Label>
-                                    <Button variant="outline" className="w-full justify-start gap-2" disabled>
-                                        <FileUp className="h-4 w-4" />
-                                        <span>Upload Document (Coming Soon)</span>
-                                    </Button>
+                                    <input
+                                        type="file"
+                                        ref={idFileInputRef}
+                                        className="hidden"
+                                        accept="image/png, image/jpeg"
+                                        onChange={handleIdDocumentChange}
+                                        disabled={isKycSubmitted}
+                                    />
+                                    {idDocumentPreview ? (
+                                        <div className="relative w-full aspect-video rounded-md border p-2">
+                                            <Image src={idDocumentPreview} alt="ID Document Preview" fill className="object-contain rounded-md" />
+                                            <Button 
+                                                variant="destructive" 
+                                                size="icon" 
+                                                className="absolute top-2 right-2 h-7 w-7"
+                                                onClick={() => setIdDocumentPreview(null)}
+                                                disabled={isKycSubmitted}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <Button 
+                                            variant="outline" 
+                                            className="w-full justify-start gap-2" 
+                                            onClick={() => idFileInputRef.current?.click()}
+                                            disabled={isKycSubmitted}
+                                        >
+                                            <FileUp className="h-4 w-4" />
+                                            <span>Select Document to Upload</span>
+                                        </Button>
+                                    )}
                                     <p className="text-xs text-muted-foreground">This helps us keep the community safe. Your data is encrypted and secure.</p>
                                 </div>
-                                <Button onClick={handleSubmitForVerification} disabled={isKycSubmitted}>Submit for Verification</Button>
+                                <Button onClick={handleSubmitForVerification} disabled={isKycSubmitted || !isKycFormComplete}>
+                                    Submit for Verification
+                                </Button>
                             </fieldset>
                         </CardContent>
                     </Card>
@@ -598,11 +646,8 @@ export default function SettingsPage() {
                             </RadioGroup>
                         </CardContent>
                     </Card>
-
                 </div>
             </div>
         </div>
     );
 }
-
-    
