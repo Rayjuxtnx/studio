@@ -473,6 +473,35 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <section id="cta-strip" className="py-20 bg-background">
+        <div className="container mx-auto px-4 text-center">
+            <h2 className="font-headline text-3xl font-bold">Ready to Get Started?</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mt-2 mb-8">
+              Join the community and unlock new opportunities today. Create an account to get started.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+             <Button size="lg" className="w-full sm:w-auto" asChild>
+              <Link href="/sell">
+                <Gem className="mr-2 h-5 w-5" />
+                Start Selling Today
+              </Link>
+            </Button>
+            <Button size="lg" variant="secondary" className="w-full sm:w-auto" asChild>
+               <Link href="/services">
+                 <Truck className="mr-2 h-5 w-5" />
+                 Book a Service in Your City
+               </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
+               <Link href="/dashboard/virtualpay">
+                 <CreditCard className="mr-2 h-5 w-5" />
+                 Top Up & Start Shopping
+               </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
