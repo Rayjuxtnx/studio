@@ -1,24 +1,70 @@
 
 'use client';
 
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { BarChart2, Briefcase, FileCheck2, ShieldAlert, Users, Wallet } from 'lucide-react';
+import { BarChart2, Briefcase, FileCheck2, ShieldAlert, Users, Wallet, Check, X } from 'lucide-react';
 import Link from 'next/link';
+import type { User } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
-const overviewCards = [
-  { title: "Active Users", value: "0", icon: Users, description: "Total registered users" },
-  { title: "Platform Revenue", value: "KES 0", icon: Wallet, description: "This month's earnings" },
-  { title: "Pending Listings", value: "0", icon: FileCheck2, description: "Awaiting approval" },
-  { title: "Open Disputes", value: "0", icon: ShieldAlert, description: "Needing resolution" },
-];
-
-const mockRecentUsers = [
-  // This will be populated with real data later
-];
 
 export default function AdminPage() {
+    const { toast } = useToast();
+    const [allUsers, setAllUsers] = React.useState<User[]>([]);
+
+    React.useEffect(() => {
+        try {
+            const usersFromStorage = localStorage.getItem('users');
+            if (usersFromStorage) {
+                setAllUsers(JSON.parse(usersFromStorage));
+            }
+        } catch (error) {
+            console.error("Failed to load users from storage", error);
+        }
+    }, []);
+
+    const updateUserInStateAndStorage = (updatedUser: User) => {
+        const newUsers = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
+        setAllUsers(newUsers);
+        localStorage.setItem('users', JSON.stringify(newUsers));
+    };
+    
+    const handleKycAction = (userId: string, newStatus: 'verified' | 'rejected') => {
+        const user = allUsers.find(u => u.id === userId);
+        if (user) {
+            const updatedUser = {
+                ...user,
+                kyc: {
+                    ...user.kyc,
+                    status: newStatus,
+                }
+            };
+            updateUserInStateAndStorage(updatedUser);
+            toast({
+                title: `User ${newStatus}`,
+                description: `${user.name}'s KYC status has been updated.`,
+            });
+        }
+    };
+
+
+    const pendingVerifications = allUsers.filter(u => u.kyc?.status === 'pending');
+    const recentUsers = allUsers.sort((a, b) => (b.id > a.id ? 1 : -1)).slice(0, 5);
+
+    const overviewCards = [
+      { title: "Active Users", value: allUsers.length.toString(), icon: Users, description: "Total registered users" },
+      { title: "Platform Revenue", value: "KES 0", icon: Wallet, description: "This month's earnings" },
+      { title: "Pending Verifications", value: pendingVerifications.length.toString(), icon: FileCheck2, description: "Awaiting KYC approval" },
+      { title: "Open Disputes", value: "0", icon: ShieldAlert, description: "Needing resolution" },
+    ];
+
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Admin Control Panel</h1>
@@ -38,6 +84,56 @@ export default function AdminPage() {
         ))}
       </div>
 
+       <Card>
+          <CardHeader>
+            <CardTitle>Pending KYC Verifications</CardTitle>
+            <CardDescription>Review and approve or reject new seller identity submissions.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>User</TableHead>
+                  <TableHead>ID Type</TableHead>
+                  <TableHead>ID Number</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pendingVerifications.length > 0 ? (
+                  pendingVerifications.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell className="flex items-center gap-2">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={user.image} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <span>{user.name}</span>
+                      </TableCell>
+                      <TableCell className="uppercase">{user.kyc?.idType?.replace('_', ' ')}</TableCell>
+                      <TableCell>{user.kyc?.idNumber}</TableCell>
+                      <TableCell className="text-right space-x-2">
+                         <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleKycAction(user.id, 'verified')}>
+                            <Check className="h-4 w-4" />
+                         </Button>
+                          <Button variant="outline" size="icon" className="h-8 w-8 bg-red-50 hover:bg-red-100 text-red-600" onClick={() => handleKycAction(user.id, 'rejected')}>
+                            <X className="h-4 w-4" />
+                         </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-24 text-center">
+                      No pending verifications.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-2">
           <CardHeader>
@@ -50,17 +146,31 @@ export default function AdminPage() {
                 <TableRow>
                   <TableHead>User</TableHead>
                   <TableHead>Role</TableHead>
-                  <TableHead>Date Joined</TableHead>
+                  <TableHead>KYC Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockRecentUsers.length > 0 ? (
-                  mockRecentUsers.map((user: any) => (
+                {recentUsers.length > 0 ? (
+                  recentUsers.map((user: User) => (
                     <TableRow key={user.id}>
-                      <TableCell>{user.name}</TableCell>
+                       <TableCell className="flex items-center gap-2">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={user.image} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <span>{user.name}</span>
+                      </TableCell>
                       <TableCell className="capitalize">{user.role}</TableCell>
-                      <TableCell>{user.date}</TableCell>
+                       <TableCell>
+                        <Badge variant={
+                          user.kyc?.status === 'verified' ? 'default' :
+                          user.kyc?.status === 'pending' ? 'secondary' :
+                          user.kyc?.status === 'rejected' ? 'destructive' : 'outline'
+                        }>
+                          {user.kyc?.status || 'Unverified'}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm">View</Button>
                       </TableCell>

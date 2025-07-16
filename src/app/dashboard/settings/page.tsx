@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,6 +19,8 @@ import { africanCountries } from '@/lib/countries';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDataSaver } from '@/hooks/use-data-saver';
 import { Switch } from '@/components/ui/switch';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 
 export default function SettingsPage() {
     const { user, updateUser } = useAuth();
@@ -31,18 +33,18 @@ export default function SettingsPage() {
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
     const [mobileNumber, setMobileNumber] = React.useState('');
 
-    // State for card form
     const [isEditingCard, setIsEditingCard] = React.useState(false);
     const [cardNumber, setCardNumber] = React.useState('');
     const [cardExpiry, setCardExpiry] = React.useState('');
     const [cardCvc, setCardCvc] = React.useState('');
 
-    // State for seller payout form
     const [sellerMobileNumber, setSellerMobileNumber] = React.useState('');
     const [sellerPaypalEmail, setSellerPaypalEmail] = React.useState('');
     const [sellerBankName, setSellerBankName] = React.useState('');
     const [sellerBankAccountNumber, setSellerBankAccountNumber] = React.useState('');
 
+    const [idType, setIdType] = React.useState(user?.kyc?.idType || '');
+    const [idNumber, setIdNumber] = React.useState(user?.kyc?.idNumber || '');
 
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -58,7 +60,7 @@ export default function SettingsPage() {
                 setCardCvc(user.card.cvc);
                 setIsEditingCard(false);
             } else {
-                setIsEditingCard(true); // No card saved, so show form
+                setIsEditingCard(true);
             }
 
             if (user.sellerPayout) {
@@ -66,6 +68,11 @@ export default function SettingsPage() {
                 setSellerPaypalEmail(user.sellerPayout.paypalEmail || '');
                 setSellerBankName(user.sellerPayout.bankName || '');
                 setSellerBankAccountNumber(user.sellerPayout.bankAccountNumber || '');
+            }
+
+            if (user.kyc) {
+                setIdType(user.kyc.idType || '');
+                setIdNumber(user.kyc.idNumber || '');
             }
         }
         try {
@@ -98,7 +105,6 @@ export default function SettingsPage() {
     const handleSavePersonalInfo = () => {
         if (name.trim()) {
             updateUser({ name });
-            // TODO: Save other personal info like phone number and country
             toast({
                 title: 'Success!',
                 description: 'Your personal information has been updated.',
@@ -168,6 +174,24 @@ export default function SettingsPage() {
             description: 'Your payout information has been updated.',
         });
     };
+
+    const handleSubmitForVerification = () => {
+        if (!idType || !idNumber) {
+            toast({ title: "Incomplete Information", description: "Please select an ID type and enter an ID number.", variant: "destructive"});
+            return;
+        }
+        updateUser({
+            kyc: {
+                idType: idType as any,
+                idNumber: idNumber,
+                status: 'pending'
+            }
+        });
+        toast({ title: "Submitted for Verification", description: "Your identity information has been submitted for review." });
+    };
+
+    const isKycSubmitted = user?.kyc?.status && user.kyc.status !== 'unverified';
+
 
     if (!user) {
         return (
@@ -267,41 +291,61 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
 
-                     {/* Identity Verification (KYC) */}
+                    {/* Identity Verification (KYC) */}
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><Library className="h-5 w-5" /> Identity Verification (KYC)</CardTitle>
                             <CardDescription>Verify your identity to increase trust and unlock more features.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                 <div className="space-y-2">
-                                    <Label htmlFor="idType">ID Type</Label>
-                                    <Select name="idType" required>
-                                        <SelectTrigger id="idType">
-                                            <SelectValue placeholder="Select ID Type" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="national_id">National ID</SelectItem>
-                                            <SelectItem value="passport">Passport</SelectItem>
-                                            <SelectItem value="drivers_license">Driver's License</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                            {user.kyc?.status === 'verified' && (
+                                <Alert variant="default" className="border-green-500 bg-green-50 text-green-800">
+                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                    <AlertTitle>You are Verified!</AlertTitle>
+                                    <AlertDescription>
+                                        Your identity has been successfully verified. You now have a verified badge on your profile.
+                                    </AlertDescription>
+                                </Alert>
+                            )}
+                             {user.kyc?.status === 'pending' && (
+                                <Alert variant="default" className="border-blue-500 bg-blue-50 text-blue-800">
+                                    <Clock className="h-4 w-4 text-blue-500" />
+                                    <AlertTitle>Pending Review</AlertTitle>
+                                    <AlertDescription>
+                                        Your submission is currently under review by our team. This usually takes 1-2 business days.
+                                    </AlertDescription>
+                                </Alert>
+                            )}
+                            <fieldset disabled={isKycSubmitted} className="space-y-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="idType">ID Type</Label>
+                                        <Select name="idType" required value={idType} onValueChange={setIdType} disabled={isKycSubmitted}>
+                                            <SelectTrigger id="idType">
+                                                <SelectValue placeholder="Select ID Type" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="national_id">National ID</SelectItem>
+                                                <SelectItem value="passport">Passport</SelectItem>
+                                                <SelectItem value="drivers_license">Driver's License</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="idNumber">ID Number</Label>
+                                        <Input id="idNumber" placeholder="Enter your ID number" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} disabled={isKycSubmitted} />
+                                    </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="idNumber">ID Number</Label>
-                                    <Input id="idNumber" placeholder="Enter your ID number" />
+                                    <Label>Upload ID Document</Label>
+                                    <Button variant="outline" className="w-full justify-start gap-2" disabled>
+                                        <FileUp className="h-4 w-4" />
+                                        <span>Upload Document (Coming Soon)</span>
+                                    </Button>
+                                    <p className="text-xs text-muted-foreground">This helps us keep the community safe. Your data is encrypted and secure.</p>
                                 </div>
-                            </div>
-                             <div className="space-y-2">
-                                <Label>Upload ID Document</Label>
-                                <Button variant="outline" className="w-full justify-start gap-2">
-                                    <FileUp className="h-4 w-4" />
-                                    <span>Upload Document (Coming Soon)</span>
-                                </Button>
-                                <p className="text-xs text-muted-foreground">This helps us keep the community safe. Your data is encrypted and secure.</p>
-                            </div>
-                             <Button onClick={() => toast({title: "Coming Soon!", description: "KYC verification will be implemented soon."})}>Submit for Verification</Button>
+                                <Button onClick={handleSubmitForVerification} disabled={isKycSubmitted}>Submit for Verification</Button>
+                            </fieldset>
                         </CardContent>
                     </Card>
 

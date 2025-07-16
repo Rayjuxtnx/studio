@@ -7,11 +7,12 @@ import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare, CheckCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 export default function SellerProfilePage() {
   const params = useParams();
@@ -42,8 +43,6 @@ export default function SellerProfilePage() {
   }, [sellerId, products]);
 
   const handleMessageSeller = () => {
-    // In a real app, you might pass the sellerId to the messages page
-    // e.g., router.push(`/dashboard/messages?recipient=${sellerId}`);
     router.push('/dashboard/messages');
   };
 
@@ -87,6 +86,8 @@ export default function SellerProfilePage() {
     );
   }
 
+  const isVerified = seller.kyc?.status === 'verified';
+
   return (
     <div className="container mx-auto px-4 py-12">
       <header className="flex flex-col items-center text-center gap-4 mb-12">
@@ -96,7 +97,15 @@ export default function SellerProfilePage() {
             <UserIcon className="h-16 w-16" />
           </AvatarFallback>
         </Avatar>
-        <h1 className="text-4xl font-bold font-headline">{seller.name}</h1>
+        <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-bold font-headline">{seller.name}</h1>
+            {isVerified && (
+                <Badge className="bg-green-100 text-green-800 text-sm py-1 px-3 gap-2">
+                    <CheckCircle className="h-4 w-4" />
+                    Verified Seller
+                </Badge>
+            )}
+        </div>
         <p className="text-muted-foreground max-w-xl">
             Explore all products from {seller.name}. More details and seller reviews coming soon.
         </p>
