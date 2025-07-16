@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone, Banknote, Mail, Bitcoin } from 'lucide-react';
+import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone, Banknote, Mail, Bitcoin, QrCode } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -200,35 +200,80 @@ export default function VirtualPayPage() {
                                             onValueChange={setTopUpMethod}
                                             className="space-y-2"
                                         >
-                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer">
+                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                 <RadioGroupItem value="mobile_money" id="mobile_money_topup" />
                                                 <Smartphone className="h-5 w-5" />
                                                 <span className="font-medium">Mobile Money</span>
                                             </Label>
-                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer">
+                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                 <RadioGroupItem value="card" id="card_topup" />
                                                 <CreditCard className="h-5 w-5" />
                                                 <span className="font-medium">Credit/Debit Card</span>
                                             </Label>
-                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer">
+                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                 <RadioGroupItem value="paypal" id="paypal_topup" />
                                                 <svg role="img" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                                 <span className="font-medium">PayPal</span>
                                             </Label>
-                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer">
+                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                 <RadioGroupItem value="crypto" id="crypto_topup" />
                                                 <Bitcoin className="h-5 w-5" />
                                                 <span className="font-medium">Crypto</span>
                                             </Label>
                                         </RadioGroup>
                                     </div>
+                                    
+                                    <div className="mt-4 pt-4 border-t">
+                                        {topUpMethod === 'mobile_money' && (
+                                            <div className="space-y-2">
+                                                <Label htmlFor="mobile-number">Mobile Money Number</Label>
+                                                <Input id="mobile-number" type="tel" placeholder="+254 712 345 678" />
+                                            </div>
+                                        )}
+                                        {topUpMethod === 'card' && (
+                                            <div className="space-y-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="card-number">Card Number</Label>
+                                                    <Input id="card-number" placeholder="**** **** **** 1234" />
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="expiry">Expiry</Label>
+                                                        <Input id="expiry" placeholder="MM/YY" />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="cvc">CVC</Label>
+                                                        <Input id="cvc" placeholder="123" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+                                         {topUpMethod === 'paypal' && (
+                                            <div className="space-y-2">
+                                                <Label>Redirect to PayPal</Label>
+                                                 <Button variant="outline" className="w-full">Login with PayPal</Button>
+                                            </div>
+                                        )}
+                                        {topUpMethod === 'crypto' && (
+                                            <div className="space-y-2 text-center">
+                                                 <Label>Pay with Crypto</Label>
+                                                 <div className="p-4 bg-muted rounded-md flex flex-col items-center gap-2">
+                                                    <QrCode className="h-24 w-24" />
+                                                    <Input readOnly disabled value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" className="text-center" />
+                                                    <p className="text-xs text-muted-foreground">Send BTC to the address above</p>
+                                                 </div>
+                                            </div>
+                                        )}
+                                    </div>
+
                                 </div>
-                                <DialogFooter>
+                                <DialogFooter className="mt-4">
                                     <Button
                                         onClick={handleTopUp}
                                         disabled={!topUpAmount || parseFloat(topUpAmount || '0') <= 0}
+                                        className="w-full"
                                     >
-                                        Top up KES {parseFloat(topUpAmount || '0').toLocaleString()}
+                                        Proceed
                                     </Button>
                                 </DialogFooter>
                             </DialogContent>
