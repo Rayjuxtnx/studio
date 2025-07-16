@@ -189,7 +189,7 @@ export default function SettingsPage() {
     if (!user) {
         return (
             <div className="space-y-8">
-                <Skeleton className="h-12 w-1/3" />
+                <h1 className="text-3xl font-bold font-headline">My Profile & Settings</h1>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     <div className="lg:col-span-2 space-y-8">
                         <Skeleton className="h-64 w-full" />
@@ -526,7 +526,7 @@ export default function SettingsPage() {
                                         <AlertDialogDescription>
                                             This action cannot be undone. This will permanently delete your
                                             account and remove your data from our servers.
-                                        </Description>
+                                        </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
