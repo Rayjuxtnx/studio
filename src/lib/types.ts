@@ -26,7 +26,7 @@ export type Order = {
   items: CartItem[];
   subtotal: number;
   status: 'Pending' | 'Shipped' | 'Completed' | 'Cancelled';
-  paymentMethod: 'card' | 'mobile_money' | 'loan';
+  paymentMethod: 'card' | 'mobile_money' | 'loan' | 'virtual';
 };
 
 export type UserLoan = {

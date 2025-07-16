@@ -9,7 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { useCart } from '@/hooks/use-cart';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CreditCard, Smartphone, HandCoins } from 'lucide-react';
+import { CreditCard, Smartphone, HandCoins, Wallet } from 'lucide-react';
 import { useOrders } from '@/hooks/use-orders';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -24,7 +24,7 @@ export default function CheckoutPage() {
   const { user, updateUser } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  const [paymentMethod, setPaymentMethod] = React.useState<'card' | 'mobile_money' | 'loan'>('mobile_money');
+  const [paymentMethod, setPaymentMethod] = React.useState<'card' | 'mobile_money' | 'loan' | 'virtual'>('mobile_money');
   const [isMounted, setIsMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -191,6 +191,14 @@ export default function CheckoutPage() {
                 onValueChange={(value) => setPaymentMethod(value as any)}
                 className="space-y-4"
               >
+                <Label className="flex items-center space-x-3 rounded-md border p-4 cursor-pointer">
+                  <RadioGroupItem value="virtual" id="virtual" />
+                  <Wallet className="h-6 w-6 text-primary" />
+                  <div className='flex flex-col'>
+                    <span className="font-medium">VirtualPay</span>
+                    <span className="font-light text-xs">Your Gateway to Shop ZA Africa</span>
+                  </div>
+                </Label>
                 <Label className="flex items-center space-x-3 rounded-md border p-4 cursor-pointer">
                   <RadioGroupItem value="mobile_money" id="mobile_money" />
                   <Smartphone className="h-6 w-6 text-primary" />
