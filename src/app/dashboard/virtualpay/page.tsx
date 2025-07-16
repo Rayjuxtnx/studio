@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone } from 'lucide-react';
+import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone, Banknote, Mail } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,6 +23,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 export default function VirtualPayPage() {
@@ -31,8 +32,12 @@ export default function VirtualPayPage() {
     const [recipientId, setRecipientId] = React.useState('');
     const [transferAmount, setTransferAmount] = React.useState('');
     const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
+    const [withdrawalMethod, setWithdrawalMethod] = React.useState('');
+
     const [topUpAmount, setTopUpAmount] = React.useState('');
     const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
+    
+    const hasPayoutInfo = user?.sellerPayout && (user.sellerPayout.mobileMoneyNumber || user.sellerPayout.paypalEmail || user.sellerPayout.bankAccountNumber);
 
     const handleSendMoney = () => {
         const sendAmount = parseFloat(transferAmount);
@@ -84,9 +89,10 @@ export default function VirtualPayPage() {
 
         toast({
             title: "Withdrawal Request Submitted",
-            description: `Your request to withdraw KES ${withdrawalAmountNum.toLocaleString()} is being processed.`
+            description: `Your request to withdraw KES ${withdrawalAmountNum.toLocaleString()} via ${withdrawalMethod} is being processed.`
         });
         setWithdrawalAmount('');
+        setWithdrawalMethod('');
     }
 
     const handleTopUp = () => {
@@ -218,31 +224,27 @@ export default function VirtualPayPage() {
                             </DialogContent>
                         </Dialog>
 
-                        <Dialog onOpenChange={(open) => !open && setWithdrawalAmount('')}>
+                        <Dialog onOpenChange={(open) => !open && (setWithdrawalAmount(''), setWithdrawalMethod(''))}>
                             <DialogTrigger asChild>
                                 <Button variant="outline" disabled={(user.walletBalance || 0) <= 0}>
                                     <ArrowDownToLine className="mr-2 h-4 w-4" />
-                                    Withdraw to Phone
+                                    Withdraw Funds
                                 </Button>
                             </DialogTrigger>
                             <DialogContent className="sm:max-w-md">
                                 <DialogHeader>
                                     <DialogTitle className="font-headline">Request Withdrawal</DialogTitle>
                                     <DialogDescription>
-                                        Withdraw funds to your saved mobile money number. Requests are processed within 2-3 business days.
+                                        Withdraw funds to your saved payout methods. Requests are processed within 2-3 business days.
                                     </DialogDescription>
                                 </DialogHeader>
-                                {user.mobileNumber ? (
+                                {hasPayoutInfo ? (
                                     <div className="space-y-4 py-4">
                                         <Card className="bg-muted/50">
                                             <CardContent className="p-4 space-y-2">
                                                 <div>
                                                     <Label>Available Balance</Label>
                                                     <p className="text-2xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</p>
-                                                </div>
-                                                <div className="pt-2">
-                                                    <Label>Withdrawal Number</Label>
-                                                    <p className="font-semibold text-muted-foreground">{user.mobileNumber}</p>
                                                 </div>
                                             </CardContent>
                                         </Card>
@@ -256,12 +258,46 @@ export default function VirtualPayPage() {
                                                 onChange={(e) => setWithdrawalAmount(e.target.value)}
                                             />
                                         </div>
+                                         <div className="space-y-2">
+                                            <Label htmlFor="withdrawal-method">Withdraw to</Label>
+                                            <Select value={withdrawalMethod} onValueChange={setWithdrawalMethod}>
+                                                <SelectTrigger id="withdrawal-method">
+                                                    <SelectValue placeholder="Select payout method" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {user.sellerPayout?.mobileMoneyNumber && (
+                                                         <SelectItem value="M-Pesa / Mobile Money">
+                                                            <div className="flex items-center gap-2">
+                                                                <Smartphone className="h-4 w-4" />
+                                                                <div>M-Pesa / Mobile Money</div>
+                                                            </div>
+                                                        </SelectItem>
+                                                    )}
+                                                    {user.sellerPayout?.paypalEmail && (
+                                                        <SelectItem value="PayPal">
+                                                            <div className="flex items-center gap-2">
+                                                                <Mail className="h-4 w-4" />
+                                                                <div>PayPal</div>
+                                                            </div>
+                                                        </SelectItem>
+                                                    )}
+                                                     {user.sellerPayout?.bankAccountNumber && (
+                                                         <SelectItem value="Bank Account">
+                                                            <div className="flex items-center gap-2">
+                                                                <Banknote className="h-4 w-4" />
+                                                                <div>Bank Account</div>
+                                                            </div>
+                                                        </SelectItem>
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
                                     </div>
                                 ) : (
                                     <Alert variant="default" className="my-4">
-                                        <AlertTitle>No Mobile Number Found</AlertTitle>
+                                        <AlertTitle>No Payout Methods Found</AlertTitle>
                                         <AlertDescription>
-                                            Please add a mobile money number in your profile settings before you can withdraw funds.
+                                            Please add a payout method in your profile settings before you can withdraw funds.
                                         </AlertDescription>
                                          <Button asChild variant="link" className="p-0 h-auto mt-2">
                                              <Link href="/dashboard/settings">Go to Settings</Link>
@@ -271,7 +307,7 @@ export default function VirtualPayPage() {
                                 <DialogFooter>
                                     <Button
                                         onClick={handleRequestWithdrawal}
-                                        disabled={!user.mobileNumber || !withdrawalAmount || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
+                                        disabled={!hasPayoutInfo || !withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
                                     >
                                         Confirm Withdrawal
                                     </Button>

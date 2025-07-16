@@ -1,3 +1,4 @@
+
 export type Product = {
   id: string;
   name: string;
@@ -53,6 +54,7 @@ export type User = {
   };
   sellerPayout?: {
     mobileMoneyNumber?: string;
+    paypalEmail?: string;
     bankName?: string;
     bankAccountNumber?: string;
   };
