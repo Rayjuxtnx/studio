@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -7,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare } from 'lucide-react';
+import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -369,6 +370,18 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="lg:col-span-1 space-y-8">
+                     {/* VirtualPay Balance */}
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> VirtualPay Balance</CardTitle>
+                             <CardDescription>Your Gateway to Shop ZA Africa.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-3xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</div>
+                            <p className="text-xs text-muted-foreground mt-1">Your available account balance.</p>
+                        </CardContent>
+                    </Card>
+
                     {/* Payment Methods */}
                     <Card>
                         <CardHeader>
@@ -489,7 +502,7 @@ export default function SettingsPage() {
                                         <AlertDialogDescription>
                                             This action cannot be undone. This will permanently delete your
                                             account and remove your data from our servers.
-                                        </AlertDialogDescription>
+                                        </Description>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
