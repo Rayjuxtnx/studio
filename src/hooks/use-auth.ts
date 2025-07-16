@@ -10,7 +10,6 @@ type AuthState = {
   isLoggedIn: boolean;
   login: (userData: { email: string; name?: string; role?: User['role'] }, isNewUser?: boolean) => void;
   logout: () => void;
-  deleteCurrentUser: () => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
 };
@@ -36,26 +35,6 @@ const setUsersInStorage = (users: User[]) => {
     }
 }
 
-const getDeletedUsersFromStorage = (): string[] => {
-    if (typeof window === 'undefined') return [];
-    try {
-        const deletedUsers = localStorage.getItem('deletedUsers');
-        return deletedUsers ? JSON.parse(deletedUsers) : [];
-    } catch (error) {
-        return [];
-    }
-};
-
-const setDeletedUsersInStorage = (deletedUsers: string[]) => {
-    if (typeof window === 'undefined') return;
-    try {
-        localStorage.setItem('deletedUsers', JSON.stringify(deletedUsers));
-    } catch (error) {
-        console.warn('Error writing deleted users to localStorage', error);
-    }
-};
-
-
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
   const [user, setUser] = React.useState<User | null>(null);
@@ -69,14 +48,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (storedAuth === 'true' && storedUser) {
         const userObject = JSON.parse(storedUser);
          if (userObject.email) {
-            const deletedUsers = getDeletedUsersFromStorage();
-            if (!deletedUsers.includes(userObject.email.toLowerCase())) {
-                setIsLoggedIn(true);
-                setUser(userObject);
-            } else {
-                // Clean up if a deleted user is somehow still logged in
-                 logout();
-            }
+            setIsLoggedIn(true);
+            setUser(userObject);
          }
       }
     } catch (error) {
@@ -85,16 +58,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = (userData: { email: string; name?: string; role?: User['role'] }, isNewUser: boolean = false) => {
-    const deletedUsers = getDeletedUsersFromStorage();
-    if (deletedUsers.includes(userData.email.toLowerCase())) {
-        toast({
-            title: 'Account Deleted',
-            description: 'This account has been permanently deleted and cannot be accessed or re-registered.',
-            variant: 'destructive',
-        });
-        return;
-    }
-      
     const users = getUsersFromStorage();
     const existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
 
@@ -160,29 +123,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     router.push('/login');
   };
-
-  const deleteCurrentUser = () => {
-    if (user) {
-        try {
-            // Add to deleted users list
-            const deletedUsers = getDeletedUsersFromStorage();
-            if (!deletedUsers.includes(user.email.toLowerCase())) {
-                deletedUsers.push(user.email.toLowerCase());
-                setDeletedUsersInStorage(deletedUsers);
-            }
-            
-            // Remove from active users list
-            const allUsers = getUsersFromStorage();
-            const updatedUsers = allUsers.filter(u => u.id !== user.id);
-            setUsersInStorage(updatedUsers);
-
-        } catch (error) {
-            console.warn('Error during account deletion persistence', error);
-        }
-    }
-    // After deleting, log the user out
-    logout();
-  };
   
   const updateUser = (newUserData: Partial<User>) => {
     if (isLoggedIn && user) {
@@ -203,7 +143,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const value = { isLoggedIn, login, logout, deleteCurrentUser, user, updateUser };
+  const value = { isLoggedIn, login, logout, user, updateUser };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -16,23 +16,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { africanCountries } from '@/lib/countries';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDataSaver } from '@/hooks/use-data-saver';
 import { Switch } from '@/components/ui/switch';
 
 export default function SettingsPage() {
-    const { user, updateUser, deleteCurrentUser } = useAuth();
+    const { user, updateUser } = useAuth();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
     const { isDataSaver, setIsDataSaver } = useDataSaver();
@@ -177,15 +166,6 @@ export default function SettingsPage() {
         toast({
             title: 'Success!',
             description: 'Your payout information has been updated.',
-        });
-    };
-
-    const handleDeleteAccount = () => {
-        deleteCurrentUser();
-        toast({
-            title: 'Account Deleted',
-            description: 'Your account has been successfully deleted.',
-            variant: 'destructive',
         });
     };
 
@@ -574,43 +554,7 @@ export default function SettingsPage() {
                             </RadioGroup>
                         </CardContent>
                     </Card>
-                    
-                    {/* Account Actions */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-destructive"><ShieldAlert className="h-5 w-5" /> Account Actions</CardTitle>
-                            <CardDescription>Manage your account data and status.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                             <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                     <Button variant="destructive" className="w-full">
-                                        <Trash2 className="mr-2 h-4 w-4" />
-                                        Delete Account
-                                     </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            This action cannot be undone. This will permanently delete your
-                                            account and remove your data from our servers.
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction
-                                            onClick={handleDeleteAccount}
-                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                        >
-                                            Delete
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                             <p className="text-xs text-muted-foreground mt-2 text-center">This action is permanent and cannot be undone.</p>
-                        </CardContent>
-                    </Card>
+
                 </div>
             </div>
         </div>
