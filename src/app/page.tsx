@@ -9,9 +9,11 @@ import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Building, Briefcase, Handshake } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
   const { products } = useProducts();
+  const { toast } = useToast();
   const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
@@ -37,6 +39,13 @@ export default function Home() {
   if (!isClient) {
     // You can return a loading state or skeletons here if you prefer
     return null;
+  }
+  
+  const handleComingSoon = () => {
+    toast({
+        title: "Coming Soon!",
+        description: "This part of the city is currently under construction. Check back soon!",
+    });
   }
 
   return (
@@ -82,7 +91,7 @@ export default function Home() {
                 <CardDescription className="text-center">Find your next home, book a ride, or pay for public transport, all in one place.</CardDescription>
               </CardHeader>
                <CardFooter className="mt-auto">
-                <Button variant="secondary" className="w-full" disabled>Coming Soon</Button>
+                <Button variant="secondary" className="w-full" onClick={handleComingSoon}>Coming Soon</Button>
               </CardFooter>
             </Card>
             <Card className="hover:shadow-lg transition-shadow flex flex-col">
@@ -94,7 +103,7 @@ export default function Home() {
                 <CardDescription className="text-center">Access a continent-wide network of jobs, investments, and business partnerships.</CardDescription>
               </CardHeader>
               <CardFooter className="mt-auto">
-                <Button variant="secondary" className="w-full" disabled>Coming Soon</Button>
+                <Button variant="secondary" className="w-full" onClick={handleComingSoon}>Coming Soon</Button>
               </CardFooter>
             </Card>
           </div>
