@@ -5,11 +5,8 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { BarChart2, Briefcase, FileCheck2, ShieldAlert, Users, Wallet, Check, X, Eye } from 'lucide-react';
-import Link from 'next/link';
+import { Check, X, Eye, Users } from 'lucide-react';
 import type { User } from '@/lib/types';
-import { useAuth } from '@/hooks/use-auth';
-import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -21,6 +18,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
 
 
 export default function AdminPage() {
@@ -66,32 +64,13 @@ export default function AdminPage() {
     const pendingVerifications = allUsers.filter(u => u.kyc?.status === 'pending');
     const recentUsers = allUsers.sort((a, b) => (b.id > a.id ? 1 : -1)).slice(0, 5);
 
-    const overviewCards = [
-      { title: "Active Users", value: allUsers.length.toString(), icon: Users, description: "Total registered users" },
-      { title: "Platform Revenue", value: "KES 0", icon: Wallet, description: "This month's earnings" },
-      { title: "Pending Verifications", value: pendingVerifications.length.toString(), icon: FileCheck2, description: "Awaiting KYC approval" },
-      { title: "Open Disputes", value: "0", icon: ShieldAlert, description: "Needing resolution" },
-    ];
-
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold font-headline">Admin Control Panel</h1>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {overviewCards.map((card, index) => (
-          <Card key={index}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{card.title}</CardTitle>
-              <card.icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{card.value}</div>
-              <p className="text-xs text-muted-foreground">{card.description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <h1 className="text-3xl font-bold font-headline flex items-center gap-3">
+        <Users className="h-8 w-8 text-primary" />
+        User Management
+      </h1>
 
        <Card>
           <CardHeader>
@@ -166,8 +145,7 @@ export default function AdminPage() {
           </CardContent>
         </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2">
+        <Card>
           <CardHeader>
             <CardTitle>Recent User Signups</CardTitle>
             <CardDescription>A list of the newest members of the platform.</CardDescription>
@@ -204,7 +182,7 @@ export default function AdminPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm">View</Button>
+                        <Button variant="ghost" size="sm">View Profile</Button>
                       </TableCell>
                     </TableRow>
                   ))
@@ -220,35 +198,6 @@ export default function AdminPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Access key management areas.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <Button asChild variant="outline">
-              <Link href="#">
-                <Users className="mr-2 h-4 w-4" /> Manage Users
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-               <Link href="#">
-                <Briefcase className="mr-2 h-4 w-4" /> Manage Listings
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-               <Link href="#">
-                <BarChart2 className="mr-2 h-4 w-4" /> View Financials
-              </Link>
-            </Button>
-             <Button asChild variant="outline">
-               <Link href="#">
-                <ShieldAlert className="mr-2 h-4 w-4" /> Handle Disputes
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }

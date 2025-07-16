@@ -100,6 +100,7 @@ export default function DashboardLayout({
   
   const adminMenuItems = [
     { href: '/dashboard/admin', label: 'Admin Panel', icon: Shield, role: 'admin' },
+    { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 
   const accountMenuItems = (user?.role === 'buyer' || user?.role === 'admin')
@@ -123,6 +124,59 @@ export default function DashboardLayout({
             </div>
         </div>
       </div>
+    );
+  }
+
+  if (user.role === 'admin') {
+     return (
+        <SidebarProvider>
+            <Sidebar>
+                <SidebarHeader><Logo /></SidebarHeader>
+                <SidebarContent>
+                    <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Admin</p>
+                    <SidebarMenu>
+                    {adminMenuItems.map((item) => (
+                        <SidebarMenuItem key={item.href}>
+                        <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
+                            <SidebarMenuButton
+                            isActive={pathname.startsWith(item.href)}
+                            tooltip={item.label}
+                            >
+                            <item.icon />
+                            <span>{item.label}</span>
+                            </SidebarMenuButton>
+                        </a>
+                        </SidebarMenuItem>
+                    ))}
+                    </SidebarMenu>
+                </SidebarContent>
+                <SidebarFooter className="mt-auto">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton tooltip="Logout" onClick={handleLogout}>
+                            <LogOut />
+                            <span>Logout</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+                </SidebarFooter>
+            </Sidebar>
+            <SidebarInset>
+                <header className="flex items-center justify-between p-4 border-b">
+                <SidebarTrigger />
+                <div className="flex items-center gap-4">
+                    <span className="text-sm capitalize">Welcome, {user?.name}!</span>
+                    <Avatar className="h-8 w-8">
+                        <AvatarImage src={user?.image} />
+                        <AvatarFallback>
+                            {user?.name?.charAt(0) || <User className="h-4 w-4" />}
+                        </AvatarFallback>
+                    </Avatar>
+                </div>
+                </header>
+                <div className="p-4 md:p-8">{children}</div>
+            </SidebarInset>
+        </SidebarProvider>
     );
   }
 
@@ -156,28 +210,6 @@ export default function DashboardLayout({
               <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Programs</p>
               <SidebarMenu>
                 {programMenuItems.map((item) => (
-                  <SidebarMenuItem key={item.href}>
-                    <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
-                      <SidebarMenuButton
-                        isActive={pathname.startsWith(item.href)}
-                        tooltip={item.label}
-                      >
-                        <item.icon />
-                        <span>{item.label}</span>
-                      </SidebarMenuButton>
-                    </a>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </>
-          )}
-
-           {user?.role === 'admin' && adminMenuItems.length > 0 && (
-            <>
-              <SidebarSeparator className="my-4" />
-              <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Admin</p>
-              <SidebarMenu>
-                {adminMenuItems.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                       <SidebarMenuButton
