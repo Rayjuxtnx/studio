@@ -5,22 +5,36 @@ import { ProductCard } from '@/components/product-card';
 import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
+import type { Product } from '@/lib/types';
 
 export default function Home() {
   const { products } = useProducts();
-  
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const topOnMarket = React.useMemo(() => {
+    if (!isClient) return [];
     return [...products].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 4);
-  }, [products]);
+  }, [products, isClient]);
 
   const newArrivals = React.useMemo(() => {
-     // Assuming newest products are at the start of the array
+    if (!isClient) return [];
+    // Assuming newest products are at the start of the array
     return products.slice(0, 4);
-  }, [products]);
+  }, [products, isClient]);
 
   const artAndHome = React.useMemo(() => {
+    if (!isClient) return [];
     return products.filter(p => p.category === 'Art' || p.category === 'Home Decor').slice(0, 4);
-  }, [products]);
+  }, [products, isClient]);
+
+  if (!isClient) {
+    // You can return a loading state or skeletons here if you prefer
+    return null;
+  }
 
   return (
     <>
