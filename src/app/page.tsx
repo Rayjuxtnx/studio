@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -6,6 +7,8 @@ import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Building, Briefcase, Handshake } from 'lucide-react';
 
 export default function Home() {
   const { products } = useProducts();
@@ -41,18 +44,53 @@ export default function Home() {
       <section className="bg-card py-20 md:py-32">
         <div className="container mx-auto px-4 text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-tight text-foreground mb-4">
-            The Heart of African Commerce
+            Welcome to Your Digital Africa
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            Discover authentic products from sellers across the continent. Your one-stop marketplace for African creativity and craftsmanship.
+            One platform to buy and sell goods, book services, hire talent, and connect with opportunities across the continent.
           </p>
           <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground" asChild>
-            <Link href="#new-arrivals">Start Exploring</Link>
+            <Link href="#marketplace">Explore The Marketplace</Link>
           </Button>
         </div>
       </section>
 
-      <section id="top-on-market" className="py-16">
+       <section id="explore-city" className="py-16">
+        <div className="container mx-auto px-4">
+          <h2 className="font-headline text-3xl font-bold text-center mb-10">Explore the City</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                  <Handshake className="h-8 w-8" />
+                </div>
+                <CardTitle className="font-headline">Services & Freelancers</CardTitle>
+                <CardDescription>From salons to software developers, hire trusted professionals and freelancers for any job.</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                  <Building className="h-8 w-8" />
+                </div>
+                <CardTitle className="font-headline">Housing & Transport</CardTitle>
+                <CardDescription>Find your next home, book a ride, or pay for public transport, all in one place.</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card className="hover:shadow-lg transition-shadow">
+              <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                  <Briefcase className="h-8 w-8" />
+                </div>
+                <CardTitle className="font-headline">Opportunities</CardTitle>
+                <CardDescription>Access a continent-wide network of jobs, investments, and business partnerships.</CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section id="marketplace" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Top on The Market</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -63,7 +101,7 @@ export default function Home() {
         </div>
       </section>
       
-      <section id="new-arrivals" className="bg-card py-16">
+      <section id="new-arrivals" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">New Arrivals</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -74,7 +112,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="bg-card py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Art & Home Decor</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">

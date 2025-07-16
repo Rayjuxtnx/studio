@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -14,8 +15,8 @@ import { AppInitializer } from '@/components/app-initializer';
 import { OrdersProvider } from '@/hooks/use-orders';
 
 export const metadata: Metadata = {
-  title: 'Shop Za Africa',
-  description: 'The Heart of African Commerce',
+  title: 'Shop Za Africa - The African Digital City',
+  description: 'Your gateway to African commerce, services, and opportunities. Buy and sell goods, book services, hire talent, and connect across the continent.',
 };
 
 export default function RootLayout({
