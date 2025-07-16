@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Building, Briefcase, Handshake, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
@@ -43,6 +43,12 @@ export default function Home() {
     { name: 'Jewelry', icon: Gem },
     { name: 'Art', icon: Paintbrush },
     { name: 'Home Decor', icon: HomeIcon },
+  ];
+  
+  const serviceCategories = [
+    { name: 'Home Repair', icon: Hammer, description: 'Plumbers, electricians, handymen, and more.' },
+    { name: 'Wellness', icon: HeartPulse, description: 'Salons, spas, fitness trainers, and therapists.' },
+    { name: 'Professional', icon: Briefcase, description: 'Lawyers, accountants, and business consultants.' },
   ];
 
   if (!isClient) {
@@ -90,53 +96,7 @@ export default function Home() {
         </div>
       </section>
 
-       <section id="explore-city" className="py-16">
-        <div className="container mx-auto px-4">
-          <h2 className="font-headline text-3xl font-bold text-center mb-10">Explore the City</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="hover:shadow-lg transition-shadow flex flex-col">
-              <CardHeader>
-                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
-                  <Handshake className="h-8 w-8" />
-                </div>
-                <CardTitle className="font-headline text-center">Services & Freelancers</CardTitle>
-                <CardDescription className="text-center">From salons to software developers, hire trusted professionals and freelancers for any job.</CardDescription>
-              </CardHeader>
-               <CardFooter className="mt-auto">
-                 <Button asChild className="w-full">
-                    <Link href="/services">Browse Services</Link>
-                </Button>
-              </CardFooter>
-            </Card>
-            <Card className="hover:shadow-lg transition-shadow flex flex-col">
-              <CardHeader>
-                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
-                  <Building className="h-8 w-8" />
-                </div>
-                <CardTitle className="font-headline text-center">Housing & Transport</CardTitle>
-                <CardDescription className="text-center">Find your next home, book a ride, or pay for public transport, all in one place.</CardDescription>
-              </CardHeader>
-               <CardFooter className="mt-auto">
-                <Button className="w-full" onClick={handleComingSoon('Housing & Transport')}>Coming Soon</Button>
-              </CardFooter>
-            </Card>
-            <Card className="hover:shadow-lg transition-shadow flex flex-col">
-              <CardHeader>
-                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
-                  <Briefcase className="h-8 w-8" />
-                </div>
-                <CardTitle className="font-headline text-center">Opportunities</CardTitle>
-                <CardDescription className="text-center">Access a continent-wide network of jobs, investments, and business partnerships.</CardDescription>
-              </CardHeader>
-              <CardFooter className="mt-auto">
-                <Button className="w-full" onClick={handleComingSoon('Opportunities')}>Coming Soon</Button>
-              </CardFooter>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      <section id="shop-by-category" className="py-16 bg-card">
+       <section id="shop-by-category" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Shop by Category</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
@@ -156,6 +116,48 @@ export default function Home() {
               );
             })}
           </div>
+           <div className="text-center mt-12">
+            <Button size="lg" variant="outline" asChild>
+                <Link href="#">See All Products</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section id="services" className="py-16 bg-card">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-headline text-3xl font-bold">Find & Book Trusted Services</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mt-2">Discover top-rated professionals for any task, from home repairs to business consulting.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            {serviceCategories.map((category) => {
+                const Icon = category.icon;
+                return (
+                    <Card key={category.name} className="flex flex-col text-center items-center">
+                        <CardHeader>
+                            <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                                <Icon className="h-8 w-8" />
+                            </div>
+                            <CardTitle className="font-headline">{category.name}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <CardDescription>{category.description}</CardDescription>
+                        </CardContent>
+                        <CardFooter className="mt-auto">
+                            <Button variant="secondary" asChild>
+                                <Link href="/services">Browse {category.name}</Link>
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                )
+            })}
+          </div>
+           <div className="text-center">
+                <Button size="lg" onClick={handleComingSoon('Listing your service')}>
+                    Become a Service Provider
+                </Button>
+            </div>
         </div>
       </section>
 
@@ -166,11 +168,6 @@ export default function Home() {
             {topOnMarket.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
-          </div>
-          <div className="text-center mt-12">
-            <Button size="lg" variant="outline">
-                <Link href="#">See All Products</Link>
-            </Button>
           </div>
         </div>
       </section>
@@ -199,5 +196,3 @@ export default function Home() {
     </>
   );
 }
-
-    
