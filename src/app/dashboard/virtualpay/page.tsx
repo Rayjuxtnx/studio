@@ -74,10 +74,13 @@ export default function VirtualPayPage() {
             toast({ title: "Invalid Amount", description: "Please enter a valid withdrawal amount.", variant: "destructive" });
             return;
         }
-        if (!user || withdrawalAmountNum > user.walletBalance!) {
+        if (!user || withdrawalAmountNum > (user.walletBalance || 0)) {
             toast({ title: "Insufficient Funds", description: "Your withdrawal request exceeds your available balance.", variant: "destructive" });
             return;
         }
+        
+        const newBalance = (user.walletBalance || 0) - withdrawalAmountNum;
+        updateUser({ walletBalance: newBalance });
 
         toast({
             title: "Withdrawal Request Submitted",
@@ -235,7 +238,7 @@ export default function VirtualPayPage() {
                                             <CardContent className="p-4 space-y-2">
                                                 <div>
                                                     <Label>Available Balance</Label>
-                                                    <p className="text-2xl font-bold">KES {user.walletBalance?.toLocaleString()}</p>
+                                                    <p className="text-2xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</p>
                                                 </div>
                                                 <div className="pt-2">
                                                     <Label>Withdrawal Number</Label>
@@ -248,7 +251,7 @@ export default function VirtualPayPage() {
                                             <Input
                                                 id="withdrawal-amount"
                                                 type="number"
-                                                placeholder={`e.g., ${Math.floor(user.walletBalance!)}`}
+                                                placeholder={`e.g., ${Math.floor(user.walletBalance || 0)}`}
                                                 value={withdrawalAmount}
                                                 onChange={(e) => setWithdrawalAmount(e.target.value)}
                                             />
