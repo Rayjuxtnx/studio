@@ -57,6 +57,19 @@ export default function CheckoutPage() {
         router.push('/login');
         return;
     }
+    
+    if (paymentMethod === 'virtual') {
+      if ((user.walletBalance || 0) < total) {
+        toast({
+          title: 'Insufficient Funds',
+          description: 'Your VirtualPay balance is too low. Please top up or choose another payment method.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      const newBalance = (user.walletBalance || 0) - total;
+      updateUser({ walletBalance: newBalance });
+    }
 
     const newOrder: Order = {
       id: `ORD-${Date.now().toString().slice(-6)}`,
@@ -196,7 +209,7 @@ export default function CheckoutPage() {
                   <Wallet className="h-6 w-6 text-primary" />
                   <div className='flex flex-col'>
                     <span className="font-medium">VirtualPay</span>
-                    <span className="font-light text-xs">Your Gateway to Shop ZA Africa</span>
+                    <span className="font-light text-xs">Balance: KES {(user?.walletBalance || 0).toLocaleString()}</span>
                   </div>
                 </Label>
                 <Label className="flex items-center space-x-3 rounded-md border p-4 cursor-pointer">
