@@ -16,6 +16,11 @@ export default function LoginPage() {
   const [email, setEmail] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const { isDataSaver } = useDataSaver();
+  const [isMounted, setIsMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +32,7 @@ export default function LoginPage() {
   return (
     <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden">
       <div 
-        className={cn("absolute inset-0 bg-cover bg-center", !isDataSaver && 'bg-auth-background')}
+        className={cn("absolute inset-0 bg-cover bg-center", isMounted && !isDataSaver && 'bg-auth-background')}
         data-ai-hint="mountains river"
       >
         <div className="absolute inset-0 bg-black/50" />
