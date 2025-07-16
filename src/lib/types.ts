@@ -49,6 +49,8 @@ export type User = {
   mobileNumber?: string;
   walletBalance?: number;
   virtualAccountNumber?: string;
+  language?: string;
+  currency?: string;
   card?: {
     number: string;
     expiry: string;

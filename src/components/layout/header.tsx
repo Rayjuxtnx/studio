@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Flame, Briefcase, Home, Building, PenTool, Gem } from 'lucide-react';
+import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Flame, Briefcase, Home, Building, PenTool, Gem, Check } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
@@ -24,7 +24,9 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuPortal
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
@@ -142,13 +144,20 @@ function NavMenu({ isMobile = false }) {
 
 export function Header() {
   const { items } = useCart();
-  const { user, isLoggedIn, logout } = useAuth();
+  const { user, isLoggedIn, logout, updateUser } = useAuth();
   const [isMounted, setIsMounted] = useState(false);
   const { toast } = useToast();
 
+  const [language, setLanguage] = useState(user?.language || 'English');
+  const [currency, setCurrency] = useState(user?.currency || 'KES');
+
   useEffect(() => {
     setIsMounted(true);
-  }, []);
+    if (user) {
+        setLanguage(user.language || 'English');
+        setCurrency(user.currency || 'KES');
+    }
+  }, [user]);
 
   useEffect(() => {
     try {
@@ -160,10 +169,7 @@ export function Header() {
           toast({
             title: "Karibu! Badilisha Lugha?",
             description: "Je, ungependa kutumia tovuti hii kwa Kiswahili?",
-            action: <Button variant="secondary" size="sm" onClick={() => {
-              // Logic to change language would go here
-              toast({ title: "Lugha imebadilishwa!", description: "Sasa unatumia Kiswahili." });
-            }}>Kubali</Button>,
+            action: <Button variant="secondary" size="sm" onClick={() => handleLanguageChange('Swahili')}>Kubali</Button>,
           });
         }
         
@@ -172,9 +178,25 @@ export function Header() {
     } catch (error) {
         // Silently fail on localStorage access error
     }
-  }, [toast]);
+  }, []);
   
   const cartItemCount = isMounted ? items.reduce((total, item) => total + item.quantity, 0) : 0;
+  
+  const handleLanguageChange = (newLanguage: string) => {
+    setLanguage(newLanguage);
+    if (user) {
+      updateUser({ language: newLanguage });
+      toast({ title: "Language Updated", description: `Your default language is now ${newLanguage}.` });
+    }
+  }
+
+  const handleCurrencyChange = (newCurrency: string) => {
+    setCurrency(newCurrency);
+    if (user) {
+      updateUser({ currency: newCurrency });
+      toast({ title: "Currency Updated", description: `Your default currency is now ${newCurrency}.` });
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card">
@@ -226,28 +248,32 @@ export function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Language</DropdownMenuLabel>
-                    {mvpLanguages.map((lang) => (
-                        <DropdownMenuItem key={lang.name}>
-                            {lang.name}
-                        </DropdownMenuItem>
-                    ))}
+                    <DropdownMenuRadioGroup value={language} onValueChange={handleLanguageChange}>
+                        {mvpLanguages.map((lang) => (
+                            <DropdownMenuRadioItem key={lang.name} value={lang.name}>
+                                {lang.name}
+                            </DropdownMenuRadioItem>
+                        ))}
+                    </DropdownMenuRadioGroup>
                      <DropdownMenuSeparator />
                      <DropdownMenuLabel>Currency</DropdownMenuLabel>
                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>KES (Kenyan Shilling)</DropdownMenuSubTrigger>
+                        <DropdownMenuSubTrigger>{currency}</DropdownMenuSubTrigger>
                         <DropdownMenuPortal>
                           <DropdownMenuSubContent>
-                             {currencies.map((region) => (
-                              <DropdownMenuGroup key={region.name}>
-                                <DropdownMenuLabel>{region.name}</DropdownMenuLabel>
-                                {region.currencies.map((currency) => (
-                                  <DropdownMenuItem key={`${currency.code}-${currency.country}`}>
-                                    {currency.code} ({currency.name})
-                                  </DropdownMenuItem>
+                            <DropdownMenuRadioGroup value={currency} onValueChange={handleCurrencyChange}>
+                                {currencies.map((region) => (
+                                <DropdownMenuGroup key={region.name}>
+                                    <DropdownMenuLabel>{region.name}</DropdownMenuLabel>
+                                    {region.currencies.map((c) => (
+                                    <DropdownMenuRadioItem key={`${c.code}-${c.country}`} value={c.code}>
+                                        {c.code} ({c.name})
+                                    </DropdownMenuRadioItem>
+                                    ))}
+                                    {currencies.indexOf(region) < currencies.length - 1 && <DropdownMenuSeparator />}
+                                </DropdownMenuGroup>
                                 ))}
-                                {currencies.indexOf(region) < currencies.length - 1 && <DropdownMenuSeparator />}
-                              </DropdownMenuGroup>
-                            ))}
+                            </DropdownMenuRadioGroup>
                           </DropdownMenuSubContent>
                         </DropdownMenuPortal>
                       </DropdownMenuSub>
