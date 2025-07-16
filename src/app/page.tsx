@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -361,6 +361,61 @@ export default function Home() {
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+                <h2 className="font-headline text-3xl font-bold">Why Shop Za Africa is Your Digital City</h2>
+                <p className="text-muted-foreground max-w-2xl mx-auto mt-2">We're building a unified platform to simplify commerce, work, and life across the continent.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <Card className="border-0 bg-transparent shadow-none">
+                    <CardHeader className="items-center text-center">
+                        <div className="p-4 bg-primary/10 rounded-full w-fit">
+                           <Globe className="h-8 w-8 text-primary" />
+                        </div>
+                        <CardTitle className="font-headline pt-2">Built for Africa</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-center text-muted-foreground">
+                        From local payment gateways to multi-lingual support, our platform is designed with the continent's needs at its core.
+                    </CardContent>
+                </Card>
+                <Card className="border-0 bg-transparent shadow-none">
+                    <CardHeader className="items-center text-center">
+                        <div className="p-4 bg-primary/10 rounded-full w-fit">
+                           <Repeat className="h-8 w-8 text-primary" />
+                        </div>
+                        <CardTitle className="font-headline pt-2">Borderless &amp; Cashless</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-center text-muted-foreground">
+                        Pay, get paid, and manage your finances in multiple currencies without the hassle of traditional banking.
+                    </CardContent>
+                </Card>
+                 <Card className="border-0 bg-transparent shadow-none">
+                    <CardHeader className="items-center text-center">
+                        <div className="p-4 bg-primary/10 rounded-full w-fit">
+                           <LayoutGrid className="h-8 w-8 text-primary" />
+                        </div>
+                        <CardTitle className="font-headline pt-2">One Platform, Every Need</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-center text-muted-foreground">
+                        Whether you're shopping, booking a plumber, or finding a job, do it all from a single, unified account.
+                    </CardContent>
+                </Card>
+                <Card className="border-0 bg-transparent shadow-none">
+                    <CardHeader className="items-center text-center">
+                        <div className="p-4 bg-primary/10 rounded-full w-fit">
+                           <ShieldCheck className="h-8 w-8 text-primary" />
+                        </div>
+                        <CardTitle className="font-headline pt-2">Safe &amp; Trusted</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-center text-muted-foreground">
+                        With user verification, secure payments, and community ratings, you can transact with confidence.
+                    </CardContent>
+                </Card>
+            </div>
         </div>
       </section>
     </>
