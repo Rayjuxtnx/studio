@@ -12,6 +12,16 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -23,6 +33,7 @@ import {
 import Link from 'next/link';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 
 
 export default function VirtualPayPage() {
@@ -33,6 +44,7 @@ export default function VirtualPayPage() {
     const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
     const [withdrawalMethod, setWithdrawalMethod] = React.useState('mobile_money');
     const [withdrawalDestination, setWithdrawalDestination] = React.useState('');
+    const [isConfirmingTransfer, setIsConfirmingTransfer] = React.useState(false);
 
 
     const [topUpAmount, setTopUpAmount] = React.useState('');
@@ -45,15 +57,20 @@ export default function VirtualPayPage() {
             updateUser({ virtualAccountNumber: newAccountNumber });
         }
     }, [user, updateUser]);
-    
-    const handleSendMoney = () => {
-        const sendAmount = parseFloat(transferAmount);
-        
-        // In a real app, this would be a database lookup.
-        const allUsers = JSON.parse(localStorage.getItem('users') || '[]');
-        const recipientUser = allUsers.find((u: any) => u.virtualAccountNumber === recipientId);
 
-        if (!recipientId || !/^\d{12}$/.test(recipientId)) {
+    const TRANSFER_FEE_PERCENTAGE = 0.04;
+    const MINIMUM_TRANSFER_AMOUNT = 200;
+    
+    const sendAmount = parseFloat(transferAmount) || 0;
+    const transferFee = sendAmount * TRANSFER_FEE_PERCENTAGE;
+    const totalDeduction = sendAmount + transferFee;
+
+    const handleSendMoney = () => {
+        if (!user) return;
+        
+        // --- All validations happen here before showing confirmation ---
+
+        if (!/^\d{12}$/.test(recipientId)) {
             toast({
                 title: 'Invalid Account Number',
                 description: 'Please enter a valid 12-digit virtual account number.',
@@ -62,21 +79,19 @@ export default function VirtualPayPage() {
             return;
         }
 
-        if (!sendAmount || sendAmount <= 0) {
-            toast({
-                title: 'Invalid Amount',
-                description: 'Please enter a valid amount to transfer.',
+        if (sendAmount < MINIMUM_TRANSFER_AMOUNT) {
+             toast({
+                title: 'Amount Too Low',
+                description: `The minimum transfer amount is KES ${MINIMUM_TRANSFER_AMOUNT}.`,
                 variant: 'destructive',
             });
             return;
         }
         
-        if (!user) return;
-
-        if (sendAmount > (user.walletBalance || 0)) {
+        if (totalDeduction > (user.walletBalance || 0)) {
             toast({
                 title: 'Insufficient Funds',
-                description: 'You do not have enough balance to make this transfer.',
+                description: `Your balance is too low to cover the amount and the ${TRANSFER_FEE_PERCENTAGE * 100}% fee.`,
                 variant: 'destructive',
             });
             return;
@@ -90,6 +105,10 @@ export default function VirtualPayPage() {
             });
             return;
         }
+        
+        // In a real app, this would be a database lookup.
+        const allUsers = JSON.parse(localStorage.getItem('users') || '[]');
+        const recipientUser = allUsers.find((u: any) => u.virtualAccountNumber === recipientId);
 
         if (!recipientUser) {
             toast({
@@ -99,20 +118,30 @@ export default function VirtualPayPage() {
             });
             return;
         }
+
+        // If all validations pass, show confirmation dialog
+        setIsConfirmingTransfer(true);
+    };
+
+    const executeTransfer = () => {
+        if (!user) return;
         
-        // In a real app, this would be an atomic transaction.
-        // For this demo, we'll just deduct from the sender's balance and assume the recipient's balance is updated elsewhere.
-        const newBalance = (user.walletBalance || 0) - sendAmount;
+        // Final deduction from sender
+        const newBalance = (user.walletBalance || 0) - totalDeduction;
         updateUser({ walletBalance: newBalance });
+        
+        // In a real app, you would also credit the recipient's account and log the transaction fee.
+        console.log(`Transaction Fee collected: KES ${transferFee.toLocaleString()}`);
 
         toast({
             title: 'Transfer Successful!',
             description: `You have sent KES ${sendAmount.toLocaleString()} to wallet ${recipientId}.`,
         });
 
+        // Reset fields
         setRecipientId('');
         setTransferAmount('');
-    };
+    }
     
     const handleRequestWithdrawal = () => {
         const withdrawalAmountNum = parseFloat(withdrawalAmount) || 0;
@@ -182,6 +211,43 @@ export default function VirtualPayPage() {
     }
 
   return (
+    <>
+    <AlertDialog open={isConfirmingTransfer} onOpenChange={setIsConfirmingTransfer}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Confirm Transfer</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Please review the details below before confirming the transfer. This action cannot be undone.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="py-4 space-y-4">
+                <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Recipient Account</span>
+                    <span className="font-mono">{recipientId}</span>
+                </div>
+                <Separator />
+                <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Amount to send</span>
+                    <span className="font-semibold">KES {sendAmount.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Transfer Fee (4%)</span>
+                    <span className="font-semibold">KES {transferFee.toLocaleString()}</span>
+                </div>
+                 <Separator />
+                 <div className="flex justify-between items-center text-lg">
+                    <span className="font-bold">Total to be Deducted</span>
+                    <span className="font-bold">KES {totalDeduction.toLocaleString()}</span>
+                </div>
+            </div>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={executeTransfer}>Confirm & Send</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+
+
     <div className="space-y-8">
         <div className="space-y-1">
              <h1 className="text-3xl font-bold font-headline flex items-center gap-2">
@@ -261,7 +327,7 @@ export default function VirtualPayPage() {
                                                 <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                     <RadioGroupItem value="paypal" id="paypal_topup" />
                                                         <a href="https://www.paypal.com/signin" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                                                            <svg role="img" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                                            <svg role="img" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                                             <span className="font-medium">PayPal</span>
                                                         </a>
                                                 </Label>
@@ -305,7 +371,7 @@ export default function VirtualPayPage() {
                                                     <Label>Redirect to PayPal</Label>
                                                     <Button variant="outline" className="w-full" asChild>
                                                         <a href="https://www.paypal.com/signin" target="_blank" rel="noopener noreferrer">
-                                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                                             Login with PayPal
                                                         </a>
                                                     </Button>
@@ -384,7 +450,7 @@ export default function VirtualPayPage() {
                                                 </Label>
                                                 <Label className="flex flex-col items-center justify-center text-center space-y-2 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                     <RadioGroupItem value="paypal" id="paypal_withdraw" className="sr-only" />
-                                                    <svg role="img" viewBox="0 0 24 24" className="h-6 w-6 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                                    <svg role="img" viewBox="0 0 24 24" className="h-6 w-6 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                                     <span className="font-medium text-xs">PayPal</span>
                                                 </Label>
                                                 <Label className="flex flex-col items-center justify-center text-center space-y-2 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
@@ -453,6 +519,11 @@ export default function VirtualPayPage() {
                                 value={transferAmount}
                                 onChange={(e) => setTransferAmount(e.target.value)}
                             />
+                            {sendAmount > 0 && (
+                               <p className="text-xs text-muted-foreground pt-1">
+                                   Fee (4%): KES {transferFee.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}. Total: KES {totalDeduction.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                                </p>
+                            )}
                         </div>
                     </CardContent>
                     <CardFooter>
@@ -501,5 +572,6 @@ export default function VirtualPayPage() {
             </div>
         </div>
     </div>
+    </>
   );
 }
