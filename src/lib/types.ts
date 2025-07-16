@@ -60,4 +60,10 @@ export type User = {
   };
   subscriptionEndDate?: string;
   loans?: UserLoan[];
+  kyc?: {
+    idType?: 'national_id' | 'passport' | 'drivers_license';
+    idNumber?: string;
+    documentUrl?: string;
+    status?: 'unverified' | 'pending' | 'verified' | 'rejected';
+  }
 };

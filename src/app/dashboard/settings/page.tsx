@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet } from 'lucide-react';
+import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -217,22 +217,32 @@ export default function SettingsPage() {
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div className="flex items-center gap-6">
-                                <Avatar className="h-24 w-24">
-                                    <AvatarImage src={imagePreview || ''} alt={user?.name} />
-                                    <AvatarFallback>
-                                        <User className="h-12 w-12" />
-                                    </AvatarFallback>
-                                </Avatar>
-                                <div className="space-y-2">
-                                    <input
+                                <div className="relative">
+                                    <Avatar className="h-24 w-24">
+                                        <AvatarImage src={imagePreview || ''} alt={user?.name} />
+                                        <AvatarFallback>
+                                            <User className="h-12 w-12" />
+                                        </AvatarFallback>
+                                    </Avatar>
+                                     <input
                                         type="file"
                                         ref={fileInputRef}
                                         className="hidden"
                                         accept="image/png, image/jpeg"
                                         onChange={handleImageChange}
                                     />
-                                    <Button onClick={() => fileInputRef.current?.click()}>Change Photo</Button>
-                                    <p className="text-xs text-muted-foreground">PNG or JPG. 1MB max.</p>
+                                    <Button 
+                                        size="icon" 
+                                        className="absolute bottom-0 right-0 rounded-full h-8 w-8"
+                                        onClick={() => fileInputRef.current?.click()}
+                                    >
+                                        <Camera className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                                <div className="space-y-2">
+                                    <p className="font-semibold text-lg">{user.name}</p>
+                                    <p className="text-sm text-muted-foreground">{user.email}</p>
+                                    <p className="text-xs capitalize bg-muted px-2 py-1 rounded-full w-fit">{user.role}</p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -243,14 +253,6 @@ export default function SettingsPage() {
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                     />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="email">Email Address</Label>
-                                    <div className="flex items-center gap-2">
-                                        <Mail className="h-4 w-4 text-muted-foreground" />
-                                        <Input id="email" type="email" placeholder="user@example.com" disabled value={user?.email || ''} />
-                                    </div>
-                                    <p className="text-xs text-muted-foreground pl-6">Email cannot be changed.</p>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="userId">Unique ID</Label>
@@ -279,6 +281,44 @@ export default function SettingsPage() {
                                 </div>
                             </div>
                             <Button onClick={handleSavePersonalInfo}>Save Personal Info</Button>
+                        </CardContent>
+                    </Card>
+
+                     {/* Identity Verification (KYC) */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Library className="h-5 w-5" /> Identity Verification (KYC)</CardTitle>
+                            <CardDescription>Verify your identity to increase trust and unlock more features.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                 <div className="space-y-2">
+                                    <Label htmlFor="idType">ID Type</Label>
+                                    <Select name="idType" required>
+                                        <SelectTrigger id="idType">
+                                            <SelectValue placeholder="Select ID Type" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="national_id">National ID</SelectItem>
+                                            <SelectItem value="passport">Passport</SelectItem>
+                                            <SelectItem value="drivers_license">Driver's License</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="idNumber">ID Number</Label>
+                                    <Input id="idNumber" placeholder="Enter your ID number" />
+                                </div>
+                            </div>
+                             <div className="space-y-2">
+                                <Label>Upload ID Document</Label>
+                                <Button variant="outline" className="w-full justify-start gap-2">
+                                    <FileUp className="h-4 w-4" />
+                                    <span>Upload Document (Coming Soon)</span>
+                                </Button>
+                                <p className="text-xs text-muted-foreground">This helps us keep the community safe. Your data is encrypted and secure.</p>
+                            </div>
+                             <Button onClick={() => toast({title: "Coming Soon!", description: "KYC verification will be implemented soon."})}>Submit for Verification</Button>
                         </CardContent>
                     </Card>
 
