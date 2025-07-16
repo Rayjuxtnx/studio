@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building, Briefcase, Handshake } from 'lucide-react';
+import { Building, Briefcase, Handshake, Gem, Truck, CreditCard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
@@ -53,14 +53,31 @@ export default function Home() {
       <section className="bg-card py-20 md:py-32">
         <div className="container mx-auto px-4 text-center">
           <h1 className="font-headline text-4xl md:text-6xl font-bold tracking-tight text-foreground mb-4">
-            Welcome to Your Digital Africa
+            Africa's Digital City for Everything
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-            One platform to buy and sell goods, book services, hire talent, and connect with opportunities across the continent.
+            Buy, Sell, Book, Work, and Pay – all in one place. Your gateway to African commerce, services, and opportunities.
           </p>
-          <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground" asChild>
-            <Link href="#marketplace">Explore The Marketplace</Link>
-          </Button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+             <Button size="lg" className="w-full sm:w-auto" asChild>
+              <Link href="/sell">
+                <Gem className="mr-2 h-5 w-5" />
+                Start Selling
+              </Link>
+            </Button>
+            <Button size="lg" variant="secondary" className="w-full sm:w-auto" asChild>
+               <Link href="/services">
+                 <Truck className="mr-2 h-5 w-5" />
+                 Browse Services
+               </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
+               <Link href="/dashboard/virtualpay">
+                 <CreditCard className="mr-2 h-5 w-5" />
+                 Top Up Wallet
+               </Link>
+            </Button>
+          </div>
         </div>
       </section>
 
