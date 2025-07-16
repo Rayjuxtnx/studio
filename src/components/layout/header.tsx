@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User, LogOut, Bell, Truck, Tag, Search, Globe, ChevronDown, Flame } from 'lucide-react';
+import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Flame, Briefcase, Home, Building, PenTool, Gem } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
@@ -20,8 +20,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
 
 
 const mockNotifications = [
@@ -33,37 +35,113 @@ const mockNotifications = [
   {
     title: "Price drop alert!",
     description: "An item in your wishlist is on sale.",
-    icon: Tag,
+    icon: Gem,
   }
 ];
+
+function NavMenu({ isMobile = false }) {
+    const { toast } = useToast();
+    const handleComingSoon = (feature: string) => (e: React.MouseEvent) => {
+        e.preventDefault();
+        toast({
+        title: 'Coming Soon!',
+        description: `${feature} is under construction and will be available soon.`,
+        });
+    };
+
+    const menuButtonClass = isMobile 
+        ? "text-lg font-medium text-foreground hover:text-primary p-2 rounded-md hover:bg-muted w-full justify-start"
+        : "font-medium text-muted-foreground transition-colors hover:text-primary flex items-center gap-1";
+
+    const dropdownItemClass = "flex gap-2 items-center";
+    
+    return (
+        <>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className={cn(menuButtonClass, isMobile && "text-left")}>
+                        Shop <ChevronDown className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                    <DropdownMenuItem asChild>
+                        <Link href="/#marketplace" className={dropdownItemClass}>
+                            <ShoppingCart /> Browse All Products
+                        </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                         <Link href="#" className={dropdownItemClass}>
+                            <Flame /> Hot Deals
+                        </Link>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className={menuButtonClass}>
+                        Services <ChevronDown className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                    <DropdownMenuItem asChild>
+                        <Link href="/services" className={dropdownItemClass}>
+                            <Briefcase /> Browse All Services
+                        </Link>
+                    </DropdownMenuItem>
+                     <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                        <Link href="/services" className={dropdownItemClass}>
+                            <Home /> Home & Repair
+                        </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <Link href="/services" className={dropdownItemClass}>
+                            <PenTool /> Professional Services
+                        </Link>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className={menuButtonClass}>
+                        Opportunities <ChevronDown className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                    <DropdownMenuItem asChild>
+                        <Link href="/#jobs" onClick={handleComingSoon('Jobs & Freelancing')} className={dropdownItemClass}>
+                            <Briefcase /> Jobs & Gigs
+                        </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <Link href="/#property" onClick={handleComingSoon('Property Rentals')} className={dropdownItemClass}>
+                            <Building /> Property Rentals
+                        </Link>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+             <Link href="/dashboard/virtualpay" className={menuButtonClass}>
+                Wallet
+            </Link>
+
+            <Link href="/blog" className={menuButtonClass}>
+                Blog
+            </Link>
+        </>
+    );
+}
 
 export function Header() {
   const { items } = useCart();
   const { user, isLoggedIn, logout } = useAuth();
-  const { toast } = useToast();
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
-
-  const handleComingSoon = (feature: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    toast({
-      title: 'Coming Soon!',
-      description: `${feature} is under construction and will be available soon.`,
-    });
-  };
-
-  const mainNav = [
-    { href: '/', label: 'Home' },
-    { href: '/#marketplace', label: 'Shop' },
-    { href: '/services', label: 'Book Services' },
-    { href: '/rent', label: 'Rent', onClick: handleComingSoon('Property Rentals') },
-    { href: '/jobs', label: 'Jobs', onClick: handleComingSoon('Jobs & Freelancing') },
-    { href: '/blog', label: 'Blog' },
-    { href: '/dashboard/virtualpay', label: 'Wallet' },
-  ];
   
   const cartItemCount = isMounted ? items.reduce((total, item) => total + item.quantity, 0) : 0;
 
@@ -81,19 +159,10 @@ export function Header() {
             <SheetContent side="left" className="w-full max-w-[300px] sm:max-w-sm">
               <SheetTitle className="sr-only">Mobile Menu</SheetTitle>
               <div className="p-4">
-                <Logo />
+                <Link href="/"><Logo /></Link>
               </div>
-              <nav className="mt-4 flex flex-col gap-2 p-4">
-                {mainNav.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={item.onClick}
-                    className="text-lg font-medium text-foreground hover:text-primary p-2 rounded-md hover:bg-muted"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+              <nav className="mt-4 flex flex-col gap-1 p-4">
+                <NavMenu isMobile={true} />
               </nav>
             </SheetContent>
           </Sheet>
@@ -105,17 +174,8 @@ export function Header() {
           </Link>
         </div>
 
-        <div className="hidden md:flex items-center gap-4 text-sm font-medium flex-1">
-          {mainNav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={item.onClick}
-              className="font-medium text-muted-foreground transition-colors hover:text-primary"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <div className="hidden md:flex items-center gap-1 text-sm font-medium flex-1">
+          <NavMenu />
         </div>
 
         <div className="flex flex-1 items-center justify-end gap-2">
