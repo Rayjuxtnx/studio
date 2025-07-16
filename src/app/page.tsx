@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -131,7 +131,7 @@ export default function Home() {
       <section id="services" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
-            <h2 className="font-headline text-3xl font-bold">Find & Book Trusted Services</h2>
+            <h2 className="font-headline text-3xl font-bold">Find &amp; Book Trusted Services</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto mt-2">Discover top-rated professionals for any task, from home repairs to business consulting.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
@@ -227,7 +227,61 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="marketplace" className="py-16 bg-card">
+      <section id="jobs" className="py-16 bg-card">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-headline text-3xl font-bold">Find Your Next Opportunity</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mt-2">Search for jobs, gigs, and projects from top companies and startups.</p>
+          </div>
+          <Card className="p-6 mb-12 max-w-4xl mx-auto shadow-lg">
+             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+              <div className="md:col-span-2 space-y-2">
+                <Label htmlFor="job-keyword">Job Title, Keyword, or Company</Label>
+                <div className="relative">
+                  <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input id="job-keyword" placeholder="e.g., Software Engineer" className="pl-10" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="job-location">Location</Label>
+                 <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input id="job-location" placeholder="e.g., Kampala, Uganda" className="pl-10" />
+                </div>
+              </div>
+              <Button size="lg" className="w-full" onClick={handleComingSoon('Job Search')}>
+                <Search className="mr-2 h-5 w-5" />
+                Find Job
+              </Button>
+            </div>
+          </Card>
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            {[
+              { title: 'Freelance &amp; Gigs', icon: PenTool, description: 'Find flexible projects and one-time tasks.'},
+              { title: 'Full-Time Jobs', icon: Building2, description: 'Discover long-term career opportunities.'},
+              { title: 'Remote Work', icon: Laptop, description: 'Work from anywhere with remote-friendly roles.'},
+            ].map((category) => (
+                <Card key={category.title} className="flex flex-col text-center items-center">
+                    <CardHeader>
+                        <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                            <category.icon className="h-8 w-8" />
+                        </div>
+                        <CardTitle className="font-headline">{category.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <CardDescription>{category.description}</CardDescription>
+                    </CardContent>
+                </Card>
+            ))}
+          </div>
+           <div className="text-center flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Button size="lg" onClick={handleComingSoon('Finding Work')}>Find Work</Button>
+              <Button size="lg" variant="secondary" onClick={handleComingSoon('Posting a Job')}>Post a Job</Button>
+          </div>
+        </div>
+      </section>
+
+      <section id="marketplace" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Top on The Market</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -238,7 +292,7 @@ export default function Home() {
         </div>
       </section>
       
-      <section id="new-arrivals" className="py-16">
+      <section id="new-arrivals" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">New Arrivals</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -249,9 +303,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 bg-card">
+      <section className="py-16">
         <div className="container mx-auto px-4">
-          <h2 className="font-headline text-3xl font-bold text-center mb-10">Art & Home Decor</h2>
+          <h2 className="font-headline text-3xl font-bold text-center mb-10">Art &amp; Home Decor</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {artAndHome.map((product) => (
               <ProductCard key={product.id} product={product} />
