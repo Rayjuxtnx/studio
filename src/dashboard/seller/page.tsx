@@ -566,7 +566,7 @@ export default function SellerHubPage() {
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>KES {product.price.toLocaleString()}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariantMap[product.status] || 'default'}>{product.status || 'Active'}</Badge>
+                    <Badge variant={statusVariantMap[product.status || 'Active'] || 'default'}>{product.status || 'Active'}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={product.negotiable ? 'secondary' : 'outline'}>

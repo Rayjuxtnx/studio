@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -833,6 +834,7 @@ export default function SellerHubPage() {
                 <DropdownMenuItem>Last 30 Days</DropdownMenuItem>
                 <DropdownMenuItem>Last 90 Days</DropdownMenuItem>
               </DropdownMenuContent>
+            </DropdownMenu>
             </CardHeader>
             <CardContent className="flex-grow">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
