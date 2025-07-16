@@ -195,8 +195,15 @@ export function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Language</DropdownMenuLabel>
-                    <DropdownMenuItem>English</DropdownMenuItem>
-                    <DropdownMenuItem disabled>Swahili</DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <span className="mr-2">🇰🇪</span> Swahili
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <span className="mr-2">🇳🇬</span> English (Nigeria)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <span className="mr-2">🇨🇮</span> French (Côte d'Ivoire)
+                    </DropdownMenuItem>
                      <DropdownMenuSeparator />
                      <DropdownMenuLabel>Currency</DropdownMenuLabel>
                      <DropdownMenuItem>KES</DropdownMenuItem>
