@@ -7,23 +7,36 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Wallet, Send } from 'lucide-react';
+import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import Link from 'next/link';
+
 
 export default function VirtualPayPage() {
     const { user, updateUser } = useAuth();
     const { toast } = useToast();
     const [recipientId, setRecipientId] = React.useState('');
-    const [amount, setAmount] = React.useState('');
+    const [transferAmount, setTransferAmount] = React.useState('');
+    const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
 
     const handleSendMoney = () => {
-        const sendAmount = parseFloat(amount);
+        const sendAmount = parseFloat(transferAmount);
         if (!user || !recipientId || !sendAmount || sendAmount <= 0) {
             toast({
                 title: 'Invalid Transfer',
-                description: 'Please enter a valid recipient ID and amount.',
+                description: 'Please enter a valid recipient virtual account number and amount.',
                 variant: 'destructive',
             });
             return;
@@ -49,8 +62,26 @@ export default function VirtualPayPage() {
         });
 
         setRecipientId('');
-        setAmount('');
+        setTransferAmount('');
     };
+    
+    const handleRequestWithdrawal = () => {
+        const withdrawalAmountNum = parseFloat(withdrawalAmount) || 0;
+         if (withdrawalAmountNum <= 0) {
+            toast({ title: "Invalid Amount", description: "Please enter a valid withdrawal amount.", variant: "destructive" });
+            return;
+        }
+        if (!user || withdrawalAmountNum > user.walletBalance!) {
+            toast({ title: "Insufficient Funds", description: "Your withdrawal request exceeds your available balance.", variant: "destructive" });
+            return;
+        }
+
+        toast({
+            title: "Withdrawal Request Submitted",
+            description: `Your request to withdraw KES ${withdrawalAmountNum.toLocaleString()} is being processed.`
+        });
+        setWithdrawalAmount('');
+    }
 
     if (!user) {
         return (
@@ -99,12 +130,85 @@ export default function VirtualPayPage() {
 
                 <Card>
                     <CardHeader>
+                        <CardTitle>Top up & Withdraw</CardTitle>
+                        <CardDescription>Add money to your wallet or withdraw to your phone.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-wrap gap-4">
+                        <Button>
+                            <ArrowUpFromLine className="mr-2 h-4 w-4" />
+                            Top up Wallet
+                        </Button>
+                        <Dialog onOpenChange={(open) => !open && setWithdrawalAmount('')}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline" disabled={(user.walletBalance || 0) <= 0}>
+                                    <ArrowDownToLine className="mr-2 h-4 w-4" />
+                                    Withdraw to Phone
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-md">
+                                <DialogHeader>
+                                    <DialogTitle className="font-headline">Request Withdrawal</DialogTitle>
+                                    <DialogDescription>
+                                        Withdraw funds to your saved mobile money number. Requests are processed within 2-3 business days.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                {user.mobileNumber ? (
+                                    <div className="space-y-4 py-4">
+                                        <Card className="bg-muted/50">
+                                            <CardContent className="p-4 space-y-2">
+                                                <div>
+                                                    <Label>Available Balance</Label>
+                                                    <p className="text-2xl font-bold">KES {user.walletBalance?.toLocaleString()}</p>
+                                                </div>
+                                                <div className="pt-2">
+                                                    <Label>Withdrawal Number</Label>
+                                                    <p className="font-semibold text-muted-foreground">{user.mobileNumber}</p>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="withdrawal-amount">Amount to Withdraw (KES)</Label>
+                                            <Input
+                                                id="withdrawal-amount"
+                                                type="number"
+                                                placeholder={`e.g., ${Math.floor(user.walletBalance!)}`}
+                                                value={withdrawalAmount}
+                                                onChange={(e) => setWithdrawalAmount(e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <Alert variant="default" className="my-4">
+                                        <AlertTitle>No Mobile Number Found</AlertTitle>
+                                        <AlertDescription>
+                                            Please add a mobile money number in your profile settings before you can withdraw funds.
+                                        </AlertDescription>
+                                         <Button asChild variant="link" className="p-0 h-auto mt-2">
+                                             <Link href="/dashboard/settings">Go to Settings</Link>
+                                         </Button>
+                                    </Alert>
+                                )}
+                                <DialogFooter>
+                                    <Button
+                                        onClick={handleRequestWithdrawal}
+                                        disabled={!user.mobileNumber || !withdrawalAmount || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
+                                    >
+                                        Confirm Withdrawal
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
                         <CardTitle>Transfer & Pay</CardTitle>
                         <CardDescription>Pay for your items or send money to any wallet on Shop ZA Africa.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="recipientId">Recipient Wallet ID</Label>
+                            <Label htmlFor="recipientId">Recipient Virtual Account Number</Label>
                             <Input 
                                 id="recipientId" 
                                 placeholder="Enter recipient's virtual account number" 
@@ -118,13 +222,13 @@ export default function VirtualPayPage() {
                                 id="amount" 
                                 type="number" 
                                 placeholder="0.00" 
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
+                                value={transferAmount}
+                                onChange={(e) => setTransferAmount(e.target.value)}
                             />
                         </div>
                     </CardContent>
                     <CardFooter>
-                         <Button onClick={handleSendMoney} disabled={!recipientId || !amount}>
+                         <Button onClick={handleSendMoney} disabled={!recipientId || !transferAmount}>
                             <Send className="mr-2 h-4 w-4" />
                             Send Money
                         </Button>
