@@ -9,7 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { useCart } from '@/hooks/use-cart';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CreditCard, Smartphone, HandCoins, Wallet } from 'lucide-react';
+import { CreditCard, Smartphone, HandCoins, Wallet, ImageOff } from 'lucide-react';
 import { useOrders } from '@/hooks/use-orders';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -17,6 +17,7 @@ import type { Order, UserLoan } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { addDays, format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useDataSaver } from '@/hooks/use-data-saver';
 
 export default function CheckoutPage() {
   const { items, clearCart } = useCart();
@@ -24,6 +25,7 @@ export default function CheckoutPage() {
   const { user, updateUser } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const { isDataSaver } = useDataSaver();
   const [paymentMethod, setPaymentMethod] = React.useState<'card' | 'mobile_money' | 'loan' | 'virtual'>('mobile_money');
   const [isMounted, setIsMounted] = React.useState(false);
 
@@ -270,8 +272,14 @@ export default function CheckoutPage() {
               {items.map(({ product, quantity }) => (
                 <div key={product.id} className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="relative h-16 w-16 rounded-md overflow-hidden">
-                      <Image src={product.image} alt={product.name} fill className="object-cover" />
+                    <div className="relative h-16 w-16 rounded-md overflow-hidden bg-muted">
+                        {isDataSaver ? (
+                            <div className="flex h-full w-full items-center justify-center">
+                                <ImageOff className="h-8 w-8 text-muted-foreground" />
+                            </div>
+                        ) : (
+                            <Image src={product.image} alt={product.name} fill className="object-cover" />
+                        )}
                     </div>
                     <div>
                       <p className="font-semibold">{product.name}</p>

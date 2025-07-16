@@ -13,6 +13,7 @@ import { LoadingProvider } from '@/hooks/use-loading';
 import { LoadingOverlay } from '@/components/shared/loading-overlay';
 import { AppInitializer } from '@/components/app-initializer';
 import { OrdersProvider } from '@/hooks/use-orders';
+import { DataSaverProvider } from '@/hooks/use-data-saver';
 
 export const metadata: Metadata = {
   title: 'Shop Za Africa - The African Digital City',
@@ -45,18 +46,20 @@ export default function RootLayout({
             <AuthProvider>
               <ProductsProvider>
                 <OrdersProvider>
-                  <CartProvider>
-                    <WishlistProvider>
-                      <AppInitializer />
-                      <div className="min-h-screen flex flex-col">
-                        <Header />
-                        <main className="flex-grow">{children}</main>
-                        <Footer />
-                      </div>
-                      <Toaster />
-                      <LoadingOverlay />
-                    </WishlistProvider>
-                  </CartProvider>
+                  <DataSaverProvider>
+                    <CartProvider>
+                      <WishlistProvider>
+                        <AppInitializer />
+                        <div className="min-h-screen flex flex-col">
+                          <Header />
+                          <main className="flex-grow">{children}</main>
+                          <Footer />
+                        </div>
+                        <Toaster />
+                        <LoadingOverlay />
+                      </WishlistProvider>
+                    </CartProvider>
+                  </DataSaverProvider>
                 </OrdersProvider>
               </ProductsProvider>
             </AuthProvider>

@@ -12,6 +12,8 @@ import { africanCountries } from '@/lib/countries';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
 import type { User } from '@/lib/types';
+import { useDataSaver } from '@/hooks/use-data-saver';
+import { cn } from '@/lib/utils';
 
 export default function SignUpPage() {
   const { login } = useAuth();
@@ -19,6 +21,7 @@ export default function SignUpPage() {
   const [email, setEmail] = React.useState('');
   const [role, setRole] = React.useState<User['role']>('buyer');
   const [showPassword, setShowPassword] = React.useState(false);
+  const { isDataSaver } = useDataSaver();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +33,7 @@ export default function SignUpPage() {
   return (
     <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden">
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-auth-background"
+          className={cn("absolute inset-0 bg-cover bg-center", !isDataSaver && 'bg-auth-background')}
           data-ai-hint="mountains river"
         >
           <div className="absolute inset-0 bg-black/50" />

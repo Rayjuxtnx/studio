@@ -5,11 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import Image from 'next/image';
 import { Input } from '@/components/ui/input';
-import { Trash2, ShoppingBag } from 'lucide-react';
+import { Trash2, ShoppingBag, ImageOff } from 'lucide-react';
 import Link from 'next/link';
+import { useDataSaver } from '@/hooks/use-data-saver';
 
 export default function CartPage() {
   const { items, updateItemQuantity, removeItem, clearCart } = useCart();
+  const { isDataSaver } = useDataSaver();
   const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
 
   if (items.length === 0) {
@@ -32,8 +34,14 @@ export default function CartPage() {
         <div className="lg:col-span-2 space-y-4">
           {items.map(({ product, quantity }) => (
             <Card key={product.id} className="flex items-center p-4">
-              <div className="relative h-24 w-24 rounded-md overflow-hidden">
-                <Image src={product.image} alt={product.name} fill className="object-cover" />
+              <div className="relative h-24 w-24 rounded-md overflow-hidden bg-muted">
+                {isDataSaver ? (
+                    <div className="flex h-full w-full items-center justify-center">
+                        <ImageOff className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                ) : (
+                    <Image src={product.image} alt={product.name} fill className="object-cover" />
+                )}
               </div>
               <div className="ml-4 flex-grow">
                 <h2 className="font-semibold font-headline">{product.name}</h2>

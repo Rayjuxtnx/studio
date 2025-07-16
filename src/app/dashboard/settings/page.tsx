@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library } from 'lucide-react';
+import { Trash2, User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, ShieldAlert, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -28,11 +28,14 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useDataSaver } from '@/hooks/use-data-saver';
+import { Switch } from '@/components/ui/switch';
 
 export default function SettingsPage() {
     const { user, updateUser, logout } = useAuth();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
+    const { isDataSaver, setIsDataSaver } = useDataSaver();
 
     const [name, setName] = React.useState(user?.name || '');
     const [instructions, setInstructions] = React.useState('');
@@ -516,6 +519,32 @@ export default function SettingsPage() {
                                     </div>
                                 </TabsContent>
                             </Tabs>
+                        </CardContent>
+                    </Card>
+
+                    {/* Data Saver */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <SignalZero className="h-5 w-5" />
+                                Data Saver
+                            </CardTitle>
+                            <CardDescription>Reduce data usage on slower connections.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                             <div className="flex items-center justify-between rounded-lg border p-4">
+                                <div className="space-y-0.5">
+                                <Label className="text-base" htmlFor="data-saver-switch">Lite Mode</Label>
+                                <p className="text-sm text-muted-foreground">
+                                    Disables loading of all images to save data.
+                                </p>
+                                </div>
+                                <Switch
+                                    id="data-saver-switch"
+                                    checked={isDataSaver}
+                                    onCheckedChange={setIsDataSaver}
+                                />
+                            </div>
                         </CardContent>
                     </Card>
 

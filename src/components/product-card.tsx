@@ -4,12 +4,13 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { type Product } from '@/lib/types';
-import { ShoppingCart, Heart, Star } from 'lucide-react';
+import { ShoppingCart, Heart, Star, ImageOff } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
 import { useWishlist } from '@/hooks/use-wishlist';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { useDataSaver } from '@/hooks/use-data-saver';
 
 interface ProductCardProps {
   product: Product;
@@ -18,6 +19,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { addItem: addToCart } = useCart();
   const { addItem: addToWishlist, isInWishlist, removeItem: removeFromWishlist } = useWishlist();
+  const { isDataSaver } = useDataSaver();
   const { toast } = useToast();
 
   const handleAddToCart = () => {
@@ -58,14 +60,20 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Card className="w-full overflow-hidden flex flex-col transition-all hover:shadow-lg group">
        <CardHeader className="p-0 relative">
-        <div className="aspect-square">
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            data-ai-hint={product['data-ai-hint']}
-          />
+        <div className="aspect-square bg-muted">
+            {isDataSaver ? (
+                <div className="w-full h-full flex items-center justify-center">
+                    <ImageOff className="h-10 w-10 text-muted-foreground" />
+                </div>
+            ) : (
+                <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    data-ai-hint={product['data-ai-hint']}
+                />
+            )}
         </div>
         <div className="absolute top-2 right-2">
             <Button 
