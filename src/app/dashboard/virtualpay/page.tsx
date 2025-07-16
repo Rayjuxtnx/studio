@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
+import { Wallet, Send, ArrowDownToLine, ArrowUpFromLine, CreditCard, Smartphone } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 
 export default function VirtualPayPage() {
@@ -30,6 +31,8 @@ export default function VirtualPayPage() {
     const [recipientId, setRecipientId] = React.useState('');
     const [transferAmount, setTransferAmount] = React.useState('');
     const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
+    const [topUpAmount, setTopUpAmount] = React.useState('');
+    const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
 
     const handleSendMoney = () => {
         const sendAmount = parseFloat(transferAmount);
@@ -83,6 +86,28 @@ export default function VirtualPayPage() {
         setWithdrawalAmount('');
     }
 
+    const handleTopUp = () => {
+        const amount = parseFloat(topUpAmount);
+        if (!user || !amount || amount <= 0) {
+            toast({
+                title: 'Invalid Amount',
+                description: 'Please enter a valid amount to top up.',
+                variant: 'destructive'
+            });
+            return;
+        }
+
+        const newBalance = (user.walletBalance || 0) + amount;
+        updateUser({ walletBalance: newBalance });
+        
+        toast({
+            title: 'Top-up Successful!',
+            description: `KES ${amount.toLocaleString()} has been added to your wallet.`
+        });
+
+        setTopUpAmount('');
+    };
+
     if (!user) {
         return (
              <div className="space-y-8">
@@ -134,10 +159,62 @@ export default function VirtualPayPage() {
                         <CardDescription>Add money to your wallet or withdraw to your phone.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-4">
-                        <Button>
-                            <ArrowUpFromLine className="mr-2 h-4 w-4" />
-                            Top up Wallet
-                        </Button>
+                        <Dialog onOpenChange={(open) => !open && setTopUpAmount('')}>
+                            <DialogTrigger asChild>
+                                <Button>
+                                    <ArrowUpFromLine className="mr-2 h-4 w-4" />
+                                    Top up Wallet
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-md">
+                                <DialogHeader>
+                                    <DialogTitle className="font-headline">Top up your Wallet</DialogTitle>
+                                    <DialogDescription>
+                                        Add funds to your VirtualPay wallet using your preferred method.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="space-y-4 py-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="topup-amount">Amount (KES)</Label>
+                                        <Input
+                                            id="topup-amount"
+                                            type="number"
+                                            placeholder="e.g., 5000"
+                                            value={topUpAmount}
+                                            onChange={(e) => setTopUpAmount(e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Payment Method</Label>
+                                         <RadioGroup 
+                                            value={topUpMethod} 
+                                            onValueChange={setTopUpMethod}
+                                            className="space-y-2"
+                                        >
+                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer">
+                                                <RadioGroupItem value="mobile_money" id="mobile_money_topup" />
+                                                <Smartphone className="h-5 w-5" />
+                                                <span className="font-medium">Mobile Money</span>
+                                            </Label>
+                                            <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer">
+                                                <RadioGroupItem value="card" id="card_topup" />
+                                                <CreditCard className="h-5 w-5" />
+                                                <span className="font-medium">Credit/Debit Card</span>
+                                            </Label>
+                                        </RadioGroup>
+                                    </div>
+                                </div>
+                                <DialogFooter>
+                                    <Button
+                                        onClick={handleTopUp}
+                                        disabled={!topUpAmount || parseFloat(topUpAmount) <= 0}
+                                    >
+                                        Top up KES {parseFloat(topUpAmount || '0').toLocaleString()}
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+
                         <Dialog onOpenChange={(open) => !open && setWithdrawalAmount('')}>
                             <DialogTrigger asChild>
                                 <Button variant="outline" disabled={(user.walletBalance || 0) <= 0}>
