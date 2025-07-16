@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -13,15 +14,15 @@ const ProductsContext = React.createContext<ProductsState | undefined>(undefined
 
 const getInitialState = (): Product[] => {
   if (typeof window === 'undefined') {
-    return mockProducts;
+    return [];
   }
   try {
     const item = window.localStorage.getItem('products');
-    // If localStorage is empty, initialize with mock data
-    return item ? JSON.parse(item) : mockProducts;
+    // If localStorage is empty, initialize with an empty array
+    return item ? JSON.parse(item) : [];
   } catch (error) {
     console.warn('Error reading products from localStorage', error);
-    return mockProducts;
+    return [];
   }
 };
 
