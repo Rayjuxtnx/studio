@@ -1,0 +1,110 @@
+'use client';
+
+import * as React from 'react';
+import { useParams } from 'next/navigation';
+import { useProducts } from '@/hooks/use-products';
+import { ProductCard } from '@/components/product-card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { Product, User } from '@/lib/types';
+import { User as UserIcon, Store } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+export default function SellerProfilePage() {
+  const params = useParams();
+  const sellerId = params.sellerId as string;
+  const { products } = useProducts();
+  const [seller, setSeller] = React.useState<User | null>(null);
+  const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    if (sellerId) {
+      try {
+        const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+        const foundSeller = users.find(u => u.id === sellerId);
+        setSeller(foundSeller || null);
+
+        const filteredProducts = products.filter(p => p.sellerId === sellerId);
+        setSellerProducts(filteredProducts);
+      } catch (e) {
+        console.error("Failed to parse data from localStorage", e);
+        setSeller(null);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  }, [sellerId, products]);
+
+  if (isLoading) {
+    return (
+        <div className="container mx-auto px-4 py-12">
+            <div className="flex flex-col items-center gap-4 mb-12">
+                <Skeleton className="h-32 w-32 rounded-full" />
+                <Skeleton className="h-10 w-48" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                {[...Array(4)].map((_, i) => (
+                     <Card key={i}>
+                        <CardHeader className="p-0">
+                            <Skeleton className="aspect-square w-full" />
+                        </CardHeader>
+                        <CardContent className="p-4">
+                            <Skeleton className="h-6 w-3/4 mb-2" />
+                            <Skeleton className="h-4 w-1/2" />
+                        </CardContent>
+                        <CardFooter className="p-4 pt-0 flex justify-between items-center">
+                            <Skeleton className="h-8 w-24" />
+                            <Skeleton className="h-10 w-10" />
+                        </CardFooter>
+                    </Card>
+                ))}
+            </div>
+        </div>
+    );
+  }
+
+  if (!seller) {
+    return (
+      <div className="container mx-auto px-4 py-16 text-center">
+        <Store className="mx-auto h-24 w-24 text-muted-foreground" />
+        <h1 className="mt-4 text-3xl font-headline font-bold">Seller Not Found</h1>
+        <p className="mt-2 text-muted-foreground">The seller profile you are looking for does not exist.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <header className="flex flex-col items-center text-center gap-4 mb-12">
+        <Avatar className="h-32 w-32 border-4 border-primary/20 shadow-lg">
+          <AvatarImage src={seller.image} alt={seller.name} />
+          <AvatarFallback>
+            <UserIcon className="h-16 w-16" />
+          </AvatarFallback>
+        </Avatar>
+        <h1 className="text-4xl font-bold font-headline">{seller.name}</h1>
+        {/* Placeholder for future bio/details */}
+        <p className="text-muted-foreground max-w-xl">
+            Explore all products from {seller.name}. More details and seller reviews coming soon.
+        </p>
+      </header>
+
+      <main>
+        <h2 className="text-2xl font-bold font-headline mb-8">All Offerings ({sellerProducts.length})</h2>
+        {sellerProducts.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                {sellerProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                ))}
+            </div>
+        ) : (
+            <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                <Store className="mx-auto h-16 w-16 text-muted-foreground" />
+                <h3 className="mt-4 text-xl font-semibold">No Products Yet</h3>
+                <p className="mt-1 text-muted-foreground">{seller.name} hasn't listed any products yet.</p>
+            </div>
+        )}
+      </main>
+    </div>
+  );
+}

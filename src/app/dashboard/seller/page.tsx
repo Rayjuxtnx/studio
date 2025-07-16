@@ -583,9 +583,11 @@ export default function SellerHubPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <EyeIcon className="mr-2 h-4 w-4" />
-                          <span>View Listing</span>
+                        <DropdownMenuItem asChild>
+                           <Link href={`/seller/${user?.id}`}>
+                                <EyeIcon className="mr-2 h-4 w-4" />
+                                <span>View Listing</span>
+                           </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem>
                           <Pencil className="mr-2 h-4 w-4" />

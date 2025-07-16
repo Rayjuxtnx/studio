@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { useDataSaver } from '@/hooks/use-data-saver';
+import Link from 'next/link';
 
 interface ProductCardProps {
   product: Product;
@@ -98,7 +99,11 @@ export function ProductCard({ product }: ProductCardProps) {
       <CardContent className="p-4 flex-grow">
         <CardTitle className="text-lg font-headline font-semibold mb-2 line-clamp-2">{product.name}</CardTitle>
         <p className="text-muted-foreground text-sm">{product.category}</p>
-        <p className="text-xs text-muted-foreground mt-1 hover:text-primary transition-colors cursor-pointer">By {product.sellerName}</p>
+        <Link href={`/seller/${product.sellerId}`}>
+          <p className="text-xs text-muted-foreground mt-1 hover:text-primary transition-colors cursor-pointer w-fit">
+            By {product.sellerName}
+          </p>
+        </Link>
         {product.rating && (
             <div className="flex items-center gap-2 mt-2">
                 {renderStars()}
