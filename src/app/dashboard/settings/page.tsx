@@ -228,6 +228,8 @@ export default function SettingsPage() {
             </div>
         );
     }
+    
+    const isAdmin = user.role === 'admin';
 
     return (
         <div className="space-y-8">
@@ -286,135 +288,141 @@ export default function SettingsPage() {
                                         <Input id="userId" disabled value={user?.id || ''} />
                                     </div>
                                 </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="country">Country</Label>
-                                     <div className="flex items-center gap-2">
-                                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                                        <Select>
-                                            <SelectTrigger id="country">
-                                                <SelectValue placeholder="Select your country" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {africanCountries.map((country) => (
-                                                    <SelectItem key={country.value} value={country.value}>
-                                                        {country.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                {!isAdmin && (
+                                     <div className="space-y-2">
+                                        <Label htmlFor="country">Country</Label>
+                                         <div className="flex items-center gap-2">
+                                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                                            <Select>
+                                                <SelectTrigger id="country">
+                                                    <SelectValue placeholder="Select your country" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {africanCountries.map((country) => (
+                                                        <SelectItem key={country.value} value={country.value}>
+                                                            {country.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
                                     </div>
-                                </div>
+                                )}
                             </div>
                             <Button onClick={handleSavePersonalInfo}>Save Personal Info</Button>
                         </CardContent>
                     </Card>
 
-                    {/* Identity Verification (KYC) */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Library className="h-5 w-5" /> Identity Verification (KYC)</CardTitle>
-                            <CardDescription>Verify your identity to increase trust and unlock more features.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            {user.kyc?.status === 'verified' && (
-                                <Alert variant="default" className="border-green-500 bg-green-50 text-green-800">
-                                    <CheckCircle className="h-4 w-4 text-green-500" />
-                                    <AlertTitle>You are Verified!</AlertTitle>
-                                    <AlertDescription>
-                                        Your identity has been successfully verified. You now have a verified badge on your profile.
-                                    </AlertDescription>
-                                </Alert>
-                            )}
-                             {user.kyc?.status === 'pending' && (
-                                <Alert variant="default" className="border-blue-500 bg-blue-50 text-blue-800">
-                                    <Clock className="h-4 w-4 text-blue-500" />
-                                    <AlertTitle>Pending Review</AlertTitle>
-                                    <AlertDescription>
-                                        Your submission is currently under review by our team. This usually takes 1-2 business days.
-                                    </AlertDescription>
-                                </Alert>
-                            )}
-                            <fieldset disabled={isKycSubmitted} className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="idType">ID Type</Label>
-                                        <Select name="idType" required value={idType} onValueChange={setIdType} disabled={isKycSubmitted}>
-                                            <SelectTrigger id="idType">
-                                                <SelectValue placeholder="Select ID Type" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="national_id">National ID</SelectItem>
-                                                <SelectItem value="passport">Passport</SelectItem>
-                                                <SelectItem value="drivers_license">Driver's License</SelectItem>
-                                            </SelectContent>
-                                        </Select>
+                    {/* Identity Verification (KYC) - Hide for Admin */}
+                    {!isAdmin && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2"><Library className="h-5 w-5" /> Identity Verification (KYC)</CardTitle>
+                                <CardDescription>Verify your identity to increase trust and unlock more features.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                {user.kyc?.status === 'verified' && (
+                                    <Alert variant="default" className="border-green-500 bg-green-50 text-green-800">
+                                        <CheckCircle className="h-4 w-4 text-green-500" />
+                                        <AlertTitle>You are Verified!</AlertTitle>
+                                        <AlertDescription>
+                                            Your identity has been successfully verified. You now have a verified badge on your profile.
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
+                                 {user.kyc?.status === 'pending' && (
+                                    <Alert variant="default" className="border-blue-500 bg-blue-50 text-blue-800">
+                                        <Clock className="h-4 w-4 text-blue-500" />
+                                        <AlertTitle>Pending Review</AlertTitle>
+                                        <AlertDescription>
+                                            Your submission is currently under review by our team. This usually takes 1-2 business days.
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
+                                <fieldset disabled={isKycSubmitted} className="space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="idType">ID Type</Label>
+                                            <Select name="idType" required value={idType} onValueChange={setIdType} disabled={isKycSubmitted}>
+                                                <SelectTrigger id="idType">
+                                                    <SelectValue placeholder="Select ID Type" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="national_id">National ID</SelectItem>
+                                                    <SelectItem value="passport">Passport</SelectItem>
+                                                    <SelectItem value="drivers_license">Driver's License</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="idNumber">ID Number</Label>
+                                            <Input id="idNumber" placeholder="Enter your ID number" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} disabled={isKycSubmitted} />
+                                        </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="idNumber">ID Number</Label>
-                                        <Input id="idNumber" placeholder="Enter your ID number" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} disabled={isKycSubmitted} />
-                                    </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Upload ID Document</Label>
-                                    <input
-                                        type="file"
-                                        ref={idFileInputRef}
-                                        className="hidden"
-                                        accept="image/png, image/jpeg"
-                                        onChange={handleIdDocumentChange}
-                                        disabled={isKycSubmitted}
-                                    />
-                                    {idDocumentPreview ? (
-                                        <div className="relative w-full aspect-video rounded-md border p-2">
-                                            <Image src={idDocumentPreview} alt="ID Document Preview" fill className="object-contain rounded-md" />
+                                        <Label>Upload ID Document</Label>
+                                        <input
+                                            type="file"
+                                            ref={idFileInputRef}
+                                            className="hidden"
+                                            accept="image/png, image/jpeg"
+                                            onChange={handleIdDocumentChange}
+                                            disabled={isKycSubmitted}
+                                        />
+                                        {idDocumentPreview ? (
+                                            <div className="relative w-full aspect-video rounded-md border p-2">
+                                                <Image src={idDocumentPreview} alt="ID Document Preview" fill className="object-contain rounded-md" />
+                                                <Button 
+                                                    variant="destructive" 
+                                                    size="icon" 
+                                                    className="absolute top-2 right-2 h-7 w-7"
+                                                    onClick={() => setIdDocumentPreview(null)}
+                                                    disabled={isKycSubmitted}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        ) : (
                                             <Button 
-                                                variant="destructive" 
-                                                size="icon" 
-                                                className="absolute top-2 right-2 h-7 w-7"
-                                                onClick={() => setIdDocumentPreview(null)}
+                                                variant="outline" 
+                                                className="w-full justify-start gap-2" 
+                                                onClick={() => idFileInputRef.current?.click()}
                                                 disabled={isKycSubmitted}
                                             >
-                                                <Trash2 className="h-4 w-4" />
+                                                <FileUp className="h-4 w-4" />
+                                                <span>Select Document to Upload</span>
                                             </Button>
-                                        </div>
-                                    ) : (
-                                        <Button 
-                                            variant="outline" 
-                                            className="w-full justify-start gap-2" 
-                                            onClick={() => idFileInputRef.current?.click()}
-                                            disabled={isKycSubmitted}
-                                        >
-                                            <FileUp className="h-4 w-4" />
-                                            <span>Select Document to Upload</span>
-                                        </Button>
-                                    )}
-                                    <p className="text-xs text-muted-foreground">This helps us keep the community safe. Your data is encrypted and secure.</p>
-                                </div>
-                                <Button onClick={handleSubmitForVerification} disabled={isKycSubmitted || !isKycFormComplete}>
-                                    Submit for Verification
-                                </Button>
-                            </fieldset>
-                        </CardContent>
-                    </Card>
+                                        )}
+                                        <p className="text-xs text-muted-foreground">This helps us keep the community safe. Your data is encrypted and secure.</p>
+                                    </div>
+                                    <Button onClick={handleSubmitForVerification} disabled={isKycSubmitted || !isKycFormComplete}>
+                                        Submit for Verification
+                                    </Button>
+                                </fieldset>
+                            </CardContent>
+                        </Card>
+                    )}
 
-                    {/* Delivery Instructions */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Delivery Instructions</CardTitle>
-                            <CardDescription>Add notes for the delivery person.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <Textarea 
-                                placeholder="e.g., Leave the package at the reception." 
-                                value={instructions}
-                                onChange={(e) => setInstructions(e.target.value)}
-                            />
-                            <Button onClick={handleSaveInstructions}>Save Instructions</Button>
-                        </CardContent>
-                    </Card>
-
-                    {/* Seller Payout Settings */}
-                    {user.role !== 'buyer' && (
+                    {/* Delivery Instructions - Hide for Admin */}
+                    {!isAdmin && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Delivery Instructions</CardTitle>
+                                <CardDescription>Add notes for the delivery person.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <Textarea 
+                                    placeholder="e.g., Leave the package at the reception." 
+                                    value={instructions}
+                                    onChange={(e) => setInstructions(e.target.value)}
+                                />
+                                <Button onClick={handleSaveInstructions}>Save Instructions</Button>
+                            </CardContent>
+                        </Card>
+                    )}
+                    
+                    {/* Seller Payout Settings - Hide for Admin and Buyer */}
+                    {user.role !== 'buyer' && !isAdmin && (
                         <Card>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2"><Banknote className="h-5 w-5" /> Seller Payout Settings</CardTitle>
@@ -502,97 +510,101 @@ export default function SettingsPage() {
                                 });
                             }}>
                                 <MessageSquare className="mr-2 h-4 w-4" />
-                                Chat with Admin
+                                Chat with Support
                             </Button>
                         </CardContent>
                     </Card>
                 </div>
 
                 <div className="lg:col-span-1 space-y-8">
-                     {/* VirtualPay Balance */}
-                     <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> VirtualPay Balance</CardTitle>
-                             <CardDescription>Your Gateway to Shop ZA Africa.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-3xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</div>
-                            <p className="text-xs text-muted-foreground mt-1">Your available account balance.</p>
-                        </CardContent>
-                    </Card>
+                     {/* VirtualPay Balance - Hide for Admin */}
+                    {!isAdmin && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> VirtualPay Balance</CardTitle>
+                                <CardDescription>Your Gateway to Shop ZA Africa.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-3xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</div>
+                                <p className="text-xs text-muted-foreground mt-1">Your available account balance.</p>
+                            </CardContent>
+                        </Card>
+                    )}
 
-                    {/* Payment Methods */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Payment Methods</CardTitle>
-                            <CardDescription>Manage your saved payment methods for faster checkout.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Tabs defaultValue="card">
-                                <TabsList className="grid w-full grid-cols-2">
-                                    <TabsTrigger value="card">
-                                        <CreditCard className="h-4 w-4 mr-2" />
-                                        Card
-                                    </TabsTrigger>
-                                    <TabsTrigger value="mobile_money">
-                                        <Smartphone className="h-4 w-4 mr-2" />
-                                        Mobile Money
-                                    </TabsTrigger>
-                                </TabsList>
-                                <TabsContent value="card" className="mt-4">
-                                     {isEditingCard || !user?.card?.number ? (
+                    {/* Payment Methods - Hide for Admin */}
+                    {!isAdmin && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Payment Methods</CardTitle>
+                                <CardDescription>Manage your saved payment methods for faster checkout.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <Tabs defaultValue="card">
+                                    <TabsList className="grid w-full grid-cols-2">
+                                        <TabsTrigger value="card">
+                                            <CreditCard className="h-4 w-4 mr-2" />
+                                            Card
+                                        </TabsTrigger>
+                                        <TabsTrigger value="mobile_money">
+                                            <Smartphone className="h-4 w-4 mr-2" />
+                                            Mobile Money
+                                        </TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent value="card" className="mt-4">
+                                         {isEditingCard || !user?.card?.number ? (
+                                            <div className="space-y-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="card-number">Card Number</Label>
+                                                    <Input id="card-number" placeholder="**** **** **** 1234" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} />
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="expiry">Expiry</Label>
+                                                        <Input id="expiry" placeholder="MM/YY" value={cardExpiry} onChange={(e) => setCardExpiry(e.target.value)} />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="cvc">CVC</Label>
+                                                        <Input id="cvc" placeholder="123" value={cardCvc} onChange={(e) => setCardCvc(e.target.value)} />
+                                                    </div>
+                                                </div>
+                                                <Button className="w-full" onClick={handleSaveCard}>Save Card</Button>
+                                            </div>
+                                         ) : (
+                                            <div className="flex items-center justify-between rounded-md border p-4">
+                                                <div className="flex items-center gap-3">
+                                                    <CreditCard className="h-6 w-6" />
+                                                    <div>
+                                                        <p className="font-medium">Card ending in {user.card.number.slice(-4)}</p>
+                                                        <p className="text-sm text-muted-foreground">Expires {user.card.expiry}</p>
+                                                    </div>
+                                                </div>
+                                                <Button variant="ghost" size="sm" onClick={() => setIsEditingCard(true)}>Edit</Button>
+                                            </div>
+                                         )}
+                                    </TabsContent>
+                                    <TabsContent value="mobile_money" className="mt-4">
                                         <div className="space-y-4">
                                             <div className="space-y-2">
-                                                <Label htmlFor="card-number">Card Number</Label>
-                                                <Input id="card-number" placeholder="**** **** **** 1234" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} />
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-4">
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="expiry">Expiry</Label>
-                                                    <Input id="expiry" placeholder="MM/YY" value={cardExpiry} onChange={(e) => setCardExpiry(e.target.value)} />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="cvc">CVC</Label>
-                                                    <Input id="cvc" placeholder="123" value={cardCvc} onChange={(e) => setCardCvc(e.target.value)} />
-                                                </div>
-                                            </div>
-                                            <Button className="w-full" onClick={handleSaveCard}>Save Card</Button>
-                                        </div>
-                                     ) : (
-                                        <div className="flex items-center justify-between rounded-md border p-4">
-                                            <div className="flex items-center gap-3">
-                                                <CreditCard className="h-6 w-6" />
-                                                <div>
-                                                    <p className="font-medium">Card ending in {user.card.number.slice(-4)}</p>
-                                                    <p className="text-sm text-muted-foreground">Expires {user.card.expiry}</p>
+                                                <Label htmlFor="mobile-number">Mobile Money Number</Label>
+                                                 <div className="flex items-center gap-2">
+                                                    <Phone className="h-4 w-4 text-muted-foreground" />
+                                                    <Input 
+                                                        id="mobile-number" 
+                                                        type="tel" 
+                                                        placeholder="+254 712 345 678"
+                                                        value={mobileNumber}
+                                                        onChange={(e) => setMobileNumber(e.target.value)}
+                                                    />
                                                 </div>
                                             </div>
-                                            <Button variant="ghost" size="sm" onClick={() => setIsEditingCard(true)}>Edit</Button>
+                                             <Button className="w-full" onClick={handleSaveMobileNumber}>Save Mobile Number</Button>
+                                             <p className="text-xs text-muted-foreground text-center">e.g., M-Pesa, MTN Mobile Money, Airtel Money.</p>
                                         </div>
-                                     )}
-                                </TabsContent>
-                                <TabsContent value="mobile_money" className="mt-4">
-                                    <div className="space-y-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="mobile-number">Mobile Money Number</Label>
-                                             <div className="flex items-center gap-2">
-                                                <Phone className="h-4 w-4 text-muted-foreground" />
-                                                <Input 
-                                                    id="mobile-number" 
-                                                    type="tel" 
-                                                    placeholder="+254 712 345 678"
-                                                    value={mobileNumber}
-                                                    onChange={(e) => setMobileNumber(e.target.value)}
-                                                />
-                                            </div>
-                                        </div>
-                                         <Button className="w-full" onClick={handleSaveMobileNumber}>Save Mobile Number</Button>
-                                         <p className="text-xs text-muted-foreground text-center">e.g., M-Pesa, MTN Mobile Money, Airtel Money.</p>
-                                    </div>
-                                </TabsContent>
-                            </Tabs>
-                        </CardContent>
-                    </Card>
+                                    </TabsContent>
+                                </Tabs>
+                            </CardContent>
+                        </Card>
+                    )}
 
                     {/* Data Saver */}
                     <Card>

@@ -88,7 +88,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('currentUser', JSON.stringify(newUser));
         
-        router.push('/welcome/profile');
+        if (newUser.role === 'admin') {
+            router.push('/dashboard/admin');
+        } else {
+            router.push('/welcome/profile');
+        }
     } else { // Handle Login
         if (!existingUser) {
             toast({ title: 'Login Failed', description: 'No account found with this email. Please sign up.', variant: 'destructive' });
@@ -108,7 +112,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsLoggedIn(true);
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('currentUser', JSON.stringify(existingUser));
-        router.push('/dashboard');
+        
+        if (existingUser.role === 'admin') {
+             router.push('/dashboard/admin');
+        } else {
+            router.push('/dashboard');
+        }
     }
   };
 
