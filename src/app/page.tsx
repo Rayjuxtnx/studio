@@ -91,7 +91,7 @@ export default function Home() {
                 <CardDescription className="text-center">Find your next home, book a ride, or pay for public transport, all in one place.</CardDescription>
               </CardHeader>
                <CardFooter className="mt-auto">
-                <Button variant="secondary" className="w-full" onClick={handleComingSoon}>Coming Soon</Button>
+                <Button className="w-full" onClick={handleComingSoon}>Coming Soon</Button>
               </CardFooter>
             </Card>
             <Card className="hover:shadow-lg transition-shadow flex flex-col">
@@ -103,7 +103,7 @@ export default function Home() {
                 <CardDescription className="text-center">Access a continent-wide network of jobs, investments, and business partnerships.</CardDescription>
               </CardHeader>
               <CardFooter className="mt-auto">
-                <Button variant="secondary" className="w-full" onClick={handleComingSoon}>Coming Soon</Button>
+                <Button className="w-full" onClick={handleComingSoon}>Coming Soon</Button>
               </CardFooter>
             </Card>
           </div>
