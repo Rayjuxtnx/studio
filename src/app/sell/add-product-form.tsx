@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -35,7 +36,7 @@ const productFormSchema = z.object({
 type ProductFormValues = z.infer<typeof productFormSchema>;
 
 const initialState = {
-  description: '',
+  description: null,
   error: null,
 };
 
@@ -244,7 +245,7 @@ export function AddProductForm() {
                 </FormItem>
             )}
             />
-             <Button type="button" variant="outline" onClick={handleGenerateDescription} className="bg-accent/20 border-accent/50 text-accent-foreground hover:bg-accent/30">
+             <Button type="button" variant="outline" onClick={handleGenerateDescription} disabled={isSubmitting} className="bg-accent/20 border-accent/50 text-accent-foreground hover:bg-accent/30">
                 <Sparkles className="mr-2 h-4 w-4" />
                 Generate with AI
             </Button>

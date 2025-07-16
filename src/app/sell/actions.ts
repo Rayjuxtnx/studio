@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -17,7 +18,7 @@ type State = {
 };
 
 export async function generateDescriptionAction(
-  prevState: State,
+  prevState: State | null,
   formData: FormData
 ): Promise<State> {
   try {

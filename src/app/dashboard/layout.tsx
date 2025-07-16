@@ -68,14 +68,14 @@ export default function DashboardLayout({
     startLoading();
     setTimeout(() => {
       router.push(href);
-    }, 5000);
+    }, 500);
   };
   
   const handleLogout = () => {
     startLoading();
     setTimeout(() => {
       logout();
-    }, 5000);
+    }, 500);
   };
 
   const allAccountItems = [
@@ -102,14 +102,9 @@ export default function DashboardLayout({
     { href: '/dashboard/admin', label: 'Admin Panel', icon: Shield, role: 'admin' },
   ];
 
-  const buyerMenuItems = user?.role === 'buyer'
+  const accountMenuItems = (user?.role === 'buyer' || user?.role === 'admin')
     ? allAccountItems
-    : [
-        allAccountItems.find(i => i.href === '/dashboard'),
-        allAccountItems.find(i => i.href === '/dashboard/virtualpay'),
-        allAccountItems.find(i => i.href === '/dashboard/messages'),
-        allAccountItems.find(i => i.href === '/dashboard/settings'),
-      ].filter((item): item is typeof allAccountItems[0] => !!item);
+    : allAccountItems;
 
   const programMenuItems = user?.role === 'buyer'
     ? []
@@ -140,7 +135,7 @@ export default function DashboardLayout({
         <SidebarContent>
           <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">My Account</p>
           <SidebarMenu>
-            {buyerMenuItems.map((item) => (
+            {accountMenuItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
