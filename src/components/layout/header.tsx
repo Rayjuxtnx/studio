@@ -21,9 +21,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuGroup,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuPortal
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import { currencies } from '@/lib/currencies';
 
 
 const mockNotifications = [
@@ -231,8 +236,24 @@ export function Header() {
                     </DropdownMenuItem>
                      <DropdownMenuSeparator />
                      <DropdownMenuLabel>Currency</DropdownMenuLabel>
-                     <DropdownMenuItem>KES</DropdownMenuItem>
-                     <DropdownMenuItem disabled>NGN</DropdownMenuItem>
+                     <DropdownMenuSub>
+                        <DropdownMenuSubTrigger>KES (Kenyan Shilling)</DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent>
+                             {currencies.map((region) => (
+                              <DropdownMenuGroup key={region.name}>
+                                <DropdownMenuLabel>{region.name}</DropdownMenuLabel>
+                                {region.currencies.map((currency) => (
+                                  <DropdownMenuItem key={currency.code}>
+                                    {currency.code} ({currency.name})
+                                  </DropdownMenuItem>
+                                ))}
+                                <DropdownMenuSeparator />
+                              </DropdownMenuGroup>
+                            ))}
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
                 </DropdownMenuContent>
             </DropdownMenu>
 
