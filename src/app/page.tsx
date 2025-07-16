@@ -8,12 +8,13 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
+import { BlogPostCard } from '@/components/blog-post-card';
 
 export default function Home() {
   const { products } = useProducts();
@@ -53,6 +54,39 @@ export default function Home() {
     { name: 'Home Repair', icon: Hammer, description: 'Plumbers, electricians, handymen, and more.' },
     { name: 'Wellness', icon: HeartPulse, description: 'Salons, spas, fitness trainers, and therapists.' },
     { name: 'Professional', icon: Briefcase, description: 'Lawyers, accountants, and business consultants.' },
+  ];
+
+  const blogPosts = [
+    {
+      title: '5 Tips for Starting Your Online Business in Africa',
+      description: 'A beginner\'s guide to navigating the e-commerce landscape and finding success.',
+      image: 'https://placehold.co/600x400.png',
+      'data-ai-hint': 'business planning',
+      category: 'Business Tips',
+      author: 'Juma Mwangi',
+      date: 'Aug 5, 2024',
+      href: '/blog/post-1'
+    },
+    {
+      title: 'The Rise of Digital Payments: M-Pesa, VirtualPay, and Beyond',
+      description: 'How mobile money is transforming commerce and what it means for you.',
+      image: 'https://placehold.co/600x400.png',
+      'data-ai-hint': 'mobile payment',
+      category: 'Finance',
+      author: 'Amina Diallo',
+      date: 'Aug 2, 2024',
+      href: '/blog/post-2'
+    },
+    {
+      title: 'Spotlight: The Artisans Behind Our Handwoven Baskets',
+      description: 'Meet the talented weavers from Kigali who are preserving tradition and empowering their community.',
+      image: 'https://placehold.co/600x400.png',
+      'data-ai-hint': 'artisan weaving basket',
+      category: 'Community Stories',
+      author: 'Shop Za Africa',
+      date: 'Jul 28, 2024',
+      href: '/blog/post-3'
+    }
   ];
 
   if (!isClient) {
@@ -416,6 +450,27 @@ export default function Home() {
                     </CardContent>
                 </Card>
             </div>
+        </div>
+      </section>
+
+      <section id="blog" className="py-16 bg-card">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-headline text-3xl font-bold">Insights & Stories</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mt-2">
+              The latest news, tips, and inspiration from the Shop Za Africa community.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            {blogPosts.map((post) => (
+              <BlogPostCard key={post.title} post={post} />
+            ))}
+          </div>
+          <div className="text-center">
+            <Button size="lg" variant="outline" asChild>
+              <Link href="/blog">Read More on Our Blog</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </>

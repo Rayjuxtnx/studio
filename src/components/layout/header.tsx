@@ -61,7 +61,7 @@ export function Header() {
     { href: '/services', label: 'Book Services' },
     { href: '/rent', label: 'Rent', onClick: handleComingSoon('Property Rentals') },
     { href: '/jobs', label: 'Jobs', onClick: handleComingSoon('Jobs & Freelancing') },
-    { href: '/exchange', label: 'Currency Exchange', onClick: handleComingSoon('Currency Exchange') },
+    { href: '/blog', label: 'Blog' },
     { href: '/dashboard/virtualpay', label: 'Wallet' },
   ];
   
