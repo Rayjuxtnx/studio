@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -29,6 +30,7 @@ import {
   AreaChart,
   Medal,
   Wallet,
+  Calendar,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -77,6 +79,7 @@ export default function DashboardLayout({
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
     { href: '/dashboard/orders', label: 'My Orders', icon: Package },
+    { href: '/dashboard/bookings', label: 'My Bookings', icon: Calendar },
     { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
     { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
     { href: '/dashboard/spending', label: 'Spending', icon: AreaChart },

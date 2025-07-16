@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Building, Briefcase, Handshake } from 'lucide-react';
 
 export default function Home() {
@@ -58,33 +58,44 @@ export default function Home() {
        <section id="explore-city" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Explore the City</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <Card className="hover:shadow-lg transition-shadow">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Card className="hover:shadow-lg transition-shadow flex flex-col">
               <CardHeader>
                 <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
                   <Handshake className="h-8 w-8" />
                 </div>
-                <CardTitle className="font-headline">Services & Freelancers</CardTitle>
-                <CardDescription>From salons to software developers, hire trusted professionals and freelancers for any job.</CardDescription>
+                <CardTitle className="font-headline text-center">Services & Freelancers</CardTitle>
+                <CardDescription className="text-center">From salons to software developers, hire trusted professionals and freelancers for any job.</CardDescription>
               </CardHeader>
+               <CardFooter className="mt-auto">
+                 <Button asChild className="w-full">
+                    <Link href="/services">Browse Services</Link>
+                </Button>
+              </CardFooter>
             </Card>
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="hover:shadow-lg transition-shadow flex flex-col">
               <CardHeader>
                 <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
                   <Building className="h-8 w-8" />
                 </div>
-                <CardTitle className="font-headline">Housing & Transport</CardTitle>
-                <CardDescription>Find your next home, book a ride, or pay for public transport, all in one place.</CardDescription>
+                <CardTitle className="font-headline text-center">Housing & Transport</CardTitle>
+                <CardDescription className="text-center">Find your next home, book a ride, or pay for public transport, all in one place.</CardDescription>
               </CardHeader>
+               <CardFooter className="mt-auto">
+                <Button variant="secondary" className="w-full" disabled>Coming Soon</Button>
+              </CardFooter>
             </Card>
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="hover:shadow-lg transition-shadow flex flex-col">
               <CardHeader>
                 <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
                   <Briefcase className="h-8 w-8" />
                 </div>
-                <CardTitle className="font-headline">Opportunities</CardTitle>
-                <CardDescription>Access a continent-wide network of jobs, investments, and business partnerships.</CardDescription>
+                <CardTitle className="font-headline text-center">Opportunities</CardTitle>
+                <CardDescription className="text-center">Access a continent-wide network of jobs, investments, and business partnerships.</CardDescription>
               </CardHeader>
+              <CardFooter className="mt-auto">
+                <Button variant="secondary" className="w-full" disabled>Coming Soon</Button>
+              </CardFooter>
             </Card>
           </div>
         </div>

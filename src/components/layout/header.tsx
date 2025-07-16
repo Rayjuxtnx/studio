@@ -14,7 +14,8 @@ import { Separator } from '@/components/ui/separator';
 
 const mainNav = [
   { href: '/', label: 'Home' },
-  { href: '/#featured', label: 'Products' },
+  { href: '/#marketplace', label: 'Products' },
+  { href: '/services', label: 'Services' },
   { href: '/sell', label: 'Sell' },
 ];
 
