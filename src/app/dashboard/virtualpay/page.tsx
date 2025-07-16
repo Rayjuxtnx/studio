@@ -33,7 +33,9 @@ export default function VirtualPayPage() {
     const [recipientId, setRecipientId] = React.useState('');
     const [transferAmount, setTransferAmount] = React.useState('');
     const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
-    const [withdrawalMethod, setWithdrawalMethod] = React.useState('');
+    const [withdrawalMethod, setWithdrawalMethod] = React.useState('mobile_money');
+    const [withdrawalDestination, setWithdrawalDestination] = React.useState('');
+
 
     const [topUpAmount, setTopUpAmount] = React.useState('');
     const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
@@ -46,8 +48,6 @@ export default function VirtualPayPage() {
         }
     }, [user, updateUser]);
     
-    const hasPayoutInfo = user?.sellerPayout && (user.sellerPayout.mobileMoneyNumber || user.sellerPayout.paypalEmail || user.sellerPayout.bankAccountNumber);
-
     const handleSendMoney = () => {
         const sendAmount = parseFloat(transferAmount);
         if (!user || !recipientId || !sendAmount || sendAmount <= 0) {
@@ -92,6 +92,11 @@ export default function VirtualPayPage() {
             toast({ title: "Insufficient Funds", description: "Your withdrawal request exceeds your available balance.", variant: "destructive" });
             return;
         }
+
+        if (!withdrawalDestination.trim()) {
+            toast({ title: "Destination Required", description: "Please enter your withdrawal destination details.", variant: "destructive" });
+            return;
+        }
         
         const newBalance = (user.walletBalance || 0) - withdrawalAmountNum;
         updateUser({ walletBalance: newBalance });
@@ -101,7 +106,8 @@ export default function VirtualPayPage() {
             description: `Your request to withdraw KES ${withdrawalAmountNum.toLocaleString()} via ${withdrawalMethod} is being processed.`
         });
         setWithdrawalAmount('');
-        setWithdrawalMethod('');
+        setWithdrawalMethod('mobile_money');
+        setWithdrawalDestination('');
     }
 
     const handleTopUp = () => {
@@ -222,8 +228,10 @@ export default function VirtualPayPage() {
                                                 </Label>
                                                 <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                     <RadioGroupItem value="paypal" id="paypal_topup" />
-                                                    <svg role="img" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
-                                                    <span className="font-medium">PayPal</span>
+                                                    <a href="https://www.paypal.com/signin" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+                                                        <svg role="img" viewBox="0 0 24 24" className="h-5 w-5 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                                        <span className="font-medium">PayPal</span>
+                                                    </a>
                                                 </Label>
                                                 <Label className="flex items-center space-x-3 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                     <RadioGroupItem value="crypto" id="crypto_topup" />
@@ -238,6 +246,7 @@ export default function VirtualPayPage() {
                                                 <div className="space-y-2">
                                                     <Label htmlFor="mobile-number">Mobile Money Number</Label>
                                                     <Input id="mobile-number" type="tel" placeholder="+254 712 345 678" />
+                                                    <Button className="w-full">Proceed</Button>
                                                 </div>
                                             )}
                                             {topUpMethod === 'card' && (
@@ -256,6 +265,7 @@ export default function VirtualPayPage() {
                                                             <Input id="cvc" placeholder="123" />
                                                         </div>
                                                     </div>
+                                                    <Button className="w-full">Proceed</Button>
                                                 </div>
                                             )}
                                             {topUpMethod === 'paypal' && (
@@ -294,7 +304,7 @@ export default function VirtualPayPage() {
                             </DialogContent>
                         </Dialog>
 
-                        <Dialog onOpenChange={(open) => !open && (setWithdrawalAmount(''), setWithdrawalMethod(''))}>
+                        <Dialog onOpenChange={(open) => !open && (setWithdrawalAmount(''), setWithdrawalMethod('mobile_money'), setWithdrawalDestination(''))}>
                             <DialogTrigger asChild>
                                 <Button variant="outline" disabled={(user.walletBalance || 0) <= 0}>
                                     <ArrowDownToLine className="mr-2 h-4 w-4" />
@@ -305,79 +315,77 @@ export default function VirtualPayPage() {
                                 <DialogHeader>
                                     <DialogTitle className="font-headline">Request Withdrawal</DialogTitle>
                                     <DialogDescription>
-                                        Withdraw funds to your saved payout methods. Requests are processed within 2-3 business days.
+                                        Withdraw funds to your destination. Requests are processed within 2-3 business days.
                                     </DialogDescription>
                                 </DialogHeader>
-                                {hasPayoutInfo ? (
-                                    <div className="space-y-4 py-4">
-                                        <Card className="bg-muted/50">
-                                            <CardContent className="p-4 space-y-2">
-                                                <div>
-                                                    <Label>Available Balance</Label>
-                                                    <p className="text-2xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</p>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="withdrawal-amount">Amount to Withdraw (KES)</Label>
-                                            <Input
-                                                id="withdrawal-amount"
-                                                type="number"
-                                                placeholder={`e.g., ${Math.floor(user.walletBalance || 0)}`}
-                                                value={withdrawalAmount}
-                                                onChange={(e) => setWithdrawalAmount(e.target.value)}
-                                            />
-                                        </div>
-                                         <div className="space-y-2">
-                                            <Label htmlFor="withdrawal-method">Withdraw to</Label>
-                                            <Select value={withdrawalMethod} onValueChange={setWithdrawalMethod}>
-                                                <SelectTrigger id="withdrawal-method">
-                                                    <SelectValue placeholder="Select payout method" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {user.sellerPayout?.mobileMoneyNumber && (
-                                                         <SelectItem value="M-Pesa / Mobile Money">
-                                                            <div className="flex items-center gap-2">
-                                                                <Smartphone className="h-4 w-4" />
-                                                                <div>M-Pesa / Mobile Money</div>
-                                                            </div>
-                                                        </SelectItem>
-                                                    )}
-                                                    {user.sellerPayout?.paypalEmail && (
-                                                        <SelectItem value="PayPal">
-                                                            <div className="flex items-center gap-2">
-                                                                <Mail className="h-4 w-4" />
-                                                                <div>PayPal</div>
-                                                            </div>
-                                                        </SelectItem>
-                                                    )}
-                                                     {user.sellerPayout?.bankAccountNumber && (
-                                                         <SelectItem value="Bank Account">
-                                                            <div className="flex items-center gap-2">
-                                                                <Banknote className="h-4 w-4" />
-                                                                <div>Bank Account</div>
-                                                            </div>
-                                                        </SelectItem>
-                                                    )}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
+                                <div className="space-y-4 py-4">
+                                    <Card className="bg-muted/50">
+                                        <CardContent className="p-4 space-y-2">
+                                            <div>
+                                                <Label>Available Balance</Label>
+                                                <p className="text-2xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</p>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="withdrawal-amount">Amount to Withdraw (KES)</Label>
+                                        <Input
+                                            id="withdrawal-amount"
+                                            type="number"
+                                            placeholder={`e.g., ${Math.floor(user.walletBalance || 0)}`}
+                                            value={withdrawalAmount}
+                                            onChange={(e) => setWithdrawalAmount(e.target.value)}
+                                        />
                                     </div>
-                                ) : (
-                                    <Alert variant="default" className="my-4">
-                                        <AlertTitle>No Payout Methods Found</AlertTitle>
-                                        <AlertDescription>
-                                            Please add a payout method in your profile settings before you can withdraw funds.
-                                        </AlertDescription>
-                                         <Button asChild variant="link" className="p-0 h-auto mt-2">
-                                             <Link href="/dashboard/settings">Go to Settings</Link>
-                                         </Button>
-                                    </Alert>
-                                )}
+                                    <div className="space-y-2">
+                                        <Label>Withdrawal Method</Label>
+                                        <RadioGroup 
+                                            value={withdrawalMethod} 
+                                            onValueChange={setWithdrawalMethod}
+                                            className="grid grid-cols-3 gap-2"
+                                        >
+                                            <Label className="flex flex-col items-center justify-center text-center space-y-2 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
+                                                <RadioGroupItem value="mobile_money" id="mobile_money_withdraw" className="sr-only" />
+                                                <Smartphone className="h-6 w-6" />
+                                                <span className="font-medium text-xs">Mobile Money</span>
+                                            </Label>
+                                            <Label className="flex flex-col items-center justify-center text-center space-y-2 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
+                                                <RadioGroupItem value="paypal" id="paypal_withdraw" className="sr-only" />
+                                                <svg role="img" viewBox="0 0 24 24" className="h-6 w-6 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                                <span className="font-medium text-xs">PayPal</span>
+                                            </Label>
+                                            <Label className="flex flex-col items-center justify-center text-center space-y-2 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
+                                                <RadioGroupItem value="bank" id="bank_withdraw" className="sr-only" />
+                                                <Banknote className="h-6 w-6" />
+                                                <span className="font-medium text-xs">Bank</span>
+                                            </Label>
+                                        </RadioGroup>
+                                    </div>
+                                    <div className="space-y-2">
+                                        {withdrawalMethod === 'mobile_money' && (
+                                            <div>
+                                                <Label htmlFor="withdrawal-destination-mobile">M-Pesa / Mobile Number</Label>
+                                                <Input id="withdrawal-destination-mobile" type="tel" placeholder="+254712345678" value={withdrawalDestination} onChange={(e) => setWithdrawalDestination(e.target.value)} />
+                                            </div>
+                                        )}
+                                        {withdrawalMethod === 'paypal' && (
+                                            <div>
+                                                <Label htmlFor="withdrawal-destination-paypal">PayPal Email</Label>
+                                                <Input id="withdrawal-destination-paypal" type="email" placeholder="you@example.com" value={withdrawalDestination} onChange={(e) => setWithdrawalDestination(e.target.value)} />
+                                            </div>
+                                        )}
+                                        {withdrawalMethod === 'bank' && (
+                                            <div>
+                                                <Label htmlFor="withdrawal-destination-bank">Bank Account Number</Label>
+                                                <Input id="withdrawal-destination-bank" placeholder="Enter bank account number" value={withdrawalDestination} onChange={(e) => setWithdrawalDestination(e.target.value)} />
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                                 <DialogFooter>
                                     <Button
                                         onClick={handleRequestWithdrawal}
-                                        disabled={!hasPayoutInfo || !withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
+                                        disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
                                     >
                                         Confirm Withdrawal
                                     </Button>
@@ -460,4 +468,5 @@ export default function VirtualPayPage() {
         </div>
     </div>
   );
-}
+
+    
