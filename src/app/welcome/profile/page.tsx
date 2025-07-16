@@ -59,9 +59,9 @@ export default function ProfileSetupPage() {
             description: 'Your profile information has been saved.',
         });
 
-        // For sellers, go to category selection. For others, go to dashboard.
-        if (user?.role === 'seller') {
-            router.push('/welcome/seller-category');
+        // For sellers/shylocks/affiliates, go to payout setup. For buyers, go to dashboard.
+        if (user?.role === 'seller' || user?.role === 'shylock' || user?.role === 'affiliate') {
+            router.push('/welcome/payouts');
         } else {
             router.push('/dashboard');
         }

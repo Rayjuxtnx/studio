@@ -39,16 +39,6 @@ export type UserLoan = {
   status: 'unpaid' | 'paid';
 };
 
-export type SellerCategory = 
-    | 'Product Vendor'
-    | 'Real Estate Agent'
-    | 'Auto Dealer/Rental'
-    | 'Service Provider'
-    | 'Financial Provider'
-    | 'Logistic Agent'
-    | 'Hospitality Provider'
-    | 'Construction/Repair';
-
 export type User = {
   id:string;
   name: string;
@@ -61,7 +51,6 @@ export type User = {
   virtualAccountNumber?: string;
   language?: string;
   currency?: string;
-  sellerCategory?: SellerCategory;
   card?: {
     number: string;
     expiry: string;
