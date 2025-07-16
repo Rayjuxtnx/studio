@@ -8,8 +8,12 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import Image from 'next/image';
 
 export default function Home() {
   const { products } = useProducts();
@@ -161,7 +165,69 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="marketplace" className="py-16">
+      <section id="property" className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-headline text-3xl font-bold">Find Your Next Space</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mt-2">Discover homes, apartments, and offices for rent across the continent.</p>
+          </div>
+          <Card className="p-6 mb-12 max-w-4xl mx-auto shadow-lg">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+              <div className="md:col-span-2 space-y-2">
+                <Label htmlFor="location">Location</Label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input id="location" placeholder="e.g., Lagos, Nigeria" className="pl-10" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="property-type">Property Type</Label>
+                <Select>
+                  <SelectTrigger id="property-type">
+                    <SelectValue placeholder="e.g., Apartment" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="apartment">Apartment</SelectItem>
+                    <SelectItem value="house">House</SelectItem>
+                    <SelectItem value="office">Office</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button size="lg" className="w-full" onClick={handleComingSoon('Property Search')}>
+                <Search className="mr-2 h-5 w-5" />
+                Search
+              </Button>
+            </div>
+          </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            {[
+              { title: 'Modern Apartment in Kilimani', location: 'Nairobi, Kenya', image: 'https://placehold.co/600x400.png', hint: 'modern apartment' },
+              { title: 'Spacious Office in Accra', location: 'Accra, Ghana', image: 'https://placehold.co/600x400.png', hint: 'office space' },
+              { title: 'Cozy Bungalow in Cape Town', location: 'Cape Town, SA', image: 'https://placehold.co/600x400.png', hint: 'cozy house' },
+            ].map((prop, index) => (
+              <Card key={index} className="overflow-hidden group">
+                <div className="relative aspect-video">
+                  <Image src={prop.image} alt={prop.title} fill className="object-cover group-hover:scale-105 transition-transform" data-ai-hint={prop.hint} />
+                </div>
+                <CardHeader>
+                  <CardTitle className="font-headline text-lg">{prop.title}</CardTitle>
+                  <CardDescription>{prop.location}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="font-bold text-lg">KES 120,000 /mo</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <div className="text-center">
+            <Button size="lg" onClick={handleComingSoon('Property Listings')}>
+              List Your Property
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section id="marketplace" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Top on The Market</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -172,7 +238,7 @@ export default function Home() {
         </div>
       </section>
       
-      <section id="new-arrivals" className="py-16 bg-card">
+      <section id="new-arrivals" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">New Arrivals</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -183,7 +249,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Art & Home Decor</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
