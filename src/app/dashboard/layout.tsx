@@ -28,6 +28,7 @@ import {
   Undo2,
   AreaChart,
   Medal,
+  Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -74,6 +75,7 @@ export default function DashboardLayout({
 
   const allAccountItems = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+    { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
     { href: '/dashboard/orders', label: 'My Orders', icon: Package },
     { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
     { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
@@ -92,6 +94,7 @@ export default function DashboardLayout({
     ? allAccountItems
     : [
         allAccountItems.find(i => i.href === '/dashboard'),
+        allAccountItems.find(i => i.href === '/dashboard/virtualpay'),
         allAccountItems.find(i => i.href === '/dashboard/settings'),
       ].filter((item): item is typeof allAccountItems[0] => !!item);
 

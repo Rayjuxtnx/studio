@@ -113,6 +113,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             role: userData.role,
             status: 'active',
             walletBalance: 10000, // Give a starting balance
+            virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
         };
 
         setUsersInStorage([...users, newUser]);
