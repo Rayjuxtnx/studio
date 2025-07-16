@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2 } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -281,7 +281,57 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="marketplace" className="py-16">
+      <section id="wallet" className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-headline text-3xl font-bold">Your Digital Wallet, Reimagined</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mt-2">A single, secure place to send money, pay for anything, and manage your finances across the continent.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <Card className="text-center">
+              <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                  <Send className="h-8 w-8" />
+                </div>
+                <CardTitle className="font-headline">Send & Receive Money</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p>Instantly transfer funds to any user on the platform with just their virtual account number.</p>
+              </CardContent>
+            </Card>
+             <Card className="text-center">
+              <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                  <ShoppingCartIcon className="h-8 w-8" />
+                </div>
+                <CardTitle className="font-headline">Pay for Anything</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p>Use your wallet for seamless checkout on products, services, rent, and more.</p>
+              </CardContent>
+            </Card>
+             <Card className="text-center">
+              <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                  <Wallet className="h-8 w-8" />
+                </div>
+                <CardTitle className="font-headline">Manage Your Finances</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p>Easily top up your balance, withdraw funds, and track all your transactions in one place.</p>
+              </CardContent>
+            </Card>
+          </div>
+           <div className="text-center space-y-4">
+                <Button size="lg" asChild>
+                  <Link href="/dashboard/virtualpay">Explore VirtualPay</Link>
+                </Button>
+                 <p className="text-sm text-muted-foreground">Integrates with M-Pesa, PayPal, Cards, and more.</p>
+            </div>
+        </div>
+      </section>
+
+      <section id="marketplace" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Top on The Market</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -292,7 +342,7 @@ export default function Home() {
         </div>
       </section>
       
-      <section id="new-arrivals" className="py-16 bg-card">
+      <section id="new-arrivals" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">New Arrivals</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -303,7 +353,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Art &amp; Home Decor</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
