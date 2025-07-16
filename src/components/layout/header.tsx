@@ -29,6 +29,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { currencies } from '@/lib/currencies';
+import { mvpLanguages } from '@/lib/languages';
 
 
 const mockNotifications = [
@@ -225,15 +226,11 @@ export function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Language</DropdownMenuLabel>
-                    <DropdownMenuItem>
-                      <span className="mr-2">🇰🇪</span> Swahili
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <span className="mr-2">🇳🇬</span> English (Nigeria)
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <span className="mr-2">🇨🇮</span> French (Côte d'Ivoire)
-                    </DropdownMenuItem>
+                    {mvpLanguages.map((lang) => (
+                        <DropdownMenuItem key={lang.name}>
+                            {lang.name}
+                        </DropdownMenuItem>
+                    ))}
                      <DropdownMenuSeparator />
                      <DropdownMenuLabel>Currency</DropdownMenuLabel>
                      <DropdownMenuSub>
