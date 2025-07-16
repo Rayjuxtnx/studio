@@ -22,7 +22,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Separator } from '@/components/ui/separator';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useProducts } from '@/hooks/use-products';
 import { useOrders } from '@/hooks/use-orders';
@@ -140,9 +139,9 @@ function OrderTable({ orders }: { orders: any[] }) {
         {orders.map((order) => (
           <TableRow key={order.id}>
             <TableCell className="font-medium">{order.id}</TableCell>
-            <TableCell>{order.customerName}</TableCell>
-            <TableCell>{order.date}</TableCell>
-            <TableCell>KES {order.total.toLocaleString()}</TableCell>
+            <TableCell>{order.buyerName}</TableCell>
+            <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
+            <TableCell>KES {order.subtotal.toLocaleString()}</TableCell>
             <TableCell>
               <Badge variant={orderStatusVariantMap[order.status] || 'default'}>{order.status}</Badge>
             </TableCell>
@@ -185,7 +184,7 @@ function OrderTable({ orders }: { orders: any[] }) {
 export default function SellerHubPage() {
     const { user } = useAuth();
     const { products } = useProducts();
-    const { orders } = useOrders();
+    const { orders } = useOrders(); // This now fetches all orders.
     const { toast } = useToast();
     const [advanceAmount, setAdvanceAmount] = React.useState('');
     const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
@@ -203,28 +202,30 @@ export default function SellerHubPage() {
         const myProducts = products.filter(p => p.sellerId === user.id);
         const myProductIds = myProducts.map(p => p.id);
 
-        const sellerOrders = orders.filter(order =>
-            order.items.some(item => myProductIds.includes(item.product.id))
-        ).map(order => ({
-            ...order,
-            items: order.items.filter(item => myProductIds.includes(item.product.id)),
-        }));
+        const sellerOrders = orders.map(order => {
+            const itemsForSeller = order.items.filter(item => myProductIds.includes(item.product.id));
+            if (itemsForSeller.length === 0) return null;
+            
+            const sellerSubtotal = itemsForSeller.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
 
-        const totalRevenue = sellerOrders.reduce((acc, order) => {
-            const orderTotal = order.items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-            return acc + orderTotal;
-        }, 0);
+            return {
+                ...order,
+                items: itemsForSeller,
+                subtotal: sellerSubtotal,
+            };
+        }).filter((order): order is Order => order !== null);
+        
+        const totalRevenue = sellerOrders.reduce((acc, order) => acc + order.subtotal, 0);
         
         let currentBalance = 0;
         let pendingBalance = 0;
 
         sellerOrders.forEach(order => {
-            const orderValue = order.items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-            const sellerEarning = orderValue * (1 - PLATFORM_FEE_PERCENTAGE);
+            const sellerEarning = order.subtotal * (1 - PLATFORM_FEE_PERCENTAGE);
             
             if (order.status === 'Completed') {
                 currentBalance += sellerEarning;
-            } else { 
+            } else if (order.status === 'Pending' || order.status === 'Shipped') {
                 pendingBalance += sellerEarning;
             }
         });
@@ -256,14 +257,6 @@ export default function SellerHubPage() {
         return [sellerOrders, myProducts, salesData, financials];
 
     }, [user, orders, products]);
-
-    const recentOrdersForTable = sellerOrders.map(o => ({
-      id: o.id,
-      customerName: 'Valued Customer',
-      date: new Date(o.date).toLocaleDateString(),
-      total: o.subtotal,
-      status: o.status,
-    }));
 
     const maxAdvance = financials.pendingBalance * MAX_ADVANCE_PERCENTAGE;
     const advanceAmountNum = parseFloat(advanceAmount) || 0;
@@ -572,14 +565,14 @@ export default function SellerHubPage() {
                   <TableCell className="font-medium">{product.name}</TableCell>
                   <TableCell>KES {product.price.toLocaleString()}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariantMap[product.status] || 'default'}>{product.status || 'Active'}</Badge>
+                    <Badge variant={statusVariantMap[product.status || 'Active'] || 'default'}>{product.status || 'Active'}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={product.negotiable ? 'secondary' : 'outline'}>
                       {product.negotiable ? 'Yes' : 'No'}
                     </Badge>
                   </TableCell>
-                   <TableCell>{product.stock || 'N/A'}</TableCell>
+                   <TableCell>{product.stock ?? 'N/A'}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -636,16 +629,16 @@ export default function SellerHubPage() {
                     <TabsTrigger value="completed">Completed</TabsTrigger>
                 </TabsList>
                 <TabsContent value="all" className="mt-4">
-                    <OrderTable orders={recentOrdersForTable} />
+                    <OrderTable orders={sellerOrders} />
                 </TabsContent>
                 <TabsContent value="pending" className="mt-4">
-                    <OrderTable orders={recentOrdersForTable.filter(o => o.status === 'Pending')} />
+                    <OrderTable orders={sellerOrders.filter(o => o.status === 'Pending')} />
                 </TabsContent>
                 <TabsContent value="shipped" className="mt-4">
-                    <OrderTable orders={recentOrdersForTable.filter(o => o.status === 'Shipped')} />
+                    <OrderTable orders={sellerOrders.filter(o => o.status === 'Shipped')} />
                 </TabsContent>
                 <TabsContent value="completed" className="mt-4">
-                    <OrderTable orders={recentOrdersForTable.filter(o => o.status === 'Completed')} />
+                    <OrderTable orders={sellerOrders.filter(o => o.status === 'Completed')} />
                 </TabsContent>
             </Tabs>
         </CardContent>
@@ -840,7 +833,6 @@ export default function SellerHubPage() {
                 <DropdownMenuItem>Last 30 Days</DropdownMenuItem>
                 <DropdownMenuItem>Last 90 Days</DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu>
             </CardHeader>
             <CardContent className="flex-grow">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
