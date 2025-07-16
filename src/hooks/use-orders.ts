@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import type { Order } from '@/lib/types';
+import { useAuth } from './use-auth';
 
 type OrdersState = {
   orders: Order[];
@@ -25,31 +26,50 @@ const getInitialState = (): Order[] => {
 };
 
 export const OrdersProvider = ({ children }: { children: React.ReactNode }) => {
-  const [orders, setOrders] = React.useState<Order[]>(getInitialState);
+  const { user } = useAuth();
+  const [allOrders, setAllOrders] = React.useState<Order[]>(getInitialState);
 
   React.useEffect(() => {
     try {
-      window.localStorage.setItem('orders', JSON.stringify(orders));
+      window.localStorage.setItem('orders', JSON.stringify(allOrders));
     } catch (error) {
       console.warn('Error writing orders to localStorage', error);
     }
-  }, [orders]);
-
+  }, [allOrders]);
+  
   const addOrder = (order: Order) => {
-    setOrders((currentOrders) => [order, ...currentOrders]);
+    setAllOrders((currentOrders) => [order, ...currentOrders]);
   };
   
   const updateOrderStatus = (orderId: string, status: Order['status']) => {
-    setOrders((currentOrders) =>
+    setAllOrders((currentOrders) =>
       currentOrders.map((order) =>
         order.id === orderId ? { ...order, status } : order
       )
     );
   };
+  
+  const orders = React.useMemo(() => {
+    if (!user) return [];
+    
+    // Buyers see orders they created.
+    if (user.role === 'buyer') {
+        return allOrders.filter(order => order.buyerId === user.id);
+    }
+    
+    // Sellers see orders containing their products.
+    if (user.role === 'seller') {
+        return allOrders.filter(order => order.items.some(item => item.product.sellerId === user.id));
+    }
+
+    // Other roles might have different logic in the future. For now, they see nothing.
+    return [];
+
+  }, [allOrders, user]);
 
   return React.createElement(
     OrdersContext.Provider,
-    { value: { orders, addOrder, updateOrderStatus } },
+    { value: { orders: allOrders, addOrder, updateOrderStatus } },
     children
   );
 };

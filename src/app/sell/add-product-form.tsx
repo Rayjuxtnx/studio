@@ -27,6 +27,7 @@ const productFormSchema = z.object({
   description: z.string().optional(),
   category: z.string().min(1, { message: 'Please enter a category.' }),
   price: z.coerce.number().positive({ message: 'Price must be a positive number.' }),
+  stock: z.coerce.number().int().min(0, { message: 'Stock cannot be negative.' }),
   negotiable: z.boolean().default(false),
   image: z.any().refine((files) => files?.length === 1, 'Product image is required.'),
 });
@@ -58,6 +59,7 @@ export function AddProductForm() {
       description: '',
       negotiable: false,
       category: '',
+      stock: 1,
     },
   });
 
@@ -107,7 +109,7 @@ export function AddProductForm() {
 
     reader.onloadend = () => {
       const newProduct: Product = {
-        id: new Date().toISOString(),
+        id: `prod_${Date.now()}`,
         name: data.productName,
         description: data.description || '',
         price: data.price,
@@ -116,6 +118,8 @@ export function AddProductForm() {
         negotiable: data.negotiable,
         sellerId: user.id,
         sellerName: user.name,
+        stock: data.stock,
+        status: data.stock > 0 ? 'Active' : 'Out of Stock',
       };
 
       addProduct(newProduct);
@@ -246,7 +250,7 @@ export function AddProductForm() {
             </Button>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
              <FormField
               control={form.control}
               name="category"
@@ -270,6 +274,20 @@ export function AddProductForm() {
                 <FormControl>
                     <Input type="number" placeholder="e.g., 3500" {...field} />
                 </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="stock"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Stock Quantity</FormLabel>
+                <FormControl>
+                    <Input type="number" placeholder="e.g., 10" {...field} />
+                </FormControl>
+                 <FormDescription>How many items are available.</FormDescription>
                 <FormMessage />
                 </FormItem>
             )}

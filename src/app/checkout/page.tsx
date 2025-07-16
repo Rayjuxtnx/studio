@@ -78,6 +78,8 @@ export default function CheckoutPage() {
       subtotal: subtotal,
       status: 'Pending',
       paymentMethod: paymentMethod,
+      buyerId: user.id,
+      buyerName: user.name,
     };
 
     if (paymentMethod === 'loan') {
@@ -170,11 +172,11 @@ export default function CheckoutPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="first-name">First Name</Label>
-                  <Input id="first-name" placeholder="John" required />
+                  <Input id="first-name" placeholder="John" required defaultValue={user?.name.split(' ')[0]} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="last-name">Last Name</Label>
-                  <Input id="last-name" placeholder="Doe" required />
+                  <Input id="last-name" placeholder="Doe" required defaultValue={user?.name.split(' ').slice(1).join(' ')} />
                 </div>
               </div>
               <div className="space-y-2">

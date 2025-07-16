@@ -28,6 +28,8 @@ export type Order = {
   subtotal: number;
   status: 'Pending' | 'Shipped' | 'Completed' | 'Cancelled';
   paymentMethod: 'card' | 'mobile_money' | 'loan' | 'virtual';
+  buyerId: string;
+  buyerName: string;
 };
 
 export type UserLoan = {
