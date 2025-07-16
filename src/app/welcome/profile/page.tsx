@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -58,8 +59,12 @@ export default function ProfileSetupPage() {
             description: 'Your profile information has been saved.',
         });
 
-        // For now, let's assume we redirect to payouts. We can add role-based logic later.
-        router.push('/welcome/payouts');
+        // For sellers, go to category selection. For others, go to dashboard.
+        if (user?.role === 'seller') {
+            router.push('/welcome/seller-category');
+        } else {
+            router.push('/dashboard');
+        }
     };
 
     return (
@@ -67,7 +72,7 @@ export default function ProfileSetupPage() {
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">Welcome! Let's set up your profile.</CardTitle>
-                    <CardDescription>This information will be visible to buyers on your product pages.</CardDescription>
+                    <CardDescription>This information will be visible to buyers and clients on the platform.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="flex flex-col items-center gap-4">
