@@ -48,7 +48,7 @@ export function Footer() {
             <h4 className="font-semibold font-headline">Company</h4>
             <ul className="space-y-2">
               {footerLinks.company.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link href={link.href} className="text-sm text-muted-foreground hover:text-primary">
                     {link.label}
                   </Link>
@@ -61,7 +61,7 @@ export function Footer() {
             <h4 className="font-semibold font-headline">For Users</h4>
             <ul className="space-y-2">
               {footerLinks.forUsers.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link href={link.href} className="text-sm text-muted-foreground hover:text-primary">
                     {link.label}
                   </Link>
@@ -74,7 +74,7 @@ export function Footer() {
             <h4 className="font-semibold font-headline">For Vendors</h4>
             <ul className="space-y-2">
               {footerLinks.forVendors.map((link) => (
-                <li key={link.href}>
+                <li key={link.label}>
                   <Link href={link.href} className="text-sm text-muted-foreground hover:text-primary">
                     {link.label}
                   </Link>
