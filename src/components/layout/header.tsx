@@ -244,11 +244,11 @@ export function Header() {
                               <DropdownMenuGroup key={region.name}>
                                 <DropdownMenuLabel>{region.name}</DropdownMenuLabel>
                                 {region.currencies.map((currency) => (
-                                  <DropdownMenuItem key={currency.code}>
+                                  <DropdownMenuItem key={`${currency.code}-${currency.country}`}>
                                     {currency.code} ({currency.name})
                                   </DropdownMenuItem>
                                 ))}
-                                <DropdownMenuSeparator />
+                                {currencies.indexOf(region) < currencies.length - 1 && <DropdownMenuSeparator />}
                               </DropdownMenuGroup>
                             ))}
                           </DropdownMenuSubContent>

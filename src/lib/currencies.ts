@@ -30,7 +30,7 @@ export const currencies: CurrencyRegion[] = [
             { country: 'Nigeria', name: 'Nigerian Naira', code: 'NGN', symbol: '₦' },
             { country: 'Ghana', name: 'Ghanaian Cedi', code: 'GHS', symbol: '₵' },
             { country: 'Senegal', name: 'West African CFA Franc', code: 'XOF', symbol: 'CFA' },
-            { country: 'Côte d\'Ivoire', name: 'West African CFA Franc', code: 'XOF', symbol: 'CFA' },
+            { country: "Côte d'Ivoire", name: 'West African CFA Franc', code: 'XOF', symbol: 'CFA' },
             { country: 'Mali', name: 'West African CFA Franc', code: 'XOF', symbol: 'CFA' },
             { country: 'Burkina Faso', name: 'West African CFA Franc', code: 'XOF', symbol: 'CFA' },
             { country: 'Togo', name: 'West African CFA Franc', code: 'XOF', symbol: 'CFA' },
