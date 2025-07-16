@@ -201,7 +201,7 @@ export default function SettingsPage() {
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 
     return (
@@ -545,5 +545,5 @@ export default function SettingsPage() {
                 </div>
             </div>
         </div>
-    )
+    );
 }
