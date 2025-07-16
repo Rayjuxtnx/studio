@@ -20,10 +20,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Link from 'next/link';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 
@@ -50,14 +48,30 @@ export default function VirtualPayPage() {
     
     const handleSendMoney = () => {
         const sendAmount = parseFloat(transferAmount);
-        if (!user || !recipientId || !sendAmount || sendAmount <= 0) {
+        
+        // In a real app, this would be a database lookup.
+        const allUsers = JSON.parse(localStorage.getItem('users') || '[]');
+        const recipientUser = allUsers.find((u: any) => u.virtualAccountNumber === recipientId);
+
+        if (!recipientId || !/^\d{12}$/.test(recipientId)) {
             toast({
-                title: 'Invalid Transfer',
-                description: 'Please enter a valid recipient virtual account number and amount.',
+                title: 'Invalid Account Number',
+                description: 'Please enter a valid 12-digit virtual account number.',
                 variant: 'destructive',
             });
             return;
         }
+
+        if (!sendAmount || sendAmount <= 0) {
+            toast({
+                title: 'Invalid Amount',
+                description: 'Please enter a valid amount to transfer.',
+                variant: 'destructive',
+            });
+            return;
+        }
+        
+        if (!user) return;
 
         if (sendAmount > (user.walletBalance || 0)) {
             toast({
@@ -67,9 +81,27 @@ export default function VirtualPayPage() {
             });
             return;
         }
+
+        if (recipientId === user.virtualAccountNumber) {
+            toast({
+                title: 'Invalid Recipient',
+                description: 'You cannot send money to your own account.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        if (!recipientUser) {
+            toast({
+                title: 'Recipient Not Found',
+                description: 'No user found with this virtual account number.',
+                variant: 'destructive',
+            });
+            return;
+        }
         
-        // In a real app, you would find the recipient and update their balance.
-        // For this demo, we'll just deduct from the sender's balance.
+        // In a real app, this would be an atomic transaction.
+        // For this demo, we'll just deduct from the sender's balance and assume the recipient's balance is updated elsewhere.
         const newBalance = (user.walletBalance || 0) - sendAmount;
         updateUser({ walletBalance: newBalance });
 
