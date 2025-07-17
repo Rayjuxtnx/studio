@@ -107,9 +107,9 @@ export default function DashboardLayout({
       { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
     ].filter(link => link.role === user?.role);
     
-  const isAdmin = user?.role && user.role.includes('_admin');
+  const isAdmin = user?.role && (user.role.includes('admin') || user.role.includes('verifier'));
   
-  const adminMenuConfig: { [key in UserRole]?: { href: string; label: string; icon: React.ElementType }[] } = {
+  const adminMenuConfig: { [key: string]: { href: string; label: string; icon: React.ElementType }[] } = {
     super_admin: [
         { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
         { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
@@ -192,7 +192,7 @@ export default function DashboardLayout({
                 </SidebarFooter>
             </Sidebar>
             <SidebarInset>
-                <header className="flex items-center justify-between p-4 border-b">
+                <header className="flex items-center justify-between p-4 border-b h-16">
                 <SidebarTrigger />
                 <div className="flex items-center gap-4">
                     <span className="text-sm capitalize">Welcome, {user?.name}!</span>
@@ -204,7 +204,7 @@ export default function DashboardLayout({
                     </Avatar>
                 </div>
                 </header>
-                <div className="p-4 md:p-8 bg-muted/40 min-h-full">{children}</div>
+                <div className="p-4 md:p-8 bg-muted/40 min-h-[calc(100vh-4rem)]">{children}</div>
             </SidebarInset>
         </SidebarProvider>
     );
