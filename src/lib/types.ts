@@ -1,4 +1,5 @@
 
+
 export type Product = {
   id: string;
   name: string;
@@ -79,11 +80,22 @@ export type SellerCategory =
   | 'Construction/Repair';
 
 
+export type UserRole = 
+    | 'buyer' 
+    | 'seller' 
+    | 'affiliate' 
+    | 'shylock' 
+    | 'super_admin' 
+    | 'moderator' 
+    | 'finance_admin' 
+    | 'kyc_verifier' 
+    | 'support_agent';
+
 export type User = {
   id:string;
   name: string;
   email: string;
-  role: 'buyer' | 'seller' | 'affiliate' | 'shylock' | 'admin';
+  role: UserRole;
   status: 'active' | 'frozen';
   image?: string;
   mobileNumber?: string;

@@ -45,6 +45,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useLoading } from '@/hooks/use-loading';
 import { Header } from '@/components/layout/header';
+import type { UserRole } from '@/lib/types';
 
 export default function DashboardLayout({
   children,
@@ -101,27 +102,43 @@ export default function DashboardLayout({
     { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
     { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
   ];
-  
-  const adminMenuItems = [
-    { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
-    { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
-    { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
-    { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
-    { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
-    { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
-    { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
-    { href: '/dashboard/admin/analytics', label: 'Analytics', icon: BarChart },
-    { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },
-  ];
 
-  const accountMenuItems = (user?.role === 'buyer' || user?.role === 'admin')
-    ? allAccountItems
-    : allAccountItems;
+  const adminMenuConfig: { [key in UserRole]?: { href: string; label: string; icon: React.ElementType }[] } = {
+    super_admin: [
+        { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
+        { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
+        { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
+        { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
+        { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
+        { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
+        { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
+        { href: '/dashboard/admin/analytics', label: 'Analytics', icon: BarChart },
+        { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },
+    ],
+    moderator: [
+        { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
+        { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
+        { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
+        { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
+    ],
+    finance_admin: [
+        { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
+    ],
+    kyc_verifier: [
+        { href: '/dashboard/admin/users', label: 'User KYC', icon: UsersIcon },
+    ],
+    support_agent: [
+        { href: '/dashboard/admin/messages', label: 'Support Inbox', icon: MessageSquare },
+    ]
+  };
+
+  const accountMenuItems = allAccountItems;
 
   const programMenuItems = user?.role === 'buyer'
     ? []
     : allProgramItems.filter(link => link.role === user?.role);
-
+    
+  const isAdmin = user?.role && user.role.includes('_admin');
 
   if (isCheckingAuth || !user) {
     return (
@@ -138,7 +155,8 @@ export default function DashboardLayout({
     );
   }
 
-  if (user.role === 'admin') {
+  if (isAdmin) {
+    const adminMenuItems = adminMenuConfig[user.role as keyof typeof adminMenuConfig] || [];
      return (
         <SidebarProvider>
             <Sidebar>

@@ -4,12 +4,12 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import type { User } from '@/lib/types';
+import type { User, UserRole } from '@/lib/types';
 import { isAfter } from 'date-fns';
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: { email: string; name?: string; role?: User['role'] }, isNewUser?: boolean) => void;
+  login: (userData: { email: string; name?: string; role?: UserRole }, isNewUser?: boolean) => void;
   logout: () => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
-  const login = (userData: { email: string; name?: string; role?: User['role'] }, isNewUser: boolean = false) => {
+  const login = (userData: { email: string; name?: string; role?: UserRole }, isNewUser: boolean = false) => {
     const users = getUsersFromStorage();
     let existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
 
@@ -67,8 +67,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             toast({ title: 'Sign Up Failed', description: 'An account with this email already exists.', variant: 'destructive' });
             return;
         }
-        // Admin signup is simplified, no name/role needed from form
-        const isAdminSignup = userData.role === 'admin';
+        
+        const isAdminSignup = userData.role?.includes('_admin');
         if (!isAdminSignup && (!userData.name || !userData.role)) {
              toast({ title: 'Sign Up Failed', description: 'Missing name or role for new user.', variant: 'destructive' });
              return;
@@ -77,8 +77,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const newUser: User = {
             id: `user_${Date.now().toString().slice(-6)}`,
             email: userData.email,
-            name: isAdminSignup ? 'Admin' : userData.name!,
-            role: isAdminSignup ? 'admin' : userData.role!,
+            name: userData.name || `Admin ${userData.role}`,
+            role: userData.role!,
             status: 'active',
             walletBalance: 0,
             virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
@@ -92,7 +92,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('currentUser', JSON.stringify(newUser));
         
-        if (newUser.role === 'admin') {
+        if (isAdminSignup) {
             router.push('/dashboard/admin/overview');
         } else if (newUser.role === 'seller') {
             router.push('/welcome/seller-category');
@@ -121,7 +121,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // --- Simulate Password Check ---
         // For demo, we'll treat any login attempt for an existing user as a potential failure unless we want to auto-succeed.
         // To make this testable, let's assume a "correct" password means we don't trigger the failure logic.
-        // We'll simulate a failure here for demonstration.
         const passwordIsIncorrect = false; // Change to true to test the lockout flow
         if (passwordIsIncorrect) {
             const newAttempts = (existingUser.loginAttempts || 0) + 1;
@@ -171,7 +170,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const updatedUsers = users.map(u => u.id === finalUser.id ? finalUser : u);
         setUsersInStorage(updatedUsers);
         
-        if (finalUser.role === 'admin') {
+        if (finalUser.role.includes('_admin')) {
              router.push('/dashboard/admin/overview');
         } else {
             router.push('/dashboard');

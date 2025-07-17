@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -11,7 +12,7 @@ import Link from 'next/link';
 import { africanCountries } from '@/lib/countries';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Eye, EyeOff } from 'lucide-react';
-import type { User } from '@/lib/types';
+import type { UserRole } from '@/lib/types';
 import { useDataSaver } from '@/hooks/use-data-saver';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +20,7 @@ export default function SignUpPage() {
   const { login } = useAuth();
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
-  const [role, setRole] = React.useState<User['role']>('buyer');
+  const [role, setRole] = React.useState<UserRole>('buyer');
   const [showPassword, setShowPassword] = React.useState(false);
   const { isDataSaver } = useDataSaver();
   const [isMounted, setIsMounted] = React.useState(false);
@@ -144,7 +145,7 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="role" className="text-white/90">I am a...</Label>
-              <Select value={role} onValueChange={(value) => setRole(value as User['role'])} defaultValue="buyer">
+              <Select value={role} onValueChange={(value) => setRole(value as UserRole)} defaultValue="buyer">
                 <SelectTrigger id="role" className="bg-white/10 border-white/20 text-white focus:ring-primary [&>span]:text-white/90">
                   <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
@@ -153,7 +154,11 @@ export default function SignUpPage() {
                   <SelectItem value="seller">Seller</SelectItem>
                   <SelectItem value="affiliate">Affiliate</SelectItem>
                   <SelectItem value="shylock">Shylock (Lender)</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="super_admin">Super Admin</SelectItem>
+                  <SelectItem value="moderator">Moderator</SelectItem>
+                  <SelectItem value="finance_admin">Finance Admin</SelectItem>
+                  <SelectItem value="kyc_verifier">KYC Verifier</SelectItem>
+                  <SelectItem value="support_agent">Support Agent</SelectItem>
                 </SelectContent>
               </Select>
             </div>
