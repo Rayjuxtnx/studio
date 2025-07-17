@@ -120,14 +120,14 @@ export function AddProductForm() {
         sellerId: user.id,
         sellerName: user.name,
         stock: data.stock,
-        status: data.stock > 0 ? 'Active' : 'Out of Stock',
+        status: 'Pending',
       };
 
       addProduct(newProduct);
 
       toast({
-        title: 'Success!',
-        description: `Your product "${data.productName}" has been listed.`,
+        title: 'Submitted for Review!',
+        description: `Your product "${data.productName}" has been submitted and is pending admin approval.`,
       });
 
       router.push('/dashboard/seller');
@@ -315,7 +315,7 @@ export function AddProductForm() {
                 )}
             />
         <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto">
-            {isSubmitting ? 'Listing Product...' : 'List Product'}
+            {isSubmitting ? 'Submitting...' : 'Submit for Review'}
         </Button>
       </form>
     </Form>

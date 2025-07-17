@@ -102,6 +102,7 @@ export default function DashboardLayout({
   const adminMenuItems = [
     { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
+    { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
     { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 

@@ -11,9 +11,10 @@ export type Product = {
   sellerId: string;
   sellerName: string;
   stock?: number;
-  status?: 'Active' | 'Inactive' | 'Out of Stock';
+  status?: 'Active' | 'Inactive' | 'Out of Stock' | 'Pending' | 'Rejected';
   rating?: number;
   reviewCount?: number;
+  isFeatured?: boolean;
 };
 
 export type CartItem = {
