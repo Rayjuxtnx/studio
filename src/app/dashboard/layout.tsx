@@ -37,6 +37,8 @@ import {
   Landmark,
   Flag,
   BarChart,
+  Store,
+  ShieldAlert,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -83,7 +85,7 @@ export default function DashboardLayout({
     }, 500);
   };
 
-  const allAccountItems = [
+  const accountMenuItems = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
     { href: '/dashboard/orders', label: 'My Orders', icon: Package },
@@ -96,23 +98,29 @@ export default function DashboardLayout({
     { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 
-  const allProgramItems = [
-    { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
-    { href: '/dashboard/alliances', label: 'My Alliances', icon: UsersIcon, role: 'seller' },
-    { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
-    { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
-  ];
-
+  const programMenuItems = user?.role === 'buyer'
+    ? []
+    : [
+      { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
+      { href: '/dashboard/alliances', label: 'My Alliances', icon: UsersIcon, role: 'seller' },
+      { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
+      { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
+    ].filter(link => link.role === user?.role);
+    
+  const isAdmin = user?.role && user.role.includes('_admin');
+  
   const adminMenuConfig: { [key in UserRole]?: { href: string; label: string; icon: React.ElementType }[] } = {
     super_admin: [
         { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
         { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
         { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
+        { href: '/dashboard/admin/marketplaces', label: 'Marketplaces', icon: Store },
         { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
         { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
         { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
         { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
         { href: '/dashboard/admin/analytics', label: 'Analytics', icon: BarChart },
+        { href: '/dashboard/admin/security', label: 'Security', icon: ShieldAlert },
         { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },
     ],
     moderator: [
@@ -129,16 +137,9 @@ export default function DashboardLayout({
     ],
     support_agent: [
         { href: '/dashboard/admin/messages', label: 'Support Inbox', icon: MessageSquare },
+        { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
     ]
   };
-
-  const accountMenuItems = allAccountItems;
-
-  const programMenuItems = user?.role === 'buyer'
-    ? []
-    : allProgramItems.filter(link => link.role === user?.role);
-    
-  const isAdmin = user?.role && user.role.includes('_admin');
 
   if (isCheckingAuth || !user) {
     return (

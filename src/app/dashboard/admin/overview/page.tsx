@@ -5,13 +5,14 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Activity, CreditCard, DollarSign, Users, MoreHorizontal, ArrowUpRight } from 'lucide-react';
+import { Activity, CreditCard, DollarSign, Users, MoreHorizontal, ArrowUpRight, ShieldAlert } from 'lucide-react';
 import type { User, Order } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function AdminOverviewPage() {
     const [stats, setStats] = React.useState({
@@ -19,6 +20,8 @@ export default function AdminOverviewPage() {
         subscriptions: 0,
         totalUsers: 0,
         pendingVerifications: 0,
+        reportedListings: 0,
+        flaggedUsers: 0,
     });
     const [recentSales, setRecentSales] = React.useState<Order[]>([]);
     const [recentUsers, setRecentUsers] = React.useState<User[]>([]);
@@ -39,6 +42,8 @@ export default function AdminOverviewPage() {
                 subscriptions,
                 totalUsers: users.length,
                 pendingVerifications: users.filter(u => u.kyc?.status === 'pending').length,
+                reportedListings: 3, // Mock data
+                flaggedUsers: 1, // Mock data
             });
 
             setRecentSales(orders.slice(0, 5));
@@ -117,6 +122,34 @@ export default function AdminOverviewPage() {
                     </CardContent>
                 </Card>
             </div>
+             <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><ShieldAlert /> Alerts</CardTitle>
+                    <CardDescription>Urgent items requiring your attention.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                    <Alert variant="destructive">
+                        <ShieldAlert className="h-4 w-4" />
+                        <AlertTitle>Reported Listings</AlertTitle>
+                        <AlertDescription>
+                            <span className="font-bold">{stats.reportedListings}</span> listings have been reported by users.
+                            <Button asChild variant="link" className="p-0 h-auto ml-2">
+                                <Link href="/dashboard/admin/reports">Review Now</Link>
+                            </Button>
+                        </AlertDescription>
+                    </Alert>
+                    <Alert>
+                        <ShieldAlert className="h-4 w-4" />
+                        <AlertTitle>Flagged Users</AlertTitle>
+                        <AlertDescription>
+                            <span className="font-bold">{stats.flaggedUsers}</span> users have been flagged for suspicious activity.
+                            <Button asChild variant="link" className="p-0 h-auto ml-2">
+                                <Link href="/dashboard/admin/users">Investigate</Link>
+                            </Button>
+                        </AlertDescription>
+                    </Alert>
+                </CardContent>
+            </Card>
             <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
                 <Card className="xl:col-span-2">
                     <CardHeader>
