@@ -100,4 +100,6 @@ export type User = {
   };
   messages?: Conversation[];
   alliances?: Alliance[];
+  loginAttempts?: number;
+  accountLockedUntil?: string;
 };

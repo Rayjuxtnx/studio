@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX } from 'lucide-react';
+import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import { isAfter } from 'date-fns';
 
 export default function AdminPage() {
     const { toast } = useToast();
@@ -96,67 +97,78 @@ export default function AdminPage() {
                 <TableRow>
                     <TableHead>User</TableHead>
                     <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Account Status</TableHead>
                     <TableHead>KYC</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {users.length > 0 ? (
-                    users.map((user: User) => (
-                        <TableRow key={user.id}>
-                            <TableCell className="flex items-center gap-2">
-                                <Avatar className="h-8 w-8">
-                                    <AvatarImage src={user.image} />
-                                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div>
-                                    <p className="font-medium">{user.name}</p>
-                                    <p className="text-xs text-muted-foreground">{user.email}</p>
-                                </div>
-                            </TableCell>
-                            <TableCell className="capitalize">{user.role}</TableCell>
-                            <TableCell>
-                                <Badge variant={user.status === 'frozen' ? 'destructive' : 'default'}>
-                                    {user.status || 'active'}
-                                </Badge>
-                            </TableCell>
-                            <TableCell>
-                                <Badge variant={
-                                user.kyc?.status === 'verified' ? 'default' :
-                                user.kyc?.status === 'pending' ? 'secondary' :
-                                user.kyc?.status === 'rejected' ? 'destructive' : 'outline'
-                                }>
-                                {user.kyc?.status || 'unverified'}
-                                </Badge>
-                            </TableCell>
-                            <TableCell className="text-right space-x-1">
-                                <Button variant="ghost" size="icon" asChild>
-                                    <Link href={`/seller/${user.id}`}>
-                                        <Eye className="h-4 w-4" />
-                                    </Link>
-                                </Button>
-                                {user.kyc?.status === 'verified' ? (
-                                    <Button variant="ghost" size="icon" onClick={() => handleKycAction(user.id, 'rejected')}>
-                                        <ShieldOff className="h-4 w-4 text-orange-500" />
+                    users.map((user: User) => {
+                        const isLocked = user.accountLockedUntil && isAfter(new Date(user.accountLockedUntil), new Date());
+                        const accountStatus = isLocked ? 'Locked' : user.status === 'frozen' ? 'Frozen' : 'Active';
+                        
+                        return (
+                            <TableRow key={user.id}>
+                                <TableCell className="flex items-center gap-2">
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarImage src={user.image} />
+                                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-medium">{user.name}</p>
+                                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="capitalize">{user.role}</TableCell>
+                                <TableCell>
+                                    <Badge variant={
+                                        accountStatus === 'Locked' || accountStatus === 'Frozen' ? 'destructive' : 'default'
+                                    }>
+                                        <div className='flex items-center gap-1'>
+                                            {accountStatus === 'Locked' && <Lock className="h-3 w-3" />}
+                                            {accountStatus === 'Frozen' && <UserX className="h-3 w-3" />}
+                                            {accountStatus}
+                                        </div>
+                                    </Badge>
+                                </TableCell>
+                                <TableCell>
+                                    <Badge variant={
+                                    user.kyc?.status === 'verified' ? 'default' :
+                                    user.kyc?.status === 'pending' ? 'secondary' :
+                                    user.kyc?.status === 'rejected' ? 'destructive' : 'outline'
+                                    }>
+                                    {user.kyc?.status || 'unverified'}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="text-right space-x-1">
+                                    <Button variant="ghost" size="icon" asChild>
+                                        <Link href={`/seller/${user.id}`}>
+                                            <Eye className="h-4 w-4" />
+                                        </Link>
                                     </Button>
-                                ) : (
-                                    <Button variant="ghost" size="icon" onClick={() => handleKycAction(user.id, 'verified')} disabled={!user.kyc}>
-                                        <ShieldCheck className="h-4 w-4 text-green-500" />
-                                    </Button>
-                                )}
-                                {user.status === 'frozen' ? (
-                                    <Button variant="ghost" size="icon" onClick={() => handleFreezeAction(user.id, 'active')}>
-                                        <UserX className="h-4 w-4 text-green-500" />
-                                    </Button>
-                                ) : (
-                                    <Button variant="ghost" size="icon" onClick={() => handleFreezeAction(user.id, 'frozen')}>
-                                        <UserX className="h-4 w-4 text-destructive" />
-                                    </Button>
-                                )}
-                            </TableCell>
-                        </TableRow>
-                    ))
+                                    {user.kyc?.status === 'verified' ? (
+                                        <Button variant="ghost" size="icon" onClick={() => handleKycAction(user.id, 'rejected')}>
+                                            <ShieldOff className="h-4 w-4 text-orange-500" />
+                                        </Button>
+                                    ) : (
+                                        <Button variant="ghost" size="icon" onClick={() => handleKycAction(user.id, 'verified')} disabled={!user.kyc}>
+                                            <ShieldCheck className="h-4 w-4 text-green-500" />
+                                        </Button>
+                                    )}
+                                    {user.status === 'frozen' ? (
+                                        <Button variant="ghost" size="icon" onClick={() => handleFreezeAction(user.id, 'active')}>
+                                            <Unlock className="h-4 w-4 text-green-500" />
+                                        </Button>
+                                    ) : (
+                                        <Button variant="ghost" size="icon" onClick={() => handleFreezeAction(user.id, 'frozen')}>
+                                            <UserX className="h-4 w-4 text-destructive" />
+                                        </Button>
+                                    )}
+                                </TableCell>
+                            </TableRow>
+                        )
+                    })
                 ) : (
                     <TableRow>
                         <TableCell colSpan={5} className="h-24 text-center">

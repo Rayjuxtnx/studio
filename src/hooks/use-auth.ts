@@ -5,6 +5,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import type { User } from '@/lib/types';
+import { isAfter } from 'date-fns';
 
 type AuthState = {
   isLoggedIn: boolean;
@@ -59,14 +60,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = (userData: { email: string; name?: string; role?: User['role'] }, isNewUser: boolean = false) => {
     const users = getUsersFromStorage();
-    const existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
+    let existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
 
     if (isNewUser) {
         if (existingUser) {
             toast({ title: 'Sign Up Failed', description: 'An account with this email already exists.', variant: 'destructive' });
             return;
         }
-        if (!userData.name || !userData.role) {
+        // Admin signup is simplified, no name/role needed from form
+        const isAdminSignup = userData.role === 'admin';
+        if (!isAdminSignup && (!userData.name || !userData.role)) {
              toast({ title: 'Sign Up Failed', description: 'Missing name or role for new user.', variant: 'destructive' });
              return;
         }
@@ -74,11 +77,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const newUser: User = {
             id: `user_${Date.now().toString().slice(-6)}`,
             email: userData.email,
-            name: userData.name,
-            role: userData.role,
+            name: isAdminSignup ? 'Admin' : userData.name!,
+            role: isAdminSignup ? 'admin' : userData.role!,
             status: 'active',
             walletBalance: 0,
             virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
+            loginAttempts: 0,
         };
 
         setUsersInStorage([...users, newUser]);
@@ -95,25 +99,76 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     } else { // Handle Login
         if (!existingUser) {
-            toast({ title: 'Login Failed', description: 'No account found with this email. Please sign up.', variant: 'destructive' });
+            // Simulate wrong password by just showing a generic fail message.
+            toast({ title: 'Login Failed', description: 'Invalid email or password.', variant: 'destructive' });
             return;
         }
-
-        if (existingUser.status === 'frozen') {
+        
+        // Check if account is locked
+        if (existingUser.accountLockedUntil && isAfter(new Date(existingUser.accountLockedUntil), new Date())) {
             toast({
-                title: 'Account Suspended',
-                description: 'Your account has been suspended. Please contact support.',
+                title: 'Account Locked',
+                description: `Your account is temporarily locked due to too many failed login attempts. Please try again later.`,
                 variant: 'destructive',
+                duration: 10000,
             });
             return;
         }
 
-        setUser(existingUser);
+        // --- Simulate Password Check ---
+        // For demo, we'll treat any login attempt for an existing user as a potential failure unless we want to auto-succeed.
+        // To make this testable, let's assume a "correct" password means we don't trigger the failure logic.
+        // We'll simulate a failure here for demonstration.
+        const passwordIsIncorrect = false; // Change to true to test the lockout flow
+        if (passwordIsIncorrect) {
+            const newAttempts = (existingUser.loginAttempts || 0) + 1;
+            let updatedUser: User = { ...existingUser, loginAttempts: newAttempts };
+
+            if (newAttempts >= 3) {
+                const lockedUntil = new Date();
+                lockedUntil.setHours(lockedUntil.getHours() + 24);
+                updatedUser = { ...updatedUser, accountLockedUntil: lockedUntil.toISOString() };
+                toast({
+                    title: 'Account Locked',
+                    description: `Your account has been locked for 24 hours due to too many failed login attempts.`,
+                    variant: 'destructive',
+                });
+            } else {
+                toast({
+                    title: 'Login Failed',
+                    description: `Invalid password. You have ${3 - newAttempts} attempts remaining.`,
+                    variant: 'destructive',
+                });
+            }
+
+            const updatedUsers = users.map(u => u.id === updatedUser.id ? updatedUser : u);
+            setUsersInStorage(updatedUsers);
+            return;
+        }
+        // --- End of Simulated Password Check ---
+
+
+        if (existingUser.status === 'frozen') {
+            toast({
+                title: 'Account Suspended',
+                description: 'Your account has been suspended by an administrator. Please contact support.',
+                variant: 'destructive',
+            });
+            return;
+        }
+        
+        // On successful login, reset attempts and lock status
+        const finalUser = { ...existingUser, loginAttempts: 0, accountLockedUntil: undefined };
+
+        setUser(finalUser);
         setIsLoggedIn(true);
         localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('currentUser', JSON.stringify(existingUser));
+        localStorage.setItem('currentUser', JSON.stringify(finalUser));
         
-        if (existingUser.role === 'admin') {
+        const updatedUsers = users.map(u => u.id === finalUser.id ? finalUser : u);
+        setUsersInStorage(updatedUsers);
+        
+        if (finalUser.role === 'admin') {
              router.push('/dashboard/admin');
         } else {
             router.push('/dashboard');
