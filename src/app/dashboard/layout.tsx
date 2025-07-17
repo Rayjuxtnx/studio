@@ -33,7 +33,7 @@ import {
   Calendar,
   Shield,
   MessageSquare,
-  Users,
+  Users as UsersIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -94,13 +94,14 @@ export default function DashboardLayout({
 
   const allProgramItems = [
     { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
-    { href: '/dashboard/alliances', label: 'My Alliances', icon: Users, role: 'seller' },
+    { href: '/dashboard/alliances', label: 'My Alliances', icon: UsersIcon, role: 'seller' },
     { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
     { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
   ];
   
   const adminMenuItems = [
-    { href: '/dashboard/admin', label: 'Admin Panel', icon: Shield, role: 'admin' },
+    { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
+    { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
     { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 
@@ -134,7 +135,7 @@ export default function DashboardLayout({
             <Sidebar>
                 <SidebarHeader><Logo /></SidebarHeader>
                 <SidebarContent>
-                    <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Admin</p>
+                    <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Admin Panel</p>
                     <SidebarMenu>
                     {adminMenuItems.map((item) => (
                         <SidebarMenuItem key={item.href}>
@@ -175,7 +176,7 @@ export default function DashboardLayout({
                     </Avatar>
                 </div>
                 </header>
-                <div className="p-4 md:p-8">{children}</div>
+                <div className="p-4 md:p-8 bg-muted/40 min-h-full">{children}</div>
             </SidebarInset>
         </SidebarProvider>
     );

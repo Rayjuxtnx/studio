@@ -32,7 +32,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { isAfter } from 'date-fns';
 
-export default function AdminPage() {
+export default function AdminUsersPage() {
     const { toast } = useToast();
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
@@ -97,14 +97,7 @@ export default function AdminPage() {
     );
 
     const pendingVerifications = filteredUsers.filter(u => u.kyc?.status === 'pending');
-    const activeUsers = filteredUsers.filter(u => u.status === 'active');
     
-    const stats = {
-        total: filteredUsers.length,
-        active: activeUsers.length,
-        pendingKyc: pendingVerifications.length,
-    }
-
     const UserTable = ({ users }: { users: User[] }) => (
         <Table>
             <TableHeader>
@@ -222,39 +215,6 @@ export default function AdminPage() {
             <UserPlus className="mr-2 h-4 w-4" />
             Add User
         </Button>
-      </div>
-
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">All registered accounts</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.active}</div>
-            <p className="text-xs text-muted-foreground">{((stats.active / stats.total) * 100 || 0).toFixed(0)}% of total users</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Verifications</CardTitle>
-            <FileCheck2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+{stats.pendingKyc}</div>
-            <p className="text-xs text-muted-foreground">KYC requests awaiting review</p>
-          </CardContent>
-        </Card>
       </div>
 
       <Card>
