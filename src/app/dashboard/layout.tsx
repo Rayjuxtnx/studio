@@ -34,6 +34,7 @@ import {
   Shield,
   MessageSquare,
   Users as UsersIcon,
+  Landmark,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -103,8 +104,9 @@ export default function DashboardLayout({
     { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
     { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
-    { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
     { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
+    { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
+    { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
     { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 
