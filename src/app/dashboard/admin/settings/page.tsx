@@ -133,7 +133,7 @@ export default function AdminSettingsPage() {
                                     <React.Fragment key={region.name}>
                                          <Label className="px-2 py-1.5 text-xs font-semibold">{region.name}</Label>
                                         {region.currencies.map((c) => (
-                                        <SelectItem key={c.code} value={c.code}>
+                                        <SelectItem key={`${c.code}-${c.country}`} value={c.code}>
                                             {c.code} - {c.name}
                                         </SelectItem>
                                         ))}
