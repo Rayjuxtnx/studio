@@ -231,6 +231,39 @@ export default function SettingsPage() {
     
     const isAdmin = user.role === 'admin';
 
+    if (isAdmin) {
+         return (
+             <div className="space-y-8">
+                <h1 className="text-3xl font-bold font-headline">Admin Settings</h1>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Display Theme</CardTitle>
+                        <CardDescription>Select your preferred color scheme for the dashboard.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <RadioGroup value={theme} onValueChange={setTheme} className="space-y-1">
+                            <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                <RadioGroupItem value="light" id="light" />
+                                <Sun className="h-4 w-4" />
+                                <span>Light</span>
+                            </Label>
+                            <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                <RadioGroupItem value="dark" id="dark" />
+                                <Moon className="h-4 w-4" />
+                                <span>Dark</span>
+                            </Label>
+                            <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                <RadioGroupItem value="system" id="system" />
+                                <MonitorSmartphone className="h-4 w-4" />
+                                <span>System</span>
+                            </Label>
+                        </RadioGroup>
+                    </CardContent>
+                </Card>
+            </div>
+         )
+    }
+
     return (
         <div className="space-y-8">
             <h1 className="text-3xl font-bold font-headline">My Profile & Settings</h1>
