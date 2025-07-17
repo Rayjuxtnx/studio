@@ -31,11 +31,16 @@ import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { isAfter } from 'date-fns';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 
 export default function AdminUsersPage() {
     const { toast } = useToast();
+    const { user: adminUser } = useAuth();
+    const router = useRouter();
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
+    const [activeTab, setActiveTab] = React.useState('all');
 
     React.useEffect(() => {
         try {
@@ -47,6 +52,24 @@ export default function AdminUsersPage() {
             console.error("Failed to load users from storage", error);
         }
     }, []);
+
+    React.useEffect(() => {
+        if (adminUser?.role === 'kyc_verifier') {
+            setActiveTab('pending');
+        }
+    }, [adminUser]);
+
+    const handleTabChange = (value: string) => {
+        if (adminUser?.role === 'kyc_verifier' && value !== 'pending') {
+            toast({
+                title: 'Access Denied',
+                description: 'Your role is restricted to KYC verification.',
+                variant: 'destructive',
+            });
+            return;
+        }
+        setActiveTab(value);
+    };
 
     const updateUserInStateAndStorage = (updatedUser: User) => {
         const newUsers = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
@@ -219,10 +242,10 @@ export default function AdminUsersPage() {
 
       <Card>
         <CardContent className="p-0">
-            <Tabs defaultValue="all">
+            <Tabs value={activeTab} onValueChange={handleTabChange}>
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-6">
                     <TabsList>
-                        <TabsTrigger value="all">All Users</TabsTrigger>
+                        <TabsTrigger value="all" disabled={adminUser?.role === 'kyc_verifier'}>All Users</TabsTrigger>
                         <TabsTrigger value="pending">
                             Pending KYC
                             {pendingVerifications.length > 0 && 
