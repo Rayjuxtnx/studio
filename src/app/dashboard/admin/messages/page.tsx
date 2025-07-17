@@ -21,12 +21,35 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-const mockConversations: any[] = [];
-const mockMessages: { [key: string]: any[] } = {};
+const mockConversations = [
+    {
+        id: 'conv1',
+        participant: { id: 'user_2', name: 'Amina Diallo', image: 'https://placehold.co/100x100.png' },
+        lastMessage: { text: 'I have a question about my order...' },
+        status: 'open'
+    },
+    {
+        id: 'conv2',
+        participant: { id: 'user_3', name: 'Folake Adebayo', image: 'https://placehold.co/100x100.png' },
+        lastMessage: { text: 'Warning: Inappropriate language detected.' },
+        status: 'flagged'
+    }
+];
+
+const mockMessages = {
+    conv1: [
+        { id: 'm1', text: 'Hello, I have a question about my recent order #ORD-12345.' },
+        { id: 'm2', text: 'It seems to be delayed.' }
+    ],
+    conv2: [
+        { id: 'm3', text: 'This is a test of the content moderation filter.' },
+        { id: 'm4', text: 'Warning: Inappropriate language detected.' }
+    ]
+};
 
 
 export default function AdminMessagesPage() {
-    const [selectedConversation, setSelectedConversation] = React.useState<any>(null);
+    const [selectedConversation, setSelectedConversation] = React.useState<any>(mockConversations[0]);
     const { toast } = useToast();
     
     const handleModerationAction = (action: string) => {

@@ -11,9 +11,27 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 
-const topCategoriesData: any[] = [];
-const topKeywordsData: any[] = [];
-const topSellersData: any[] = [];
+const topCategoriesData = [
+    { name: 'Fashion', views: 1872, color: 'hsl(var(--chart-1))' },
+    { name: 'Electronics', views: 1530, color: 'hsl(var(--chart-2))' },
+    { name: 'Home Decor', views: 1245, color: 'hsl(var(--chart-3))' },
+    { name: 'Art', views: 980, color: 'hsl(var(--chart-4))' },
+    { name: 'Jewelry', views: 750, color: 'hsl(var(--chart-5))' },
+];
+
+const topKeywordsData = [
+    { keyword: 'ankara dress', searches: 2450 },
+    { keyword: 'iphone', searches: 1890 },
+    { keyword: 'beaded necklace', searches: 1532 },
+    { keyword: 'leather sandals', searches: 1201 },
+    { keyword: 'wall art', searches: 987 },
+];
+
+const topSellersData = [
+    { id: 'user_2', name: 'Amina Diallo', image: 'https://placehold.co/100x100.png', sales: 150000, conversion: 12 },
+    { id: 'user_3', name: 'Folake Adebayo', image: 'https://placehold.co/100x100.png', sales: 125000, conversion: 10 },
+    { id: 'user_4', name: 'Zola Nkosi', image: 'https://placehold.co/100x100.png', sales: 98000, conversion: 8 },
+];
 
 const chartConfig = {
     views: { label: "Views" },
@@ -39,8 +57,8 @@ export default function AdminAnalyticsPage() {
                         <Percent className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">0%</div>
-                        <p className="text-xs text-muted-foreground">No data yet</p>
+                        <div className="text-2xl font-bold">3.1%</div>
+                        <p className="text-xs text-muted-foreground">+0.5% from last month</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -49,8 +67,8 @@ export default function AdminAnalyticsPage() {
                         <AreaChart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">0%</div>
-                        <p className="text-xs text-muted-foreground">No data yet</p>
+                        <div className="text-2xl font-bold">28.4%</div>
+                        <p className="text-xs text-muted-foreground">-2% from last month</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -59,8 +77,8 @@ export default function AdminAnalyticsPage() {
                         <MousePointerClick className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">0m 0s</div>
-                        <p className="text-xs text-muted-foreground">No data yet</p>
+                        <div className="text-2xl font-bold">4m 32s</div>
+                        <p className="text-xs text-muted-foreground">+12s from last month</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -69,7 +87,7 @@ export default function AdminAnalyticsPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">+0</div>
+                        <div className="text-2xl font-bold">+1,234</div>
                         <p className="text-xs text-muted-foreground">This month</p>
                     </CardContent>
                 </Card>
@@ -186,33 +204,33 @@ export default function AdminAnalyticsPage() {
                         <div className="space-y-1">
                             <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><Search className="h-4 w-4" /> Product View</p>
-                                <p className="font-semibold">0%</p>
+                                <p className="font-semibold">100%</p>
                             </div>
-                            <Progress value={0} />
+                            <Progress value={100} />
                         </div>
                          <div className="pl-4 flex justify-center"><ArrowDown className="h-4 w-4 text-muted-foreground" /></div>
                         <div className="space-y-1">
                              <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><ShoppingCart className="h-4 w-4" /> Added to Cart</p>
-                                <p className="font-semibold">0%</p>
+                                <p className="font-semibold">65%</p>
                             </div>
-                            <Progress value={0} />
+                            <Progress value={65} />
                         </div>
                         <div className="pl-4 flex justify-center"><ArrowDown className="h-4 w-4 text-muted-foreground" /></div>
                         <div className="space-y-1">
                              <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><ArrowRight className="h-4 w-4" /> Started Checkout</p>
-                                <p className="font-semibold">0%</p>
+                                <p className="font-semibold">25%</p>
                             </div>
-                            <Progress value={0} />
+                            <Progress value={25} />
                         </div>
                          <div className="pl-4 flex justify-center"><ArrowDown className="h-4 w-4 text-muted-foreground" /></div>
                          <div className="space-y-1">
                              <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><TrendingUp className="h-4 w-4" /> Completed Purchase</p>
-                                <p className="font-semibold">0%</p>
+                                <p className="font-semibold">15%</p>
                             </div>
-                            <Progress value={0} />
+                            <Progress value={15} />
                         </div>
                     </CardContent>
                 </Card>

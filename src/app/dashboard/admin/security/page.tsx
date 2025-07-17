@@ -12,8 +12,14 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
-const mockLogs: any[] = [];
-const mockBlockedIPs: any[] = [];
+const mockLogs = [
+    { event: 'Admin Login', user: 'Juma Mwangi', ip: '192.168.1.1', device: 'Chrome on macOS', time: '2m ago' },
+    { event: 'Failed Login', user: 'unknown', ip: '105.160.12.34', device: 'Firefox on Windows', time: '10m ago' },
+    { event: 'Withdrawal Request', user: 'Zola Nkosi', ip: '41.22.8.12', device: 'Safari on iOS', time: '1h ago' }
+];
+const mockBlockedIPs = [
+    { ip: '105.160.12.34', reason: 'Multiple failed logins', time: '10m ago' }
+];
 
 export default function AdminSecurityPage() {
     const { toast } = useToast();

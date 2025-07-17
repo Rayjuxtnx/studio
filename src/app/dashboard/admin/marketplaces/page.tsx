@@ -19,9 +19,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-const mockPropertyData: any[] = [];
-const mockMotorData: any[] = [];
-const mockLoanData: any[] = [];
+const mockPropertyData = [
+    { id: 'prop1', title: '2BR Apt in Kilimani', type: 'Rental', lister: 'Juma Mwangi', status: 'Active' },
+    { id: 'prop2', title: 'Office Space, Westlands', type: 'Rental', lister: 'Amina Diallo', status: 'Pending' }
+];
+const mockMotorData = [
+    { id: 'motor1', title: 'Toyota Prado 2021', type: 'Sale', lister: 'Folake Adebayo', status: 'Active' }
+];
+const mockLoanData = [
+    { id: 'loan1', title: 'KES 50,000 Loan', type: 'Offer', lister: 'Zola Nkosi', status: 'Active' }
+];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   Active: 'default',

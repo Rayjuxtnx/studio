@@ -42,8 +42,8 @@ export default function AdminOverviewPage() {
                 subscriptions,
                 totalUsers: users.length,
                 pendingVerifications: users.filter(u => u.kyc?.status === 'pending').length,
-                reportedListings: 0, // Mock data
-                flaggedUsers: 0, // Mock data
+                reportedListings: 2, // Mock data
+                flaggedUsers: 1, // Mock data
             });
 
             setRecentSales(orders.slice(0, 5));
@@ -88,7 +88,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">KES {stats.totalRevenue.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">No data from last month</p>
+                        <p className="text-xs text-muted-foreground">+12.5% from last month</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -98,7 +98,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">KES {stats.subscriptions.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">No data from last month</p>
+                        <p className="text-xs text-muted-foreground">+5 from last month</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -108,7 +108,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">+{stats.totalUsers}</div>
-                        <p className="text-xs text-muted-foreground">Total users on the platform</p>
+                        <p className="text-xs text-muted-foreground">+10 from last month</p>
                     </CardContent>
                 </Card>
                 <Card>

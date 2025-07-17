@@ -10,7 +10,13 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 
-const mockTransactions: any[] = [];
+const mockTransactions = [
+    { id: 'txn1', userId: 'user_2', userName: 'Amina Diallo', type: 'Purchase', amount: -5000, method: 'VirtualPay', status: 'Completed' },
+    { id: 'txn2', userId: 'user_3', userName: 'Folake Adebayo', type: 'Top-up', amount: 10000, method: 'M-Pesa', status: 'Completed' },
+    { id: 'txn3', userId: 'user_4', userName: 'Zola Nkosi', type: 'Withdrawal', amount: -2000, method: 'Bank Transfer', status: 'Pending' },
+    { id: 'txn4', userId: 'user_5', userName: 'Olamide Bello', type: 'Purchase', amount: -1500, method: 'Card', status: 'Completed' },
+    { id: 'txn5', userId: 'user_3', userName: 'Folake Adebayo', type: 'Withdrawal', amount: -5000, method: 'PayPal', status: 'Failed' },
+];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   Completed: 'default',
@@ -68,8 +74,8 @@ export default function AdminPaymentsPage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 0</div>
-                    <p className="text-xs text-muted-foreground">No data yet</p>
+                    <div className="text-2xl font-bold">KES 1,250,500</div>
+                    <p className="text-xs text-muted-foreground">+5.2% from last month</p>
                 </CardContent>
             </Card>
              <Card>
@@ -78,8 +84,8 @@ export default function AdminPaymentsPage() {
                     <Clock className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 0</div>
-                    <p className="text-xs text-muted-foreground">0 pending requests</p>
+                    <div className="text-2xl font-bold">KES 2,000</div>
+                    <p className="text-xs text-muted-foreground">1 pending request</p>
                 </CardContent>
             </Card>
              <Card>
@@ -88,7 +94,7 @@ export default function AdminPaymentsPage() {
                     <CheckCircle className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 0</div>
+                    <div className="text-2xl font-bold">KES 87,300</div>
                     <p className="text-xs text-muted-foreground">This month</p>
                 </CardContent>
             </Card>
@@ -98,7 +104,7 @@ export default function AdminPaymentsPage() {
                     <Landmark className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">0</div>
+                    <div className="text-2xl font-bold">3</div>
                     <p className="text-xs text-muted-foreground">Requires admin attention</p>
                 </CardContent>
             </Card>
