@@ -111,7 +111,7 @@ export default function DashboardLayout({
     { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
     { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
     { href: '/dashboard/admin/analytics', label: 'Analytics', icon: BarChart },
-    { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+    { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },
   ];
 
   const accountMenuItems = (user?.role === 'buyer' || user?.role === 'admin')
