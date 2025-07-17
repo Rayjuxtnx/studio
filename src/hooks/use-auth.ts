@@ -94,7 +94,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
         if (newUser.role === 'admin') {
             router.push('/dashboard/admin/overview');
-        } else {
+        } else if (newUser.role === 'seller') {
+            router.push('/welcome/seller-category');
+        }
+        else {
             router.push('/welcome/profile');
         }
     } else { // Handle Login

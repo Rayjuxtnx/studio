@@ -67,6 +67,17 @@ export type Alliance = {
 }
 
 
+export type SellerCategory =
+  | 'Product Vendor'
+  | 'Real Estate Agent'
+  | 'Auto Dealer/Rental'
+  | 'Service Provider'
+  | 'Financial Provider'
+  | 'Logistic Agent'
+  | 'Hospitality Provider'
+  | 'Construction/Repair';
+
+
 export type User = {
   id:string;
   name: string;
@@ -90,6 +101,7 @@ export type User = {
     bankName?: string;
     bankAccountNumber?: string;
   };
+  sellerCategory?: SellerCategory;
   subscriptionEndDate?: string;
   loans?: UserLoan[];
   kyc?: {
