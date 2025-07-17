@@ -1,5 +1,8 @@
 
+'use client';
+
 import type { Metadata } from 'next';
+import { usePathname } from 'next/navigation';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
@@ -15,19 +18,24 @@ import { AppInitializer } from '@/components/app-initializer';
 import { OrdersProvider } from '@/hooks/use-orders';
 import { DataSaverProvider } from '@/hooks/use-data-saver';
 
-export const metadata: Metadata = {
-  title: 'Shop Za Africa - The African Digital City',
-  description: 'Your gateway to African commerce, services, and opportunities. Buy and sell goods, book services, hire talent, and connect across the continent.',
-};
+// export const metadata: Metadata = {
+//   title: 'Shop Za Africa - The African Digital City',
+//   description: 'Your gateway to African commerce, services, and opportunities. Buy and sell goods, book services, hire talent, and connect across the continent.',
+// };
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const isDashboard = pathname.startsWith('/dashboard');
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <title>Shop Za Africa - The African Digital City</title>
+        <meta name="description" content="Your gateway to African commerce, services, and opportunities. Buy and sell goods, book services, hire talent, and connect across the continent." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -51,9 +59,9 @@ export default function RootLayout({
                       <WishlistProvider>
                         <AppInitializer />
                         <div className="min-h-screen flex flex-col">
-                          <Header />
+                          {!isDashboard && <Header />}
                           <main className="flex-grow">{children}</main>
-                          <Footer />
+                          {!isDashboard && <Footer />}
                         </div>
                         <Toaster />
                         <LoadingOverlay />

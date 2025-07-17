@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock } from 'lucide-react';
+import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -17,6 +17,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
@@ -89,7 +97,13 @@ export default function AdminPage() {
     );
 
     const pendingVerifications = filteredUsers.filter(u => u.kyc?.status === 'pending');
-    const verifiedUsers = filteredUsers.filter(u => u.kyc?.status === 'verified');
+    const activeUsers = filteredUsers.filter(u => u.status === 'active');
+    
+    const stats = {
+        total: filteredUsers.length,
+        active: activeUsers.length,
+        pendingKyc: pendingVerifications.length,
+    }
 
     const UserTable = ({ users }: { users: User[] }) => (
         <Table>
@@ -142,29 +156,46 @@ export default function AdminPage() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right space-x-1">
-                                    <Button variant="ghost" size="icon" asChild>
-                                        <Link href={`/seller/${user.id}`}>
-                                            <Eye className="h-4 w-4" />
-                                        </Link>
-                                    </Button>
-                                    {user.kyc?.status === 'verified' ? (
-                                        <Button variant="ghost" size="icon" onClick={() => handleKycAction(user.id, 'rejected')}>
-                                            <ShieldOff className="h-4 w-4 text-orange-500" />
-                                        </Button>
-                                    ) : (
-                                        <Button variant="ghost" size="icon" onClick={() => handleKycAction(user.id, 'verified')} disabled={!user.kyc}>
-                                            <ShieldCheck className="h-4 w-4 text-green-500" />
-                                        </Button>
-                                    )}
-                                    {user.status === 'frozen' ? (
-                                        <Button variant="ghost" size="icon" onClick={() => handleFreezeAction(user.id, 'active')}>
-                                            <Unlock className="h-4 w-4 text-green-500" />
-                                        </Button>
-                                    ) : (
-                                        <Button variant="ghost" size="icon" onClick={() => handleFreezeAction(user.id, 'frozen')}>
-                                            <UserX className="h-4 w-4 text-destructive" />
-                                        </Button>
-                                    )}
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                                <span className="sr-only">Open menu</span>
+                                                <MoreHorizontal className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                            <DropdownMenuItem asChild>
+                                                <Link href={`/seller/${user.id}`}>
+                                                    <Eye className="mr-2 h-4 w-4" />
+                                                    View Profile
+                                                </Link>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            {user.kyc?.status === 'verified' ? (
+                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'rejected')}>
+                                                    <ShieldOff className="mr-2 h-4 w-4" />
+                                                    Revoke KYC
+                                                </DropdownMenuItem>
+                                            ) : (
+                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'verified')} disabled={!user.kyc || user.kyc.status === 'pending'}>
+                                                    <ShieldCheck className="mr-2 h-4 w-4" />
+                                                    Grant KYC
+                                                </DropdownMenuItem>
+                                            )}
+                                            {user.status === 'frozen' ? (
+                                                <DropdownMenuItem onClick={() => handleFreezeAction(user.id, 'active')}>
+                                                    <Unlock className="mr-2 h-4 w-4" />
+                                                    Unfreeze Account
+                                                </DropdownMenuItem>
+                                            ) : (
+                                                <DropdownMenuItem onClick={() => handleFreezeAction(user.id, 'frozen')}>
+                                                    <UserX className="mr-2 h-4 w-4" />
+                                                    Freeze Account
+                                                </DropdownMenuItem>
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </TableCell>
                             </TableRow>
                         )
@@ -181,26 +212,65 @@ export default function AdminPage() {
     );
 
   return (
-    <div className="space-y-8">
-      <h1 className="text-3xl font-bold font-headline flex items-center gap-3">
-        <Users className="h-8 w-8 text-primary" />
-        User Management
-      </h1>
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+            <h1 className="text-2xl font-bold font-headline">User Management</h1>
+            <p className="text-muted-foreground">Review, verify, and manage all user accounts on the platform.</p>
+        </div>
+         <Button>
+            <UserPlus className="mr-2 h-4 w-4" />
+            Add User
+        </Button>
+      </div>
+
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.total}</div>
+            <p className="text-xs text-muted-foreground">All registered accounts</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Users</CardTitle>
+            <UserCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.active}</div>
+            <p className="text-xs text-muted-foreground">{((stats.active / stats.total) * 100 || 0).toFixed(0)}% of total users</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending Verifications</CardTitle>
+            <FileCheck2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">+{stats.pendingKyc}</div>
+            <p className="text-xs text-muted-foreground">KYC requests awaiting review</p>
+          </CardContent>
+        </Card>
+      </div>
 
       <Card>
-        <CardHeader>
-            <CardTitle>Manage Platform Users</CardTitle>
-            <CardDescription>Review, verify, and manage all user accounts on the platform.</CardDescription>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
             <Tabs defaultValue="all">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-6">
                     <TabsList>
                         <TabsTrigger value="all">All Users</TabsTrigger>
-                        <TabsTrigger value="pending">Pending KYC</TabsTrigger>
-                        <TabsTrigger value="verified">Verified Users</TabsTrigger>
+                        <TabsTrigger value="pending">
+                            Pending KYC
+                            {pendingVerifications.length > 0 && 
+                                <Badge className="ml-2 bg-primary/20 text-primary">{pendingVerifications.length}</Badge>
+                            }
+                        </TabsTrigger>
                     </TabsList>
-                    <div className="w-full max-w-sm">
+                    <div className="w-full md:w-auto md:max-w-sm">
                         <Input 
                             placeholder="Search by name, email, or role..."
                             value={searchTerm}
@@ -208,10 +278,10 @@ export default function AdminPage() {
                         />
                     </div>
                 </div>
-                <TabsContent value="all" className="mt-4">
+                <TabsContent value="all" className="mt-0">
                     <UserTable users={filteredUsers} />
                 </TabsContent>
-                <TabsContent value="pending" className="mt-4">
+                <TabsContent value="pending" className="mt-0">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -231,7 +301,10 @@ export default function AdminPage() {
                                         <AvatarImage src={user.image} />
                                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
-                                    <span>{user.name}</span>
+                                    <div>
+                                        <p className="font-medium">{user.name}</p>
+                                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                                    </div>
                                 </TableCell>
                                 <TableCell className="uppercase">{user.kyc?.idType?.replace('_', ' ')}</TableCell>
                                 <TableCell>{user.kyc?.idNumber}</TableCell>
@@ -276,9 +349,6 @@ export default function AdminPage() {
                             )}
                         </TableBody>
                     </Table>
-                </TabsContent>
-                <TabsContent value="verified" className="mt-4">
-                     <UserTable users={verifiedUsers} />
                 </TabsContent>
             </Tabs>
         </CardContent>

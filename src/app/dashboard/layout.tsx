@@ -41,6 +41,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useLoading } from '@/hooks/use-loading';
+import { Header } from '@/components/layout/header';
 
 export default function DashboardLayout({
   children,
@@ -239,18 +240,7 @@ export default function DashboardLayout({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b">
-          <SidebarTrigger />
-           <div className="flex items-center gap-4">
-              <span className="text-sm capitalize">Welcome, {user?.name}!</span>
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.image} />
-                <AvatarFallback>
-                    {user?.name?.charAt(0) || <User className="h-4 w-4" />}
-                </AvatarFallback>
-            </Avatar>
-           </div>
-        </header>
+        <Header/>
         <div className="p-4 md:p-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
