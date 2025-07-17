@@ -11,27 +11,9 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 
-const topCategoriesData = [
-    { name: 'Fashion', views: 4890, color: 'hsl(var(--chart-1))' },
-    { name: 'Electronics', views: 4120, color: 'hsl(var(--chart-2))' },
-    { name: 'Home Decor', views: 3560, color: 'hsl(var(--chart-3))' },
-    { name: 'Groceries', views: 2890, color: 'hsl(var(--chart-4))' },
-    { name: 'Art', views: 1980, color: 'hsl(var(--chart-5))' },
-];
-
-const topKeywordsData = [
-    { keyword: 'kente scarf', searches: 1250 },
-    { keyword: 'ankara dress', searches: 980 },
-    { keyword: 'moroccan lamp', searches: 750 },
-    { keyword: 'shea butter', searches: 620 },
-    { keyword: 'beaded necklace', searches: 510 },
-];
-
-const topSellersData = [
-    { id: 'user_2', name: 'Adjoa Creations', image: 'https://placehold.co/100x100.png', sales: 125000, conversion: 12.5 },
-    { id: 'user_6', name: 'Marrakech Souk', image: 'https://placehold.co/100x100.png', sales: 98000, conversion: 10.2 },
-    { id: 'user_3', name: 'Yirgacheffe Gold', image: 'https://placehold.co/100x100.png', sales: 85000, conversion: 15.1 },
-];
+const topCategoriesData: any[] = [];
+const topKeywordsData: any[] = [];
+const topSellersData: any[] = [];
 
 const chartConfig = {
     views: { label: "Views" },
@@ -57,8 +39,8 @@ export default function AdminAnalyticsPage() {
                         <Percent className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">3.2%</div>
-                        <p className="text-xs text-muted-foreground">+1.1% from last month</p>
+                        <div className="text-2xl font-bold">0%</div>
+                        <p className="text-xs text-muted-foreground">No data yet</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -67,8 +49,8 @@ export default function AdminAnalyticsPage() {
                         <AreaChart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">45.8%</div>
-                        <p className="text-xs text-muted-foreground">-2.5% from last month (Improvement)</p>
+                        <div className="text-2xl font-bold">0%</div>
+                        <p className="text-xs text-muted-foreground">No data yet</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -77,8 +59,8 @@ export default function AdminAnalyticsPage() {
                         <MousePointerClick className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">4m 32s</div>
-                        <p className="text-xs text-muted-foreground">+12s from last month</p>
+                        <div className="text-2xl font-bold">0m 0s</div>
+                        <p className="text-xs text-muted-foreground">No data yet</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -87,7 +69,7 @@ export default function AdminAnalyticsPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">+1,284</div>
+                        <div className="text-2xl font-bold">+0</div>
                         <p className="text-xs text-muted-foreground">This month</p>
                     </CardContent>
                 </Card>
@@ -100,6 +82,7 @@ export default function AdminAnalyticsPage() {
                         <CardDescription>Most popular product and service categories by page views.</CardDescription>
                     </CardHeader>
                     <CardContent>
+                        {topCategoriesData.length > 0 ? (
                         <ChartContainer config={chartConfig} className="h-64 w-full">
                             <ResponsiveContainer>
                                 <BarChart data={topCategoriesData} layout="vertical" margin={{ left: 10, right: 10 }}>
@@ -111,6 +94,11 @@ export default function AdminAnalyticsPage() {
                                 </BarChart>
                             </ResponsiveContainer>
                         </ChartContainer>
+                        ) : (
+                            <div className="h-64 flex items-center justify-center text-muted-foreground">
+                                No category data yet.
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
 
@@ -128,12 +116,20 @@ export default function AdminAnalyticsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {topKeywordsData.map(item => (
+                                {topKeywordsData.length > 0 ? (
+                                    topKeywordsData.map(item => (
                                     <TableRow key={item.keyword}>
                                         <TableCell className="font-medium">{item.keyword}</TableCell>
                                         <TableCell className="text-right">{item.searches.toLocaleString()}</TableCell>
                                     </TableRow>
-                                ))}
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={2} className="h-24 text-center">
+                                            No search data yet.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </CardContent>
@@ -156,7 +152,8 @@ export default function AdminAnalyticsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {topSellersData.map(seller => (
+                                {topSellersData.length > 0 ? (
+                                    topSellersData.map(seller => (
                                     <TableRow key={seller.id}>
                                         <TableCell className="flex items-center gap-3">
                                             <Avatar>
@@ -168,7 +165,13 @@ export default function AdminAnalyticsPage() {
                                         <TableCell>KES {seller.sales.toLocaleString()}</TableCell>
                                         <TableCell>{seller.conversion}%</TableCell>
                                     </TableRow>
-                                ))}
+                                ))) : (
+                                     <TableRow>
+                                        <TableCell colSpan={3} className="h-24 text-center">
+                                            No seller data yet.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </CardContent>
@@ -183,33 +186,33 @@ export default function AdminAnalyticsPage() {
                         <div className="space-y-1">
                             <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><Search className="h-4 w-4" /> Product View</p>
-                                <p className="font-semibold">100%</p>
+                                <p className="font-semibold">0%</p>
                             </div>
-                            <Progress value={100} />
+                            <Progress value={0} />
                         </div>
                          <div className="pl-4 flex justify-center"><ArrowDown className="h-4 w-4 text-muted-foreground" /></div>
                         <div className="space-y-1">
                              <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><ShoppingCart className="h-4 w-4" /> Added to Cart</p>
-                                <p className="font-semibold">65%</p>
+                                <p className="font-semibold">0%</p>
                             </div>
-                            <Progress value={65} />
+                            <Progress value={0} />
                         </div>
                         <div className="pl-4 flex justify-center"><ArrowDown className="h-4 w-4 text-muted-foreground" /></div>
                         <div className="space-y-1">
                              <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><ArrowRight className="h-4 w-4" /> Started Checkout</p>
-                                <p className="font-semibold">35%</p>
+                                <p className="font-semibold">0%</p>
                             </div>
-                            <Progress value={35} />
+                            <Progress value={0} />
                         </div>
                          <div className="pl-4 flex justify-center"><ArrowDown className="h-4 w-4 text-muted-foreground" /></div>
                          <div className="space-y-1">
                              <div className="flex items-center justify-between text-sm">
                                 <p className="font-medium flex items-center gap-2"><TrendingUp className="h-4 w-4" /> Completed Purchase</p>
-                                <p className="font-semibold">32%</p>
+                                <p className="font-semibold">0%</p>
                             </div>
-                            <Progress value={32} />
+                            <Progress value={0} />
                         </div>
                     </CardContent>
                 </Card>

@@ -21,44 +21,7 @@ import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Image from 'next/image';
 
-const mockReports = [
-  {
-    id: 'report_1',
-    type: 'Listing',
-    targetId: 'prod_1',
-    targetName: 'Handwoven Kente Scarf',
-    targetImage: 'https://placehold.co/600x400.png',
-    reporterId: 'user_3',
-    reporterName: 'Yirgacheffe Gold',
-    reason: 'Misleading Description',
-    date: '2024-08-05T11:00:00Z',
-    status: 'Pending',
-  },
-  {
-    id: 'report_2',
-    type: 'User',
-    targetId: 'user_6',
-    targetName: 'Marrakech Souk',
-    targetImage: 'https://placehold.co/100x100.png',
-    reporterId: 'user_2',
-    reporterName: 'Adjoa Creations',
-    reason: 'Spamming',
-    date: '2024-08-04T18:20:00Z',
-    status: 'Pending',
-  },
-  {
-    id: 'report_3',
-    type: 'Message',
-    targetId: 'msg_xyz',
-    targetName: 'Conversation between user_A and user_B',
-    targetImage: '',
-    reporterId: 'user_A',
-    reporterName: 'Test User A',
-    reason: 'Harassment',
-    date: '2024-08-03T09:00:00Z',
-    status: 'Resolved',
-  },
-];
+const mockReports: any[] = [];
 
 const statusVariantMap: { [key: string]: 'secondary' | 'default' } = {
   Pending: 'secondary',

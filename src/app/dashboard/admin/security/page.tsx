@@ -12,16 +12,8 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 
-const mockLogs = [
-  { event: 'User Login', user: 'Adjoa Creations', ip: '192.168.1.1', time: '2 mins ago', device: 'Chrome on macOS' },
-  { event: 'Failed Login', user: 'guest_user', ip: '105.12.5.88', time: '5 mins ago', device: 'Safari on iOS' },
-  { event: 'Withdrawal Request', user: 'Yirgacheffe Gold', ip: '41.200.1.34', time: '1 hour ago', device: 'Android App' },
-  { event: 'Password Change', user: 'Marrakech Souk', ip: '132.45.6.7', time: '3 hours ago', device: 'Firefox on Windows' },
-];
-
-const mockBlockedIPs = [
-    { ip: '105.12.5.88', reason: 'Multiple failed logins', time: '5 mins ago' },
-];
+const mockLogs: any[] = [];
+const mockBlockedIPs: any[] = [];
 
 export default function AdminSecurityPage() {
     const { toast } = useToast();
@@ -69,7 +61,8 @@ export default function AdminSecurityPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {mockLogs.map((log, i) => (
+                            {mockLogs.length > 0 ? (
+                                mockLogs.map((log, i) => (
                                 <TableRow key={i}>
                                     <TableCell>
                                         <Badge variant={log.event === 'Failed Login' ? 'destructive' : 'secondary'}>
@@ -88,7 +81,12 @@ export default function AdminSecurityPage() {
                                      </TableCell>
                                     <TableCell className="text-right text-xs text-muted-foreground">{log.time}</TableCell>
                                 </TableRow>
-                            ))}
+                            ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="h-24 text-center">No access logs found.</TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </CardContent>
@@ -116,13 +114,18 @@ export default function AdminSecurityPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {mockBlockedIPs.map((log, i) => (
+                                {mockBlockedIPs.length > 0 ? (
+                                    mockBlockedIPs.map((log, i) => (
                                     <TableRow key={i}>
                                         <TableCell className="font-mono">{log.ip}</TableCell>
                                         <TableCell>{log.reason}</TableCell>
                                         <TableCell>{log.time}</TableCell>
                                     </TableRow>
-                                ))}
+                                ))) : (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="h-24 text-center">No IPs are currently blocked.</TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                      </div>

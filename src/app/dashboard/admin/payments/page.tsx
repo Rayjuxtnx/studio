@@ -10,48 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 
-const mockTransactions = [
-  {
-    id: 'txn_1',
-    userName: 'Adjoa Creations',
-    userId: 'user_2',
-    type: 'Top-up',
-    method: 'M-Pesa',
-    amount: 5000,
-    status: 'Completed',
-    date: '2024-08-05T10:00:00Z',
-  },
-  {
-    id: 'txn_2',
-    userName: 'Yirgacheffe Gold',
-    userId: 'user_3',
-    type: 'Withdrawal',
-    method: 'PayPal',
-    amount: -15000,
-    status: 'Pending',
-    date: '2024-08-05T09:30:00Z',
-  },
-   {
-    id: 'txn_3',
-    userName: 'Marrakech Souk',
-    userId: 'user_6',
-    type: 'Purchase',
-    method: 'VirtualPay',
-    amount: -3500,
-    status: 'Completed',
-    date: '2024-08-04T15:10:00Z',
-  },
-  {
-    id: 'txn_4',
-    userName: 'Amina Diallo',
-    userId: 'user_4',
-    type: 'Withdrawal',
-    method: 'Bank Transfer',
-    amount: -25000,
-    status: 'Pending',
-    date: '2024-08-04T11:00:00Z',
-  },
-];
+const mockTransactions: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   Completed: 'default',
@@ -109,8 +68,8 @@ export default function AdminPaymentsPage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 1,250,000</div>
-                    <p className="text-xs text-muted-foreground">+5.2% from last month</p>
+                    <div className="text-2xl font-bold">KES 0</div>
+                    <p className="text-xs text-muted-foreground">No data yet</p>
                 </CardContent>
             </Card>
              <Card>
@@ -119,8 +78,8 @@ export default function AdminPaymentsPage() {
                     <Clock className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 40,000</div>
-                    <p className="text-xs text-muted-foreground">2 pending requests</p>
+                    <div className="text-2xl font-bold">KES 0</div>
+                    <p className="text-xs text-muted-foreground">0 pending requests</p>
                 </CardContent>
             </Card>
              <Card>
@@ -129,7 +88,7 @@ export default function AdminPaymentsPage() {
                     <CheckCircle className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 870,500</div>
+                    <div className="text-2xl font-bold">KES 0</div>
                     <p className="text-xs text-muted-foreground">This month</p>
                 </CardContent>
             </Card>
@@ -139,7 +98,7 @@ export default function AdminPaymentsPage() {
                     <Landmark className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">3</div>
+                    <div className="text-2xl font-bold">0</div>
                     <p className="text-xs text-muted-foreground">Requires admin attention</p>
                 </CardContent>
             </Card>
@@ -216,7 +175,7 @@ export default function AdminPaymentsPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} className="h-24 text-center">
-                    No transactions match your search criteria.
+                    No transactions found.
                   </TableCell>
                 </TableRow>
               )}

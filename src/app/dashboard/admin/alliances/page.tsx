@@ -27,35 +27,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-const mockAlliances = [
-  {
-    id: 'alliance_1',
-    name: 'Nairobi Art Collective',
-    image: 'https://placehold.co/100x100.png',
-    members: 12,
-    founderName: 'Adjoa Creations',
-    founderId: 'user_2',
-    status: 'Active'
-  },
-  {
-    id: 'alliance_2',
-    name: 'East African Leather Artisans',
-    image: 'https://placehold.co/100x100.png',
-    members: 25,
-    founderName: 'Marrakech Souk',
-    founderId: 'user_6',
-    status: 'Active'
-  },
-   {
-    id: 'alliance_3',
-    name: 'Ghanaian Weavers Guild',
-    image: 'https://placehold.co/100x100.png',
-    members: 42,
-    founderName: 'Adjoa Creations',
-    founderId: 'user_2',
-    status: 'Pending Approval'
-  },
-];
+const mockAlliances: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'Active': 'default',
@@ -178,7 +150,7 @@ export default function AdminAlliancesPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center">
-                    No alliances match your search criteria.
+                    No alliances found.
                   </TableCell>
                 </TableRow>
               )}

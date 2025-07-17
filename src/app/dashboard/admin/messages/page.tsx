@@ -21,53 +21,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-const mockConversations = [
-    {
-        id: 'conv_1',
-        participant: {
-            id: 'user_2',
-            name: 'Adjoa Creations',
-            image: 'https://placehold.co/100x100.png',
-        },
-        lastMessage: {
-            id: 'msg_1_2',
-            senderId: 'user_2',
-            text: 'Sounds great! I can offer a 10% discount for a bulk order of 20 or more scarves.',
-            timestamp: '2024-08-01T10:05:00Z',
-        },
-        status: 'active'
-    },
-    {
-        id: 'conv_2',
-        participant: {
-            id: 'user_3',
-            name: 'Yirgacheffe Gold',
-            image: 'https://placehold.co/100x100.png',
-        },
-        lastMessage: {
-            id: 'msg_2_1',
-            senderId: 'current_user',
-            text: 'I found a discrepancy in the invoice, please review.',
-            timestamp: '2024-08-01T09:30:00Z',
-        },
-        status: 'flagged'
-    }
-];
-
-const mockMessages = {
-    'conv_1': [
-        { id: 'msg_1_1', senderId: 'current_user', text: 'Hi Adjoa, I am interested in placing a bulk order for your Kente scarves. Can we discuss a wholesale price?', timestamp: '2024-08-01T10:00:00Z' },
-        { id: 'msg_1_2', senderId: 'user_2', text: 'Sounds great! I can offer a 10% discount for a bulk order of 20 or more scarves.', timestamp: '2024-08-01T10:05:00Z' },
-    ],
-    'conv_2': [
-         { id: 'msg_2_1', senderId: 'current_user', text: 'Okay, I will get back to you by the end of the day.', timestamp: '2024-08-01T09:30:00Z' },
-         { id: 'msg_2_2', senderId: 'user_3', text: 'I found a discrepancy in the invoice, please review.', timestamp: '2024-08-01T09:30:00Z' },
-    ],
-};
+const mockConversations: any[] = [];
+const mockMessages: { [key: string]: any[] } = {};
 
 
 export default function AdminMessagesPage() {
-    const [selectedConversation, setSelectedConversation] = React.useState(mockConversations[0]);
+    const [selectedConversation, setSelectedConversation] = React.useState<any>(null);
     const { toast } = useToast();
     
     const handleModerationAction = (action: string) => {
@@ -97,12 +56,12 @@ export default function AdminMessagesPage() {
                         </div>
                     </div>
                     <ScrollArea>
-                        {mockConversations.map(conv => (
+                        {mockConversations.length > 0 ? mockConversations.map(conv => (
                             <div
                                 key={conv.id}
                                 className={cn(
                                     "p-4 flex items-start gap-4 cursor-pointer hover:bg-muted/50",
-                                    selectedConversation.id === conv.id && "bg-muted"
+                                    selectedConversation?.id === conv.id && "bg-muted"
                                 )}
                                 onClick={() => setSelectedConversation(conv)}
                             >
@@ -118,7 +77,9 @@ export default function AdminMessagesPage() {
                                     <p className="text-sm text-muted-foreground truncate">{conv.lastMessage.text}</p>
                                 </div>
                             </div>
-                        ))}
+                        )) : (
+                            <div className="p-4 text-center text-sm text-muted-foreground">No conversations.</div>
+                        )}
                     </ScrollArea>
                 </div>
 

@@ -42,8 +42,8 @@ export default function AdminOverviewPage() {
                 subscriptions,
                 totalUsers: users.length,
                 pendingVerifications: users.filter(u => u.kyc?.status === 'pending').length,
-                reportedListings: 3, // Mock data
-                flaggedUsers: 1, // Mock data
+                reportedListings: 0, // Mock data
+                flaggedUsers: 0, // Mock data
             });
 
             setRecentSales(orders.slice(0, 5));
@@ -88,7 +88,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">KES {stats.totalRevenue.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+                        <p className="text-xs text-muted-foreground">No data from last month</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -98,7 +98,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">KES {stats.subscriptions.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">+19% from last month</p>
+                        <p className="text-xs text-muted-foreground">No data from last month</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -108,7 +108,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">+{stats.totalUsers}</div>
-                        <p className="text-xs text-muted-foreground">+180.1% from last month</p>
+                        <p className="text-xs text-muted-foreground">Total users on the platform</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -198,7 +198,7 @@ export default function AdminOverviewPage() {
                         </Button>
                     </CardHeader>
                     <CardContent className="grid gap-8">
-                        {recentUsers.map(user => (
+                        {recentUsers.length > 0 ? recentUsers.map(user => (
                              <div key={user.id} className="flex items-center gap-4">
                                 <Avatar className="hidden h-9 w-9 sm:flex">
                                     <AvatarImage src={user.image} alt={user.name} />
@@ -212,7 +212,9 @@ export default function AdminOverviewPage() {
                                      <Badge variant={user.role === 'seller' ? 'default' : 'secondary'}>{user.role}</Badge>
                                 </div>
                             </div>
-                        ))}
+                        )) : (
+                            <div className="text-center text-sm text-muted-foreground">No recent signups.</div>
+                        )}
                     </CardContent>
                 </Card>
             </div>
@@ -233,7 +235,7 @@ export default function AdminOverviewPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                             {recentSales.map(order => (
+                             {recentSales.length > 0 ? recentSales.map(order => (
                                 <TableRow key={order.id}>
                                     <TableCell>
                                         <div className="font-medium">{order.buyerName}</div>
@@ -252,7 +254,11 @@ export default function AdminOverviewPage() {
                                     </TableCell>
                                     <TableCell className="text-right">KES {order.subtotal.toLocaleString()}</TableCell>
                                 </TableRow>
-                            ))}
+                            )) : (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="h-24 text-center">No recent orders.</TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </CardContent>

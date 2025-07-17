@@ -1,6 +1,7 @@
 import { type User } from '@/lib/types';
 import { subDays, addDays } from 'date-fns';
 
+// It is recommended to have at least one super_admin user to be able to log in.
 export const mockUsers: User[] = [
     {
         id: 'user_1',
@@ -12,98 +13,5 @@ export const mockUsers: User[] = [
         walletBalance: 15000,
         virtualAccountNumber: "123456789012",
         loginAttempts: 0,
-    },
-    {
-        id: 'user_2',
-        name: 'Adjoa Creations',
-        email: 'adjoa.creations@example.com',
-        role: 'seller',
-        status: 'active',
-        image: 'https://placehold.co/100x100.png',
-        walletBalance: 75000,
-        virtualAccountNumber: "234567890123",
-        subscriptionEndDate: addDays(new Date(), 25).toISOString(),
-        kyc: {
-            idType: 'national_id',
-            idNumber: '12345678',
-            documentUrl: 'https://placehold.co/600x400.png',
-            status: 'verified',
-        },
-        loginAttempts: 0,
-    },
-    {
-        id: 'user_3',
-        name: 'Yirgacheffe Gold',
-        email: 'yirgacheffe.gold@example.com',
-        role: 'seller',
-        status: 'active',
-        image: 'https://placehold.co/100x100.png',
-        walletBalance: 22000,
-        virtualAccountNumber: "345678901234",
-        subscriptionEndDate: subDays(new Date(), 5).toISOString(), // Expired subscription
-        loginAttempts: 0,
-    },
-    {
-        id: 'user_4',
-        name: 'Amina Diallo',
-        email: 'amina.diallo@example.com',
-        role: 'kyc_verifier',
-        status: 'active',
-        image: 'https://placehold.co/100x100.png',
-        walletBalance: 5000,
-        virtualAccountNumber: "456789012345",
-        loginAttempts: 0,
-    },
-    {
-        id: 'user_5',
-        name: 'Folake Adebayo',
-        email: 'folake.adebayo@example.com',
-        role: 'seller',
-        status: 'active',
-        image: 'https://placehold.co/100x100.png',
-        walletBalance: 1200,
-        virtualAccountNumber: "567890123456",
-        subscriptionEndDate: addDays(new Date(), 15).toISOString(),
-        kyc: {
-            idType: 'passport',
-            idNumber: 'A12345678',
-            documentUrl: 'https://placehold.co/600x400.png',
-            status: 'pending',
-        },
-        loginAttempts: 0,
-    },
-    {
-        id: 'user_6',
-        name: 'Marrakech Souk',
-        email: 'marrakech.souk@example.com',
-        role: 'seller',
-        status: 'frozen',
-        image: 'https://placehold.co/100x100.png',
-        walletBalance: 0,
-        virtualAccountNumber: "678901234567",
-        subscriptionEndDate: addDays(new Date(), 90).toISOString(),
-        kyc: {
-            status: 'unverified',
-        },
-        loginAttempts: 0,
-    },
-     {
-        id: 'user_7',
-        name: 'John Doe',
-        email: 'john.doe@example.com',
-        role: 'buyer',
-        status: 'active',
-        image: '',
-        walletBalance: 10000,
-        virtualAccountNumber: "789012345678",
-        loginAttempts: 0,
-        loans: [
-            {
-                orderId: 'ORD-L01',
-                amount: 5000,
-                dueDate: addDays(new Date(), 10).toISOString(),
-                status: 'unpaid',
-            },
-        ],
     },
 ];
