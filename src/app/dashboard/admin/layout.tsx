@@ -102,7 +102,6 @@ export default function AdminLayout({
         <Sidebar>
             <SidebarHeader><Logo /></SidebarHeader>
             <SidebarContent>
-                <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Admin Panel</p>
                 <SidebarMenu>
                 {adminMenuItems.map((item) => (
                     <SidebarMenuItem key={item.href}>
