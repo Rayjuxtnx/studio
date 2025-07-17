@@ -103,6 +103,8 @@ export default function DashboardLayout({
     { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
     { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
+    { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
+    { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
     { href: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
 
