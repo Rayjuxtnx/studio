@@ -93,7 +93,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         localStorage.setItem('currentUser', JSON.stringify(newUser));
         
         if (newUser.role === 'admin') {
-            router.push('/dashboard/admin');
+            router.push('/dashboard/admin/overview');
         } else {
             router.push('/welcome/profile');
         }
@@ -169,7 +169,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUsersInStorage(updatedUsers);
         
         if (finalUser.role === 'admin') {
-             router.push('/dashboard/admin');
+             router.push('/dashboard/admin/overview');
         } else {
             router.push('/dashboard');
         }
