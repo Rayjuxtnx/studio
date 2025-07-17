@@ -66,15 +66,13 @@ export type Alliance = {
     members: AllianceMember[];
 }
 
-export type SellerCategory = 'Product Vendor' | 'Real Estate Agent' | 'Auto Dealer/Rental' | 'Service Provider' | 'Financial Provider' | 'Logistic Agent' | 'Hospitality Provider' | 'Construction/Repair';
-
 
 export type User = {
   id:string;
   name: string;
   email: string;
   role: 'buyer' | 'seller' | 'affiliate' | 'shylock' | 'admin';
-  status?: 'active' | 'frozen';
+  status: 'active' | 'frozen';
   image?: string;
   mobileNumber?: string;
   walletBalance?: number;
