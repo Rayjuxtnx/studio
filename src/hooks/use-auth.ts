@@ -31,6 +31,11 @@ const setUsersInStorage = (users: User[]) => {
     if (typeof window === 'undefined') return;
     try {
         localStorage.setItem('users', JSON.stringify(users));
+        // Dispatch a storage event to notify other tabs
+        window.dispatchEvent(new StorageEvent('storage', {
+            key: 'users',
+            newValue: JSON.stringify(users),
+        }));
     } catch (error) {
         console.warn('Error writing users to localStorage', error);
     }
@@ -43,19 +48,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    try {
-      const storedAuth = localStorage.getItem('isLoggedIn');
-      const storedUser = localStorage.getItem('currentUser');
-      if (storedAuth === 'true' && storedUser) {
-        const userObject = JSON.parse(storedUser);
-         if (userObject.email) {
-            setIsLoggedIn(true);
-            setUser(userObject);
-         }
+    const checkUser = () => {
+        try {
+            const storedAuth = localStorage.getItem('isLoggedIn');
+            const storedUser = localStorage.getItem('currentUser');
+            if (storedAuth === 'true' && storedUser) {
+                const userObject = JSON.parse(storedUser);
+                if (userObject.email) {
+                    setIsLoggedIn(true);
+                    setUser(userObject);
+                }
+            } else {
+                setIsLoggedIn(false);
+                setUser(null);
+            }
+        } catch (error) {
+            // Silently fail on localStorage access error (e.g., in private browsing)
+        }
+    };
+    
+    checkUser();
+    
+    // Listen for storage changes from other tabs
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'isLoggedIn' || event.key === 'currentUser' || event.key === 'users') {
+        checkUser();
       }
-    } catch (error) {
-        // Silently fail on localStorage access error (e.g., in private browsing)
-    }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+
   }, []);
 
   const login = (userData: { email: string; name?: string; role?: UserRole }, isNewUser: boolean = false) => {
@@ -68,7 +94,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        const isAdminSignup = userData.role?.includes('_admin');
+        const isAdminSignup = userData.role?.includes('_admin') || userData.role?.includes('verifier');
         if (!isAdminSignup && (!userData.name || !userData.role)) {
              toast({ title: 'Sign Up Failed', description: 'Missing name or role for new user.', variant: 'destructive' });
              return;
@@ -170,7 +196,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const updatedUsers = users.map(u => u.id === finalUser.id ? finalUser : u);
         setUsersInStorage(updatedUsers);
         
-        if (finalUser.role.includes('_admin')) {
+        const isAdmin = finalUser.role.includes('admin') || finalUser.role.includes('verifier');
+        if (isAdmin) {
              router.push('/dashboard/admin/overview');
         } else {
             router.push('/dashboard');

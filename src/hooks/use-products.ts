@@ -3,7 +3,6 @@
 
 import * as React from 'react';
 import type { Product } from '@/lib/types';
-import { mockProducts } from '@/lib/products';
 
 type ProductsState = {
   products: Product[];
@@ -18,7 +17,6 @@ const getInitialState = (): Product[] => {
   }
   try {
     const item = window.localStorage.getItem('products');
-    // If localStorage is empty, initialize with an empty array
     return item ? JSON.parse(item) : [];
   } catch (error) {
     console.warn('Error reading products from localStorage', error);
@@ -30,8 +28,26 @@ export const ProductsProvider = ({ children }: { children: React.ReactNode }) =>
   const [products, setProducts] = React.useState<Product[]>(getInitialState);
 
   React.useEffect(() => {
+    // This effect listens for changes in localStorage from other tabs/windows
+    const handleStorageChange = (event: StorageEvent) => {
+        if (event.key === 'products') {
+            setProducts(getInitialState());
+        }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+  React.useEffect(() => {
     try {
-      window.localStorage.setItem('products', JSON.stringify(products));
+      const existingData = localStorage.getItem('products');
+      if (JSON.stringify(products) !== existingData) {
+        localStorage.setItem('products', JSON.stringify(products));
+      }
     } catch (error) {
       console.warn('Error writing products to localStorage', error);
     }
