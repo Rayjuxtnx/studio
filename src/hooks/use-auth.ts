@@ -139,7 +139,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        const isAdminSignup = userData.role?.includes('admin');
+        const isAdminSignup = userData.role?.includes('super_admin');
         if (isAdminSignup) {
              toast({ title: 'Sign Up Failed', description: 'Cannot create admin accounts from this form.', variant: 'destructive' });
              return;
