@@ -94,14 +94,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem('isLoggedIn', 'true');
     localStorage.setItem('currentUser', JSON.stringify(userToLogin));
     
-    // 3. Update the master user list in storage
-    const users = getUsersFromStorage();
-    const userExists = users.some(u => u.id === userToLogin.id);
-    if(userExists) {
-        const updatedUsers = users.map(u => u.id === userToLogin.id ? userToLogin : u);
-        setUsersInStorage(updatedUsers);
-    } else {
-        setUsersInStorage([...users, userToLogin]);
+    // 3. Update the master user list in storage IF it's not a generic admin user
+    if (userToLogin.id !== 'admin_session') {
+      const users = getUsersFromStorage();
+      const userExists = users.some(u => u.id === userToLogin.id);
+      if(userExists) {
+          const updatedUsers = users.map(u => u.id === userToLogin.id ? userToLogin : u);
+          setUsersInStorage(updatedUsers);
+      } else {
+          setUsersInStorage([...users, userToLogin]);
+      }
     }
     
     // 4. Redirect
@@ -119,10 +121,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const loginWithPasskey = (passkey: string) => {
-    const users = getUsersFromStorage();
-    const adminUser = users.find(u => u.role === 'super_admin');
+    const ADMIN_PASSKEY = "245224";
 
-    if (adminUser && adminUser.passkey === passkey) {
+    if (passkey === ADMIN_PASSKEY) {
+        const adminUser: User = {
+            id: 'admin_session', // Use a temporary ID for the session
+            name: 'Admin',
+            email: 'admin@platform.com',
+            role: 'super_admin',
+            status: 'active',
+        };
         performLogin(adminUser);
     } else {
         toast({ title: 'Login Failed', description: 'Invalid passkey.', variant: 'destructive' });
@@ -243,6 +251,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         localStorage.setItem('currentUser', JSON.stringify(updatedUser));
         
+        // Don't update the master users list if it's a generic admin session
+        if (user.id === 'admin_session') return;
+
         const users = getUsersFromStorage();
         const userIndex = users.findIndex(u => u.id === updatedUser.id);
         if (userIndex > -1) {

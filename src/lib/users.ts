@@ -8,7 +8,6 @@ export const mockUsers: User[] = [
         name: 'Admin User',
         email: 'admin@example.com',
         role: 'super_admin',
-        passkey: '245224',
         status: 'active',
         image: 'https://placehold.co/100x100.png',
         walletBalance: 0,
