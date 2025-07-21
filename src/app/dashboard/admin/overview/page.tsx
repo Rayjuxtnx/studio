@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Activity, CreditCard, DollarSign, Users, MoreHorizontal, ArrowUpRight, ShieldAlert } from 'lucide-react';
+import { Activity, CreditCard, DollarSign, Users, ArrowUpRight, ShieldAlert } from 'lucide-react';
 import type { User, Order } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
@@ -42,12 +42,12 @@ export default function AdminOverviewPage() {
                 subscriptions,
                 totalUsers: users.length,
                 pendingVerifications: users.filter(u => u.kyc?.status === 'pending').length,
-                reportedListings: 2, // Mock data
-                flaggedUsers: 1, // Mock data
+                reportedListings: 0, // Mock data for now, will be implemented later
+                flaggedUsers: 0, // Mock data for now, will be implemented later
             });
 
             setRecentSales(orders.slice(0, 5));
-            setRecentUsers(users.slice(0, 5));
+            setRecentUsers(users.slice(-5).reverse());
 
             const weeklySales = Array.from({ length: 7 }).map((_, i) => {
                 const date = new Date();
@@ -88,7 +88,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">KES {stats.totalRevenue.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">+12.5% from last month</p>
+                        <p className="text-xs text-muted-foreground">+0% from last month</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -98,7 +98,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">KES {stats.subscriptions.toLocaleString()}</div>
-                        <p className="text-xs text-muted-foreground">+5 from last month</p>
+                        <p className="text-xs text-muted-foreground">+0 from last month</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -108,7 +108,7 @@ export default function AdminOverviewPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">+{stats.totalUsers}</div>
-                        <p className="text-xs text-muted-foreground">+10 from last month</p>
+                        <p className="text-xs text-muted-foreground">+0 from last month</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -128,24 +128,36 @@ export default function AdminOverviewPage() {
                     <CardDescription>Urgent items requiring your attention.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 md:grid-cols-2">
-                    <Alert variant="destructive">
+                     <Alert variant="destructive">
                         <ShieldAlert className="h-4 w-4" />
                         <AlertTitle>Reported Listings</AlertTitle>
                         <AlertDescription>
-                            <span className="font-bold">{stats.reportedListings}</span> listings have been reported by users.
-                            <Button asChild variant="link" className="p-0 h-auto ml-2">
-                                <Link href="/dashboard/admin/reports">Review Now</Link>
-                            </Button>
+                            {stats.reportedListings > 0 ? (
+                                <>
+                                <span className="font-bold">{stats.reportedListings}</span> listings have been reported by users.
+                                <Button asChild variant="link" className="p-0 h-auto ml-2">
+                                    <Link href="/dashboard/admin/reports">Review Now</Link>
+                                </Button>
+                                </>
+                            ) : (
+                                "No new reported listings."
+                            )}
                         </AlertDescription>
                     </Alert>
                     <Alert>
                         <ShieldAlert className="h-4 w-4" />
                         <AlertTitle>Flagged Users</AlertTitle>
                         <AlertDescription>
-                            <span className="font-bold">{stats.flaggedUsers}</span> users have been flagged for suspicious activity.
-                            <Button asChild variant="link" className="p-0 h-auto ml-2">
-                                <Link href="/dashboard/admin/users">Investigate</Link>
-                            </Button>
+                             {stats.flaggedUsers > 0 ? (
+                                <>
+                                <span className="font-bold">{stats.flaggedUsers}</span> users have been flagged for suspicious activity.
+                                <Button asChild variant="link" className="p-0 h-auto ml-2">
+                                    <Link href="/dashboard/admin/users">Investigate</Link>
+                                </Button>
+                                </>
+                            ) : (
+                                "No newly flagged users."
+                            )}
                         </AlertDescription>
                     </Alert>
                 </CardContent>
@@ -266,3 +278,5 @@ export default function AdminOverviewPage() {
         </main>
     )
 }
+
+    
