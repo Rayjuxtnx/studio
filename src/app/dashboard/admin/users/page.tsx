@@ -37,6 +37,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { isAfter } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 export default function AdminUsersPage() {
     const { toast } = useToast();
@@ -107,7 +109,7 @@ export default function AdminUsersPage() {
         };
         
         const updatedUsers = [...usersFromStorage, newUser];
-        setAllUsers(updatedUsers);
+        setAllUsers(updatedUsers.filter(u => u.role !== 'admin'));
         persistUsers(updatedUsers);
 
         toast({ title: "User Created!", description: `${newUser.name} has been added to the system.` });
@@ -182,7 +184,7 @@ export default function AdminUsersPage() {
             };
             updateUserInStateAndStorage(updatedUser);
             toast({
-                title: `User Account ${newStatus}`,
+                title: `User Account ${newStatus === 'frozen' ? 'Frozen' : 'Unfrozen'}`,
                 description: `${user.name}'s account has been ${newStatus}.`,
             });
         }
@@ -280,7 +282,7 @@ export default function AdminUsersPage() {
                                                     Revoke KYC
                                                 </DropdownMenuItem>
                                             ) : (
-                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'verified')} disabled={!user.kyc || user.kyc.status === 'pending'}>
+                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'verified')} disabled={!user.kyc || user.kyc.status !== 'pending'}>
                                                     <ShieldCheck className="mr-2 h-4 w-4" />
                                                     Grant KYC
                                                 </DropdownMenuItem>
@@ -297,10 +299,35 @@ export default function AdminUsersPage() {
                                                 </DropdownMenuItem>
                                             )}
                                             <DropdownMenuSeparator />
-                                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteUser(user.id)}>
-                                                <Trash2 className="mr-2 h-4 w-4" />
-                                                Delete User
-                                            </DropdownMenuItem>
+                                             <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <DropdownMenuItem
+                                                        className="text-destructive"
+                                                        onSelect={(e) => e.preventDefault()}
+                                                    >
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        Delete User
+                                                    </DropdownMenuItem>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete the user account for
+                                                            <span className="font-semibold"> {user.name}</span> and remove their data from our servers.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction
+                                                            className="bg-destructive hover:bg-destructive/90"
+                                                            onClick={() => handleDeleteUser(user.id)}
+                                                        >
+                                                            Yes, delete user
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>

@@ -7,7 +7,7 @@ import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare, CheckCircle } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare, CheckCircle, Building } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -30,7 +30,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         const foundSeller = users.find(u => u.id === sellerId);
         setSeller(foundSeller || null);
 
-        const filteredProducts = products.filter(p => p.sellerId === sellerId);
+        const filteredProducts = products.filter(p => p.sellerId === sellerId && p.status === 'Active');
         setSellerProducts(filteredProducts);
       } catch (e) {
         console.error("Failed to parse data from localStorage", e);
@@ -52,6 +52,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
             <div className="flex flex-col items-center gap-4 mb-12">
                 <Skeleton className="h-32 w-32 rounded-full" />
                 <Skeleton className="h-10 w-48" />
+                <Skeleton className="h-6 w-64" />
                 <Skeleton className="h-10 w-32" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -85,7 +86,9 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
     );
   }
 
-  const isVerified = seller.kyc?.status === 'verified';
+  const isFullyVerified = seller.kyc?.status === 'verified' && seller.kyc?.businessStatus === 'verified';
+  const hasBusinessInfo = seller.kyc?.businessName && seller.kyc?.businessLocation;
+
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -98,13 +101,25 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         </Avatar>
         <div className="flex items-center gap-3">
             <h1 className="text-4xl font-bold font-headline">{seller.name}</h1>
-            {isVerified && (
+            {isFullyVerified && (
                 <Badge className="bg-green-100 text-green-800 text-sm py-1 px-3 gap-2">
                     <CheckCircle className="h-4 w-4" />
-                    Verified Seller
+                    Verified
                 </Badge>
             )}
         </div>
+        {hasBusinessInfo && (
+            <div className="flex items-center gap-4 text-muted-foreground">
+                <div className="flex items-center gap-2">
+                    <Building className="h-4 w-4" />
+                    <span>{seller.kyc?.businessName}</span>
+                </div>
+                <span>•</span>
+                 <div className="flex items-center gap-2">
+                    <span>{seller.kyc?.businessLocation}</span>
+                </div>
+            </div>
+        )}
         <p className="text-muted-foreground max-w-xl">
             Explore all products from {seller.name}. More details and seller reviews coming soon.
         </p>
@@ -128,7 +143,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
             <div className="text-center py-16 border-2 border-dashed rounded-lg">
                 <Store className="mx-auto h-16 w-16 text-muted-foreground" />
                 <h3 className="mt-4 text-xl font-semibold">No Products Yet</h3>
-                <p className="mt-1 text-muted-foreground">{seller.name} hasn't listed any products yet.</p>
+                <p className="mt-1 text-muted-foreground">{seller.name} hasn't listed any active products yet.</p>
             </div>
         )}
       </main>

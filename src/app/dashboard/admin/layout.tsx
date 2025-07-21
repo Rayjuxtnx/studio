@@ -35,6 +35,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useLoading } from '@/hooks/use-loading';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 export default function AdminLayout({
@@ -80,9 +81,14 @@ export default function AdminLayout({
   if (user?.role !== 'admin') {
     // This is a fallback, but the main layout should prevent non-admins from even reaching here.
     return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold text-destructive">Access Denied</h1>
-            <p className="text-muted-foreground">You do not have permission to view this page.</p>
+        <div className="flex h-screen w-full items-center justify-center p-8">
+            <Alert variant="destructive" className="max-w-md">
+                <ShieldAlert className="h-4 w-4" />
+                <AlertTitle>Access Denied</AlertTitle>
+                <AlertDescription>
+                    You do not have the necessary permissions to view this page. Please log in as an administrator.
+                </AlertDescription>
+            </Alert>
         </div>
     );
   }
