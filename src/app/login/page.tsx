@@ -11,11 +11,25 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useDataSaver } from '@/hooks/use-data-saver';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithPasskey } = useAuth();
   const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
+  const [adminPasskey, setAdminPasskey] = React.useState('');
+  const [isPasskeyDialogOpen, setIsPasskeyDialogOpen] = React.useState(false);
+
   const { isDataSaver } = useDataSaver();
   const [isMounted, setIsMounted] = React.useState(false);
 
@@ -25,11 +39,12 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    login({ email }, false);
+    login({ email, password }, false);
   };
   
-  const handleAdminLogin = () => {
-    login({ email: 'admin@example.com' }, false);
+  const handleAdminPasskeyLogin = () => {
+    loginWithPasskey(adminPasskey);
+    setIsPasskeyDialogOpen(false); // Close dialog on attempt
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
@@ -77,7 +92,14 @@ export default function LoginPage() {
                 </Link>
               </div>
               <div className="relative">
-                <Input id="password" type={showPassword ? 'text' : 'password'} required defaultValue="password" placeholder="Enter your password" className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary" />
+                <Input 
+                  id="password" 
+                  type={showPassword ? 'text' : 'password'} 
+                  required 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password" 
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary" />
                 <Button
                   type="button"
                   variant="ghost"
@@ -101,9 +123,47 @@ export default function LoginPage() {
             <Separator className="flex-1 bg-white/20" />
           </div>
 
-          <Button variant="secondary" className="w-full bg-secondary/80 text-secondary-foreground hover:bg-secondary" onClick={handleAdminLogin}>
-            Login as Super Admin
-          </Button>
+          <Dialog open={isPasskeyDialogOpen} onOpenChange={setIsPasskeyDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="secondary" className="w-full bg-secondary/80 text-secondary-foreground hover:bg-secondary">
+                Admin Login
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Admin Access</DialogTitle>
+                <DialogDescription>
+                  Enter your 6-digit passkey to access the admin dashboard.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex items-center space-x-2 py-4">
+                <div className="grid flex-1 gap-2">
+                  <Label htmlFor="passkey" className="sr-only">
+                    Passkey
+                  </Label>
+                  <Input
+                    id="passkey"
+                    type="password"
+                    maxLength={6}
+                    placeholder="******"
+                    value={adminPasskey}
+                    onChange={(e) => setAdminPasskey(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleAdminPasskeyLogin();
+                    }}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="secondary" onClick={() => setIsPasskeyDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" onClick={handleAdminPasskeyLogin} disabled={adminPasskey.length !== 6}>
+                  Login
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           <div className="mt-4 text-center text-sm text-white/80">
             Don&apos;t have an account?{' '}

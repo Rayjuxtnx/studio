@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -9,7 +8,8 @@ import { isAfter } from 'date-fns';
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: { email: string; name?: string; role?: UserRole }, isNewUser?: boolean) => void;
+  login: (userData: { email: string; password?: string; name?: string; role?: UserRole }, isNewUser?: boolean) => void;
+  loginWithPasskey: (passkey: string) => void;
   logout: () => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
@@ -84,7 +84,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   }, []);
 
-  const login = (userData: { email: string; name?: string; role?: UserRole }, isNewUser: boolean = false) => {
+  const performLogin = (userToLogin: User) => {
+    setUser(userToLogin);
+    setIsLoggedIn(true);
+    localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('currentUser', JSON.stringify(userToLogin));
+    
+    const users = getUsersFromStorage();
+    const updatedUsers = users.map(u => u.id === userToLogin.id ? userToLogin : u);
+    setUsersInStorage(updatedUsers);
+    
+    if (userToLogin.role === 'super_admin') {
+         router.push('/dashboard/admin/overview');
+    } else {
+        router.push('/dashboard');
+    }
+  };
+
+  const loginWithPasskey = (passkey: string) => {
+    const users = getUsersFromStorage();
+    const adminUser = users.find(u => u.role === 'super_admin');
+
+    if (adminUser && adminUser.passkey === passkey) {
+        performLogin(adminUser);
+    } else {
+        toast({ title: 'Login Failed', description: 'Invalid passkey.', variant: 'destructive' });
+    }
+  };
+
+  const login = (userData: { email: string; password?: string; name?: string; role?: UserRole }, isNewUser: boolean = false) => {
     const users = getUsersFromStorage();
     let existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
 
@@ -130,7 +158,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     } else { // Handle Login
         if (!existingUser) {
-            // Simulate wrong password by just showing a generic fail message.
             toast({ title: 'Login Failed', description: 'Invalid email or password.', variant: 'destructive' });
             return;
         }
@@ -147,10 +174,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
 
         // --- Simulate Password Check ---
-        // For demo, we'll treat any login attempt for an existing user as a potential failure unless we want to auto-succeed.
-        // To make this testable, let's assume a "correct" password means we don't trigger the failure logic.
-        const passwordIsIncorrect = false; // Change to true to test the lockout flow
-        if (passwordIsIncorrect) {
+        // For demo, we just check if a password was provided.
+        if (!userData.password) {
             const newAttempts = (existingUser.loginAttempts || 0) + 1;
             let updatedUser: User = { ...existingUser, loginAttempts: newAttempts };
 
@@ -189,21 +214,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
         // On successful login, reset attempts and lock status
         const finalUser = { ...existingUser, loginAttempts: 0, accountLockedUntil: undefined };
-
-        setUser(finalUser);
-        setIsLoggedIn(true);
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('currentUser', JSON.stringify(finalUser));
-        
-        const updatedUsers = users.map(u => u.id === finalUser.id ? finalUser : u);
-        setUsersInStorage(updatedUsers);
-        
-        const isAdmin = finalUser.role.includes('admin');
-        if (isAdmin) {
-             router.push('/dashboard/admin/overview');
-        } else {
-            router.push('/dashboard');
-        }
+        performLogin(finalUser);
     }
   };
 
@@ -238,7 +249,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const value = { isLoggedIn, login, logout, user, updateUser };
+  const value = { isLoggedIn, login, loginWithPasskey, logout, user, updateUser };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };

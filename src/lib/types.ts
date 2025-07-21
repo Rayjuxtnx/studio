@@ -1,6 +1,3 @@
-
-
-
 export type Product = {
   id: string;
   name: string;
@@ -100,6 +97,7 @@ export type User = {
   virtualAccountNumber?: string;
   language?: string;
   currency?: string;
+  passkey?: string;
   card?: {
     number: string;
     expiry: string;
