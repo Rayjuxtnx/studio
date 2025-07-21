@@ -18,15 +18,15 @@ export function AppInitializer() {
         // This effect seeds the application with initial data if it doesn't already exist.
         // For a clean start, we now begin with empty arrays for users, products, and orders.
         try {
-            if (!localStorage.getItem('users')) {
+            if (localStorage.getItem('users') === null) {
                 localStorage.setItem('users', JSON.stringify([]));
             }
 
-            if (!localStorage.getItem('products')) {
+            if (localStorage.getItem('products') === null) {
                 localStorage.setItem('products', JSON.stringify([]));
             }
             
-            if (!localStorage.getItem('orders')) {
+            if (localStorage.getItem('orders') === null) {
                 localStorage.setItem('orders', JSON.stringify([]));
             }
         } catch (error) {
