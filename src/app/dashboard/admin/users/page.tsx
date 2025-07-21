@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal } from 'lucide-react';
+import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal, Trash2 } from 'lucide-react';
 import type { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -54,11 +54,31 @@ export default function AdminUsersPage() {
             console.error("Failed to load users from storage", error);
         }
     }, []);
+    
+    const persistUsers = (users: User[]) => {
+        // We only persist non-admin users.
+        const usersToStore = users.filter(u => u.role !== 'admin');
+        localStorage.setItem('users', JSON.stringify(usersToStore));
+    };
 
     const updateUserInStateAndStorage = (updatedUser: User) => {
         const newUsers = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
         setAllUsers(newUsers);
-        localStorage.setItem('users', JSON.stringify(newUsers));
+        persistUsers(newUsers);
+    };
+
+    const handleDeleteUser = (userId: string) => {
+        const userToDelete = allUsers.find(u => u.id === userId);
+        if (userToDelete) {
+             const newUsers = allUsers.filter(u => u.id !== userId);
+             setAllUsers(newUsers);
+             persistUsers(newUsers);
+             toast({
+                title: 'User Deleted',
+                description: `User "${userToDelete.name}" has been removed from the system.`,
+                variant: 'destructive'
+            });
+        }
     };
     
     const handleKycAction = (userId: string, newStatus: 'verified' | 'rejected') => {
@@ -194,6 +214,11 @@ export default function AdminUsersPage() {
                                                     Freeze Account
                                                 </DropdownMenuItem>
                                             )}
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteUser(user.id)}>
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                Delete User
+                                            </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>
