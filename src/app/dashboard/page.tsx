@@ -1,14 +1,59 @@
 
 'use client';
 
+import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, Wallet, ShoppingCart } from 'lucide-react';
+import { DollarSign, Wallet, ShoppingCart, Clock, ArrowUpFromLine, ArrowDownToLine } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
+import type { Order, User } from '@/lib/types';
+import { useOrders } from '@/hooks/use-orders';
+
+type Transaction = {
+  id: string;
+  userId: string;
+  amount: number;
+  type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
+  status: 'Pending' | 'Completed' | 'Failed';
+};
 
 export default function DashboardOverviewPage() {
   const { user } = useAuth();
+  const { orders } = useOrders(); // all orders
+  const [stats, setStats] = React.useState({
+    totalOrders: 0,
+    pendingRecharge: 0,
+    pendingWithdrawal: 0,
+  });
+  
+  React.useEffect(() => {
+    if (user) {
+      try {
+        const storedTransactions: Transaction[] = JSON.parse(localStorage.getItem('transactions') || '[]');
+        const userTransactions = storedTransactions.filter(t => t.userId === user.id);
+        
+        const pendingRecharge = userTransactions
+          .filter(t => t.type === 'Top-up' && t.status === 'Pending')
+          .reduce((sum, t) => sum + t.amount, 0);
+
+        const pendingWithdrawal = userTransactions
+          .filter(t => t.type === 'Withdrawal' && t.status === 'Pending')
+          .reduce((sum, t) => sum + t.amount, 0);
+
+        const myOrders = orders.filter(order => order.buyerId === user.id);
+
+        setStats({
+          totalOrders: myOrders.length,
+          pendingRecharge,
+          pendingWithdrawal,
+        });
+
+      } catch (e) {
+        console.error("Failed to load dashboard stats", e);
+      }
+    }
+  }, [user, orders]);
   
   if (!user) {
     return null; // or a loading state
@@ -21,7 +66,7 @@ export default function DashboardOverviewPage() {
   return (
       <div>
       <h1 className="text-3xl font-bold font-headline mb-8">Dashboard Overview</h1>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">VirtualPay Balance</CardTitle>
@@ -48,8 +93,32 @@ export default function DashboardOverviewPage() {
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">No orders placed yet.</p>
+            <div className="text-2xl font-bold">{stats.totalOrders}</div>
+            <p className="text-xs text-muted-foreground">All your placed orders.</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending Transactions</CardTitle>
+             <Clock className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+             <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                        <ArrowUpFromLine className="h-4 w-4 text-green-500" />
+                        <span>Recharge</span>
+                    </div>
+                    <span className="font-semibold">KES {stats.pendingRecharge.toLocaleString()}</span>
+                </div>
+                 <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                        <ArrowDownToLine className="h-4 w-4 text-red-500" />
+                        <span>Withdrawal</span>
+                    </div>
+                    <span className="font-semibold">KES {stats.pendingWithdrawal.toLocaleString()}</span>
+                </div>
+             </div>
           </CardContent>
         </Card>
       </div>
