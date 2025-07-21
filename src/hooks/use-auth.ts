@@ -85,12 +85,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   }, []);
 
-  const performLogin = (userToLogin: User) => {
+  const performLogin = (userToLogin: User, isNew: boolean = false) => {
+    // 1. Update state
     setUser(userToLogin);
     setIsLoggedIn(true);
+
+    // 2. Update localStorage
     localStorage.setItem('isLoggedIn', 'true');
     localStorage.setItem('currentUser', JSON.stringify(userToLogin));
     
+    // 3. Update the master user list in storage
     const users = getUsersFromStorage();
     const userExists = users.some(u => u.id === userToLogin.id);
     if(userExists) {
@@ -100,8 +104,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUsersInStorage([...users, userToLogin]);
     }
     
+    // 4. Redirect
     if (userToLogin.role === 'super_admin') {
          router.push('/dashboard/admin/overview');
+    } else if (isNew) {
+        if (userToLogin.role === 'seller') {
+            router.push('/welcome/seller-category');
+        } else {
+            router.push('/welcome/profile');
+        }
     } else {
         router.push('/dashboard');
     }
@@ -149,19 +160,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             loginAttempts: 0,
         };
 
-        setUsersInStorage([...users, newUser]);
-        
-        setUser(newUser);
-        setIsLoggedIn(true);
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('currentUser', JSON.stringify(newUser));
-        
-        if (newUser.role === 'seller') {
-            router.push('/welcome/seller-category');
-        }
-        else {
-            router.push('/welcome/profile');
-        }
+        performLogin(newUser, true);
+
     } else { // Handle Login
         if (!existingUser) {
             toast({ title: 'Login Failed', description: 'Invalid email or password.', variant: 'destructive' });
