@@ -107,7 +107,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     
     // 4. Redirect
-    if (userToLogin.role === 'super_admin') {
+    if (userToLogin.role === 'admin') {
          router.push('/dashboard/admin/overview');
     } else if (isNew) {
         if (userToLogin.role === 'seller') {
@@ -121,14 +121,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const loginWithPasskey = (passkey: string) => {
-    const ADMIN_PASSKEY = "245224";
-
-    if (passkey === ADMIN_PASSKEY) {
+    if (passkey === "245224") {
         const adminUser: User = {
             id: 'admin_session', // Use a temporary ID for the session
             name: 'Admin',
             email: 'admin@platform.com',
-            role: 'super_admin',
+            role: 'admin',
             status: 'active',
         };
         performLogin(adminUser);
@@ -147,7 +145,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        const isAdminSignup = userData.role?.includes('super_admin');
+        const isAdminSignup = userData.role?.includes('admin');
         if (isAdminSignup) {
              toast({ title: 'Sign Up Failed', description: 'Cannot create admin accounts from this form.', variant: 'destructive' });
              return;

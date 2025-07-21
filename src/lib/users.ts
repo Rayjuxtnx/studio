@@ -1,17 +1,5 @@
 import { type User } from '@/lib/types';
-import { subDays, addDays } from 'date-fns';
 
-// It is recommended to have at least one super_admin user to be able to log in.
-export const mockUsers: User[] = [
-    {
-        id: 'user_1',
-        name: 'Admin User',
-        email: 'admin@example.com',
-        role: 'super_admin',
-        status: 'active',
-        image: 'https://placehold.co/100x100.png',
-        walletBalance: 0,
-        virtualAccountNumber: "123456789012",
-        loginAttempts: 0,
-    }
-];
+// The initial user list is empty. Users will be added via the signup form.
+// The admin account is no longer needed here as it is created on-the-fly via passkey login.
+export const mockUsers: User[] = [];

@@ -99,7 +99,7 @@ export default function DashboardLayout({
       { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
     ].filter(link => link.role === user?.role);
     
-  const isAdmin = user?.role && (user.role.includes('admin') || user.role.includes('verifier'));
+  const isAdmin = user?.role === 'admin';
 
   if (isCheckingAuth || !user) {
     return (

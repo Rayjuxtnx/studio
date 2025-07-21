@@ -77,7 +77,7 @@ export default function AdminLayout({
       { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },
   ];
   
-  if (user?.role !== 'super_admin') {
+  if (user?.role !== 'admin') {
     // This is a fallback, but the main layout should prevent non-admins from even reaching here.
     return (
         <div className="p-8">

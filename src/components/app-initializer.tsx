@@ -19,21 +19,18 @@ export function AppInitializer() {
     }, [pathname, stopLoading]);
 
     React.useEffect(() => {
-        // This effect seeds the application with the initial admin user
-        // if it doesn't already exist in localStorage.
+        // This effect seeds the application with initial data if it doesn't already exist.
+        // For a clean start, we now begin with empty arrays for users, products, and orders.
         try {
-            const hasUsers = localStorage.getItem('users');
-            if (!hasUsers) {
+            if (!localStorage.getItem('users')) {
                 localStorage.setItem('users', JSON.stringify(mockUsers));
             }
 
-            const hasProducts = localStorage.getItem('products');
-            if (!hasProducts) {
+            if (!localStorage.getItem('products')) {
                 localStorage.setItem('products', JSON.stringify(mockProducts));
             }
             
-            const hasOrders = localStorage.getItem('orders');
-            if (!hasOrders) {
+            if (!localStorage.getItem('orders')) {
                 localStorage.setItem('orders', JSON.stringify(mockOrders));
             }
         } catch (error) {

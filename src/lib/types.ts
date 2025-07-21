@@ -83,7 +83,7 @@ export type UserRole =
     | 'seller' 
     | 'affiliate' 
     | 'shylock' 
-    | 'super_admin';
+    | 'admin';
 
 export type User = {
   id:string;
@@ -97,7 +97,6 @@ export type User = {
   virtualAccountNumber?: string;
   language?: string;
   currency?: string;
-  passkey?: string;
   card?: {
     number: string;
     expiry: string;
