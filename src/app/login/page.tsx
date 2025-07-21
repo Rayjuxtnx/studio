@@ -29,7 +29,7 @@ export default function LoginPage() {
   };
   
   const handleAdminLogin = () => {
-    login({ email: 'juma.mwangi@example.com' }, false);
+    login({ email: 'admin@example.com' }, false);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);

@@ -5,8 +5,8 @@ import { subDays, addDays } from 'date-fns';
 export const mockUsers: User[] = [
     {
         id: 'user_1',
-        name: 'Juma Mwangi',
-        email: 'juma.mwangi@example.com',
+        name: 'Admin User',
+        email: 'admin@example.com',
         role: 'super_admin',
         status: 'active',
         image: 'https://placehold.co/100x100.png',
