@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Search, Landmark, DollarSign, Clock, CheckCircle, ArrowUpFromLine, ArrowDownToLine, ShoppingCart } from 'lucide-react';
+import { Check, X, Search, Landmark, DollarSign, Clock, CheckCircle, ArrowUpFromLine, ArrowDownToLine, ShoppingCart, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -17,10 +17,12 @@ type Transaction = {
   userId: string;
   userName: string;
   amount: number;
-  type: 'Top-up' | 'Withdrawal' | 'Purchase';
+  type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
   status: 'Pending' | 'Completed' | 'Failed';
   method: string;
   date: string;
+  recipientId?: string;
+  recipientName?: string;
 };
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
@@ -33,6 +35,7 @@ const typeIconMap: { [key: string]: React.ElementType } = {
   'Top-up': ArrowUpFromLine,
   'Withdrawal': ArrowDownToLine,
   'Purchase': ShoppingCart,
+  'Transfer': Send,
 };
 
 export default function AdminPaymentsPage() {
@@ -55,7 +58,7 @@ export default function AdminPaymentsPage() {
                 
                 // Calculate stats
                 const totalVolume = parsedTransactions.filter(t => t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
-                const pending = parsedTransactions.filter(t => t.type === 'Withdrawal' && t.status === 'Pending');
+                const pending = parsedTransactions.filter(t => (t.type === 'Withdrawal' || t.type === 'Top-up' || t.type === 'Transfer') && t.status === 'Pending');
                 const pendingWithdrawals = pending.length;
                 const pendingAmount = pending.reduce((sum, t) => sum + t.amount, 0);
                 const successfulPayouts = parsedTransactions.filter(t => t.type === 'Withdrawal' && t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
@@ -76,22 +79,48 @@ export default function AdminPaymentsPage() {
         if (!transaction) return;
 
         try {
+            const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            let newStatus: Transaction['status'] = action === 'Approved' ? 'Completed' : 'Failed';
+            
+            // Handle wallet updates based on transaction type and action
+            if (action === 'Approved') {
+                if (transaction.type === 'Top-up') {
+                    const userIndex = users.findIndex(u => u.id === transaction.userId);
+                    if (userIndex > -1) {
+                        users[userIndex].walletBalance = (users[userIndex].walletBalance || 0) + transaction.amount;
+                    }
+                }
+                if (transaction.type === 'Transfer') {
+                    const recipientIndex = users.findIndex(u => u.id === transaction.recipientId);
+                    if (recipientIndex > -1) {
+                         users[recipientIndex].walletBalance = (users[recipientIndex].walletBalance || 0) + transaction.amount;
+                    } else {
+                        // Recipient not found, fail the transaction and refund sender
+                        toast({ title: 'Recipient Not Found', description: 'Could not complete transfer. Refunding sender.', variant: 'destructive'});
+                        newStatus = 'Failed';
+                        // Refund logic is handled in the 'Declined' block, so we fall through
+                    }
+                }
+            }
+            
+            if (newStatus === 'Failed' || action === 'Declined') { // Refund logic
+                if (transaction.type === 'Transfer') {
+                    const senderIndex = users.findIndex(u => u.id === transaction.userId);
+                    if (senderIndex > -1) {
+                        // Refund the full amount + fee
+                         const transferFee = transaction.amount * 0.04;
+                         const totalDeduction = transaction.amount + transferFee;
+                         users[senderIndex].walletBalance = (users[senderIndex].walletBalance || 0) + totalDeduction;
+                         toast({ title: 'Transfer Refunded', description: `Refunded KES ${totalDeduction} to ${users[senderIndex].name}.`});
+                    }
+                }
+            }
+            
+            localStorage.setItem('users', JSON.stringify(users));
+
             // Update transaction status
-            const newStatus = action === 'Approved' ? 'Completed' : 'Failed';
             const updatedTransactions = transactions.map(t => t.id === transactionId ? { ...t, status: newStatus } : t);
             localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
-
-            // If approved top-up, update user's balance
-            if (transaction.type === 'Top-up' && action === 'Approved') {
-                const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-                const updatedUsers = users.map(u => {
-                    if (u.id === transaction.userId) {
-                        return { ...u, walletBalance: (u.walletBalance || 0) + transaction.amount };
-                    }
-                    return u;
-                });
-                localStorage.setItem('users', JSON.stringify(updatedUsers));
-            }
 
             toast({
                 title: `Transaction ${newStatus}`,
@@ -201,7 +230,11 @@ export default function AdminPaymentsPage() {
                         <TableRow key={transaction.id}>
                             <TableCell>
                                 <div className="font-medium">{transaction.userName}</div>
-                                <div className="text-xs text-muted-foreground">{transaction.userId}</div>
+                                {transaction.type === 'Transfer' ? (
+                                    <div className="text-xs text-muted-foreground">To: {transaction.recipientName}</div>
+                                ) : (
+                                    <div className="text-xs text-muted-foreground">{transaction.userId}</div>
+                                )}
                             </TableCell>
                             <TableCell>
                                 <div className="flex items-center gap-2">
@@ -217,7 +250,7 @@ export default function AdminPaymentsPage() {
                                 <Badge variant={statusVariantMap[transaction.status] || 'default'}>{transaction.status}</Badge>
                             </TableCell>
                             <TableCell className="text-right">
-                               {transaction.status === 'Pending' ? (
+                               {transaction.status === 'Pending' && (transaction.type === 'Top-up' || transaction.type === 'Transfer') ? (
                                 <div className="flex gap-2 justify-end">
                                     <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleAction(transaction.id, 'Approved')}>
                                         <Check className="h-4 w-4" />

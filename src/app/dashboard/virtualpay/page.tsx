@@ -123,16 +123,46 @@ export default function VirtualPayPage() {
     const executeTransfer = () => {
         if (!user) return;
         
-        const newBalance = (user.walletBalance || 0) - totalDeduction;
-        updateUser({ walletBalance: newBalance });
-        
-        toast({
-            title: 'Transfer Successful!',
-            description: `You have sent KES ${sendAmount.toLocaleString()} to wallet ${recipientId}.`,
-        });
+        try {
+            const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const recipientUser = allUsers.find(u => u.virtualAccountNumber === recipientId);
+            if (!recipientUser) {
+                toast({ title: 'Recipient not found', variant: 'destructive' });
+                return;
+            }
 
-        setRecipientId('');
-        setTransferAmount('');
+            // Create pending transaction
+            const newTransaction = {
+                id: `txn_${Date.now()}`,
+                userId: user.id, // The sender
+                userName: user.name,
+                amount: sendAmount,
+                type: 'Transfer' as const,
+                status: 'Pending' as const,
+                method: 'VirtualPay',
+                date: new Date().toISOString(),
+                recipientId: recipientUser.id,
+                recipientName: recipientUser.name,
+            };
+
+            const existingTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            localStorage.setItem('transactions', JSON.stringify([...existingTransactions, newTransaction]));
+            
+            // Deduct money from sender's wallet
+            const newBalance = (user.walletBalance || 0) - totalDeduction;
+            updateUser({ walletBalance: newBalance });
+            
+            toast({
+                title: 'Transfer Sent for Processing!',
+                description: `Your transfer of KES ${sendAmount.toLocaleString()} to ${recipientUser.name} is being processed.`,
+            });
+
+            setRecipientId('');
+            setTransferAmount('');
+
+        } catch (e) {
+            toast({ title: "Error", description: "Could not submit transfer.", variant: "destructive"});
+        }
     }
     
     const handleRequestWithdrawal = () => {
