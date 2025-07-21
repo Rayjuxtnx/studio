@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             const storedUser = localStorage.getItem('currentUser');
             if (storedAuth === 'true' && storedUser) {
                 const userObject = JSON.parse(storedUser);
-                if (userObject.email || userObject.role === 'super_admin') {
+                 if (userObject.role) { // A simple check to see if it's a user object
                     setIsLoggedIn(true);
                     setUser(userObject);
                 }
@@ -99,7 +99,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } else {
         setUsersInStorage([...users, userToLogin]);
     }
-    
     
     if (userToLogin.role === 'super_admin') {
          router.push('/dashboard/admin/overview');
