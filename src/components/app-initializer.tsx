@@ -19,17 +19,17 @@ export function AppInitializer() {
     }, [pathname, stopLoading]);
 
     React.useEffect(() => {
-        // This effect seeds the application with mock data on the first load
+        // This effect seeds the application with the initial admin user
         // if it doesn't already exist in localStorage.
         try {
-            const hasProducts = localStorage.getItem('products');
-            if (!hasProducts) {
-                localStorage.setItem('products', JSON.stringify(mockProducts));
-            }
-
             const hasUsers = localStorage.getItem('users');
             if (!hasUsers) {
                 localStorage.setItem('users', JSON.stringify(mockUsers));
+            }
+
+            const hasProducts = localStorage.getItem('products');
+            if (!hasProducts) {
+                localStorage.setItem('products', JSON.stringify(mockProducts));
             }
             
             const hasOrders = localStorage.getItem('orders');

@@ -27,40 +27,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-const mockAlliances = [
-    {
-        id: 'alliance-1',
-        name: 'Nairobi Crafters',
-        founderName: 'Amina Diallo',
-        members: 15,
-        status: 'Active',
-        image: 'https://placehold.co/100x100.png'
-    },
-    {
-        id: 'alliance-2',
-        name: 'Lagos Techies',
-        founderName: 'Folake Adebayo',
-        members: 8,
-        status: 'Active',
-        image: 'https://placehold.co/100x100.png'
-    },
-    {
-        id: 'alliance-3',
-        name: 'Kigali Creatives',
-        founderName: 'Juma Mwangi',
-        members: 22,
-        status: 'Pending Approval',
-        image: 'https://placehold.co/100x100.png'
-    },
-    {
-        id: 'alliance-4',
-        name: 'Cape Town Artisans',
-        founderName: 'Zola Nkosi',
-        members: 30,
-        status: 'Disabled',
-        image: 'https://placehold.co/100x100.png'
-    }
-];
+const mockAlliances: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'Active': 'default',
