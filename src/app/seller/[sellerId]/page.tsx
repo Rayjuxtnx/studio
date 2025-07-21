@@ -17,13 +17,13 @@ import { Badge } from '@/components/ui/badge';
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
   const { user: currentUser } = useAuth();
+  const { sellerId } = params;
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    const { sellerId } = params;
     if (sellerId) {
       try {
         const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
@@ -39,7 +39,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         setIsLoading(false);
       }
     }
-  }, [params, products]);
+  }, [sellerId, products]);
 
   const handleMessageSeller = () => {
     router.push('/dashboard/messages');
