@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal, Trash2, Building2 } from 'lucide-react';
 import type { User, UserRole } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -155,6 +155,24 @@ export default function AdminUsersPage() {
         }
     };
 
+    const handleBusinessKycAction = (userId: string, newStatus: 'verified' | 'rejected') => {
+        const user = allUsers.find(u => u.id === userId);
+        if (user) {
+            const updatedUser: User = {
+                ...user,
+                kyc: {
+                    ...user.kyc,
+                    businessStatus: newStatus,
+                }
+            };
+            updateUserInStateAndStorage(updatedUser);
+            toast({
+                title: `Business KYC ${newStatus}`,
+                description: `${user.name}'s business KYC has been updated.`,
+            });
+        }
+    };
+
     const handleFreezeAction = (userId: string, newStatus: 'active' | 'frozen') => {
         const user = allUsers.find(u => u.id === userId);
         if (user) {
@@ -176,7 +194,8 @@ export default function AdminUsersPage() {
         user.role.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const pendingVerifications = filteredUsers.filter(u => u.kyc?.status === 'pending');
+    const pendingKyc = filteredUsers.filter(u => u.kyc?.status === 'pending');
+    const pendingBusinessKyc = filteredUsers.filter(u => u.kyc?.businessStatus === 'pending');
     
     const UserTable = ({ users }: { users: User[] }) => (
         <Table>
@@ -186,6 +205,7 @@ export default function AdminUsersPage() {
                     <TableHead>Role</TableHead>
                     <TableHead>Account Status</TableHead>
                     <TableHead>KYC</TableHead>
+                    <TableHead>Business KYC</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
@@ -226,6 +246,15 @@ export default function AdminUsersPage() {
                                     user.kyc?.status === 'rejected' ? 'destructive' : 'outline'
                                     }>
                                     {user.kyc?.status || 'unverified'}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell>
+                                    <Badge variant={
+                                    user.kyc?.businessStatus === 'verified' ? 'default' :
+                                    user.kyc?.businessStatus === 'pending' ? 'secondary' :
+                                    user.kyc?.businessStatus === 'rejected' ? 'destructive' : 'outline'
+                                    }>
+                                    {user.kyc?.businessStatus || 'unverified'}
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right space-x-1">
@@ -280,7 +309,7 @@ export default function AdminUsersPage() {
                     })
                 ) : (
                     <TableRow>
-                        <TableCell colSpan={5} className="h-24 text-center">
+                        <TableCell colSpan={6} className="h-24 text-center">
                             No users have signed up yet.
                         </TableCell>
                     </TableRow>
@@ -353,10 +382,16 @@ export default function AdminUsersPage() {
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-6">
                     <TabsList>
                         <TabsTrigger value="all">All Users</TabsTrigger>
-                        <TabsTrigger value="pending">
+                        <TabsTrigger value="pending_kyc">
                             Pending KYC
-                            {pendingVerifications.length > 0 && 
-                                <Badge className="ml-2 bg-primary/20 text-primary">{pendingVerifications.length}</Badge>
+                            {pendingKyc.length > 0 && 
+                                <Badge className="ml-2 bg-primary/20 text-primary">{pendingKyc.length}</Badge>
+                            }
+                        </TabsTrigger>
+                         <TabsTrigger value="pending_business_kyc">
+                            Business KYC
+                            {pendingBusinessKyc.length > 0 && 
+                                <Badge className="ml-2 bg-primary/20 text-primary">{pendingBusinessKyc.length}</Badge>
                             }
                         </TabsTrigger>
                     </TabsList>
@@ -371,7 +406,7 @@ export default function AdminUsersPage() {
                 <TabsContent value="all" className="mt-0">
                     <UserTable users={filteredUsers} />
                 </TabsContent>
-                <TabsContent value="pending" className="mt-0">
+                <TabsContent value="pending_kyc" className="mt-0">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -383,8 +418,8 @@ export default function AdminUsersPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {pendingVerifications.length > 0 ? (
-                            pendingVerifications.map((user) => (
+                            {pendingKyc.length > 0 ? (
+                            pendingKyc.map((user) => (
                                 <TableRow key={user.id}>
                                 <TableCell className="flex items-center gap-2">
                                     <Avatar className="h-8 w-8">
@@ -434,6 +469,54 @@ export default function AdminUsersPage() {
                             <TableRow>
                                 <TableCell colSpan={5} className="h-24 text-center">
                                 No pending verifications.
+                                </TableCell>
+                            </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </TabsContent>
+                <TabsContent value="pending_business_kyc" className="mt-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                            <TableHead>User</TableHead>
+                            <TableHead>Business Name</TableHead>
+                            <TableHead>Location</TableHead>
+                            <TableHead>Details</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {pendingBusinessKyc.length > 0 ? (
+                            pendingBusinessKyc.map((user) => (
+                                <TableRow key={user.id}>
+                                <TableCell className="flex items-center gap-2">
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarImage src={user.image} />
+                                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-medium">{user.name}</p>
+                                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                                    </div>
+                                </TableCell>
+                                <TableCell>{user.kyc?.businessName}</TableCell>
+                                <TableCell>{user.kyc?.businessLocation}</TableCell>
+                                <TableCell className="max-w-xs truncate">{user.kyc?.businessDetails}</TableCell>
+                                <TableCell className="text-right space-x-2">
+                                    <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleBusinessKycAction(user.id, 'verified')}>
+                                        <Check className="h-4 w-4" />
+                                    </Button>
+                                    <Button variant="outline" size="icon" className="h-8 w-8 bg-red-50 hover:bg-red-100 text-red-600" onClick={() => handleBusinessKycAction(user.id, 'rejected')}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </TableCell>
+                                </TableRow>
+                            ))
+                            ) : (
+                            <TableRow>
+                                <TableCell colSpan={5} className="h-24 text-center">
+                                No pending business verifications.
                                 </TableCell>
                             </TableRow>
                             )}

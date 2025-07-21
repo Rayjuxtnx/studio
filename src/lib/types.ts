@@ -116,6 +116,10 @@ export type User = {
     idNumber?: string;
     documentUrl?: string;
     status?: 'unverified' | 'pending' | 'verified' | 'rejected';
+    businessName?: string;
+    businessLocation?: string;
+    businessDetails?: string;
+    businessStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
   };
   messages?: Conversation[];
   alliances?: Alliance[];

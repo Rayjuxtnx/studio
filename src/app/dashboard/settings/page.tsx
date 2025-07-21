@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -50,6 +50,10 @@ export default function SettingsPage() {
     const [idNumber, setIdNumber] = React.useState(user?.kyc?.idNumber || '');
     const [idDocumentPreview, setIdDocumentPreview] = React.useState<string | null>(null);
 
+    const [businessName, setBusinessName] = React.useState('');
+    const [businessLocation, setBusinessLocation] = React.useState('');
+    const [businessDetails, setBusinessDetails] = React.useState('');
+
     const profileFileInputRef = React.useRef<HTMLInputElement>(null);
     const idFileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -84,6 +88,9 @@ export default function SettingsPage() {
                 setIdType(user.kyc.idType || '');
                 setIdNumber(user.kyc.idNumber || '');
                 setIdDocumentPreview(user.kyc.documentUrl || null);
+                setBusinessName(user.kyc.businessName || '');
+                setBusinessLocation(user.kyc.businessLocation || '');
+                setBusinessDetails(user.kyc.businessDetails || '');
             }
         }
         try {
@@ -197,13 +204,14 @@ export default function SettingsPage() {
         });
     };
 
-    const handleSubmitForVerification = () => {
+    const handleSubmitKyc = () => {
         if (!idType || !idNumber || !idDocumentPreview) {
             toast({ title: "Incomplete Information", description: "Please select an ID type, enter an ID number, and upload a document.", variant: "destructive"});
             return;
         }
         updateUser({
             kyc: {
+                ...user?.kyc,
                 idType: idType as any,
                 idNumber: idNumber,
                 documentUrl: idDocumentPreview,
@@ -213,8 +221,29 @@ export default function SettingsPage() {
         toast({ title: "Submitted for Verification", description: "Your identity information has been submitted for review." });
     };
 
+    const handleSubmitBusinessKyc = () => {
+        if (!businessName || !businessLocation) {
+            toast({ title: "Incomplete Information", description: "Business Name and Location are required.", variant: "destructive" });
+            return;
+        }
+        updateUser({
+            kyc: {
+                ...user?.kyc,
+                businessName,
+                businessLocation,
+                businessDetails,
+                businessStatus: 'pending',
+            }
+        });
+        toast({ title: "Business Details Submitted", description: "Your business information has been submitted for review." });
+    };
+
     const isKycSubmitted = user?.kyc?.status && user.kyc.status !== 'unverified';
     const isKycFormComplete = idType && idNumber && idDocumentPreview;
+    
+    const isBusinessKycSubmitted = user?.kyc?.businessStatus && user.kyc.businessStatus !== 'unverified';
+    const isBusinessKycFormComplete = businessName && businessLocation;
+    const isSeller = user?.role === 'seller';
 
 
     if (!user) {
@@ -396,12 +425,54 @@ export default function SettingsPage() {
                                     )}
                                     <p className="text-xs text-muted-foreground">This helps us keep the community safe. Your data is encrypted and secure.</p>
                                 </div>
-                                <Button onClick={handleSubmitForVerification} disabled={isKycSubmitted || !isKycFormComplete}>
+                                <Button onClick={handleSubmitKyc} disabled={isKycSubmitted || !isKycFormComplete}>
                                     Submit for Verification
                                 </Button>
                             </fieldset>
                         </CardContent>
                     </Card>
+
+                    {isSeller && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Building2 className="h-5 w-5" /> Business Verification</CardTitle>
+                            <CardDescription>Provide your business details for added trust and seller benefits.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            {user.kyc?.businessStatus === 'verified' && (
+                                <Alert variant="default" className="border-green-500 bg-green-50 text-green-800">
+                                    <CheckCircle className="h-4 w-4 text-green-500" />
+                                    <AlertTitle>Business Verified!</AlertTitle>
+                                    <AlertDescription>Your business details have been successfully verified.</AlertDescription>
+                                </Alert>
+                            )}
+                            {user.kyc?.businessStatus === 'pending' && (
+                                <Alert variant="default" className="border-blue-500 bg-blue-50 text-blue-800">
+                                    <Clock className="h-4 w-4 text-blue-500" />
+                                    <AlertTitle>Pending Business Review</AlertTitle>
+                                    <AlertDescription>Your business details are under review.</AlertDescription>
+                                </Alert>
+                            )}
+                            <fieldset disabled={isBusinessKycSubmitted} className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="businessName">Business Name</Label>
+                                    <Input id="businessName" placeholder="e.g., Juma's Fine Crafts" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="businessLocation">Business Location / Address</Label>
+                                    <Input id="businessLocation" placeholder="e.g., 123 Biashara St, Nairobi" value={businessLocation} onChange={(e) => setBusinessLocation(e.target.value)} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="businessDetails">Relevant Business Details (Optional)</Label>
+                                    <Textarea id="businessDetails" placeholder="e.g., Business Registration No: BN-123456, or links to your business social media pages." value={businessDetails} onChange={(e) => setBusinessDetails(e.target.value)} />
+                                </div>
+                                <Button onClick={handleSubmitBusinessKyc} disabled={isBusinessKycSubmitted || !isBusinessKycFormComplete}>
+                                    Submit Business Details
+                                </Button>
+                            </fieldset>
+                        </CardContent>
+                    </Card>
+                    )}
 
                     {/* Delivery Instructions */}
                     <Card>
