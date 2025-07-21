@@ -46,30 +46,14 @@ export default function AdminUsersPage() {
         try {
             const usersFromStorage = localStorage.getItem('users');
             if (usersFromStorage) {
-                setAllUsers(JSON.parse(usersFromStorage));
+                // Filter out any potential admin users from the display list
+                const regularUsers = JSON.parse(usersFromStorage).filter((u: User) => u.role !== 'admin');
+                setAllUsers(regularUsers);
             }
         } catch (error) {
             console.error("Failed to load users from storage", error);
         }
     }, []);
-
-    React.useEffect(() => {
-        if (adminUser?.role === 'kyc_verifier') {
-            setActiveTab('pending');
-        }
-    }, [adminUser]);
-
-    const handleTabChange = (value: string) => {
-        if (adminUser?.role === 'kyc_verifier' && value !== 'pending') {
-            toast({
-                title: 'Access Denied',
-                description: 'Your role is restricted to KYC verification.',
-                variant: 'destructive',
-            });
-            return;
-        }
-        setActiveTab(value);
-    };
 
     const updateUserInStateAndStorage = (updatedUser: User) => {
         const newUsers = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
@@ -219,7 +203,7 @@ export default function AdminUsersPage() {
                 ) : (
                     <TableRow>
                         <TableCell colSpan={5} className="h-24 text-center">
-                            No users match your search.
+                            No users have signed up yet.
                         </TableCell>
                     </TableRow>
                 )}
@@ -242,10 +226,10 @@ export default function AdminUsersPage() {
 
       <Card>
         <CardContent className="p-0">
-            <Tabs value={activeTab} onValueChange={handleTabChange}>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-6">
                     <TabsList>
-                        <TabsTrigger value="all" disabled={adminUser?.role === 'kyc_verifier'}>All Users</TabsTrigger>
+                        <TabsTrigger value="all">All Users</TabsTrigger>
                         <TabsTrigger value="pending">
                             Pending KYC
                             {pendingVerifications.length > 0 && 

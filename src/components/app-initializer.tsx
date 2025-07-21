@@ -4,10 +4,6 @@
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { useLoading } from '@/hooks/use-loading';
-import { mockProducts } from '@/lib/products';
-import { mockUsers } from '@/lib/users';
-import { mockOrders } from '@/lib/orders';
-
 
 export function AppInitializer() {
     const pathname = usePathname();
@@ -23,15 +19,15 @@ export function AppInitializer() {
         // For a clean start, we now begin with empty arrays for users, products, and orders.
         try {
             if (!localStorage.getItem('users')) {
-                localStorage.setItem('users', JSON.stringify(mockUsers));
+                localStorage.setItem('users', JSON.stringify([]));
             }
 
             if (!localStorage.getItem('products')) {
-                localStorage.setItem('products', JSON.stringify(mockProducts));
+                localStorage.setItem('products', JSON.stringify([]));
             }
             
             if (!localStorage.getItem('orders')) {
-                localStorage.setItem('orders', JSON.stringify(mockOrders));
+                localStorage.setItem('orders', JSON.stringify([]));
             }
         } catch (error) {
             // Silently fail on localStorage access error (e.g., in private browsing)
