@@ -1,5 +1,6 @@
 
 
+
 export type Product = {
   id: string;
   name: string;
@@ -85,11 +86,7 @@ export type UserRole =
     | 'seller' 
     | 'affiliate' 
     | 'shylock' 
-    | 'super_admin' 
-    | 'moderator' 
-    | 'finance_admin' 
-    | 'kyc_verifier' 
-    | 'support_agent';
+    | 'super_admin';
 
 export type User = {
   id:string;

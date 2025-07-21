@@ -63,39 +63,29 @@ export default function AdminLayout({
     }, 500);
   };
     
-  const adminMenuConfig: { [key: string]: { href: string; label: string; icon: React.ElementType }[] } = {
-    super_admin: [
-        { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
-        { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
-        { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
-        { href: '/dashboard/admin/marketplaces', label: 'Marketplaces', icon: Store },
-        { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
-        { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
-        { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
-        { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
-        { href: '/dashboard/admin/analytics', label: 'Analytics', icon: BarChart },
-        { href: '/dashboard/admin/security', label: 'Security', icon: ShieldAlert },
-        { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },
-    ],
-    moderator: [
-        { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
-        { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
-        { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
-        { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
-    ],
-    finance_admin: [
-        { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
-    ],
-    kyc_verifier: [
-        { href: '/dashboard/admin/users', label: 'User KYC', icon: UsersIcon },
-    ],
-    support_agent: [
-        { href: '/dashboard/admin/messages', label: 'Support Inbox', icon: MessageSquare },
-        { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
-    ]
-  };
+  const adminMenuItems = [
+      { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
+      { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
+      { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
+      { href: '/dashboard/admin/marketplaces', label: 'Marketplaces', icon: Store },
+      { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
+      { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
+      { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
+      { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
+      { href: '/dashboard/admin/analytics', label: 'Analytics', icon: BarChart },
+      { href: '/dashboard/admin/security', label: 'Security', icon: ShieldAlert },
+      { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },
+  ];
   
-  const adminMenuItems = adminMenuConfig[user?.role as keyof typeof adminMenuConfig] || [];
+  if (user?.role !== 'super_admin') {
+    // This is a fallback, but the main layout should prevent non-admins from even reaching here.
+    return (
+        <div className="p-8">
+            <h1 className="text-2xl font-bold text-destructive">Access Denied</h1>
+            <p className="text-muted-foreground">You do not have permission to view this page.</p>
+        </div>
+    );
+  }
   
   return (
     <SidebarProvider>

@@ -154,11 +154,6 @@ export default function SignUpPage() {
                   <SelectItem value="seller">Seller</SelectItem>
                   <SelectItem value="affiliate">Affiliate</SelectItem>
                   <SelectItem value="shylock">Shylock (Lender)</SelectItem>
-                  <SelectItem value="super_admin">Super Admin</SelectItem>
-                  <SelectItem value="moderator">Moderator</SelectItem>
-                  <SelectItem value="finance_admin">Finance Admin</SelectItem>
-                  <SelectItem value="kyc_verifier">KYC Verifier</SelectItem>
-                  <SelectItem value="support_agent">Support Agent</SelectItem>
                 </SelectContent>
               </Select>
             </div>
