@@ -10,6 +10,7 @@ import * as React from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useDataSaver } from '@/hooks/use-data-saver';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -27,6 +28,10 @@ export default function LoginPage() {
     login({ email }, false);
   };
   
+  const handleAdminLogin = () => {
+    login({ email: 'juma.mwangi@example.com' }, false);
+  };
+
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
   return (
@@ -89,6 +94,17 @@ export default function LoginPage() {
               Log In
             </Button>
           </form>
+
+          <div className="my-4 flex items-center">
+            <Separator className="flex-1 bg-white/20" />
+            <span className="mx-4 text-xs text-white/70">OR</span>
+            <Separator className="flex-1 bg-white/20" />
+          </div>
+
+          <Button variant="secondary" className="w-full bg-secondary/80 text-secondary-foreground hover:bg-secondary" onClick={handleAdminLogin}>
+            Login as Super Admin
+          </Button>
+
           <div className="mt-4 text-center text-sm text-white/80">
             Don&apos;t have an account?{' '}
             <Link href="/signup" className="underline hover:text-primary">
