@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -20,15 +21,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const { login, loginWithPasskey } = useAuth();
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
-  const [adminPasskey, setAdminPasskey] = React.useState('');
+  const [adminPasskey, setAdminPasskey] = React.useState(new Array(6).fill(''));
   const [isPasskeyDialogOpen, setIsPasskeyDialogOpen] = React.useState(false);
+  const inputRefs = React.useRef<(HTMLInputElement | null)[]>([]);
+
 
   const { isDataSaver } = useDataSaver();
   const [isMounted, setIsMounted] = React.useState(false);
@@ -43,11 +45,31 @@ export default function LoginPage() {
   };
   
   const handleAdminPasskeyLogin = () => {
-    loginWithPasskey(adminPasskey);
+    const passkeyString = adminPasskey.join('');
+    loginWithPasskey(passkeyString);
     setIsPasskeyDialogOpen(false); // Close dialog on attempt
   };
 
+  const handlePasskeyChange = (element: HTMLInputElement, index: number) => {
+    if (isNaN(Number(element.value))) return false;
+
+    setAdminPasskey([...adminPasskey.map((d, idx) => (idx === index ? element.value : d))]);
+
+    // Focus next input
+    if (element.nextSibling && element.value) {
+      (element.nextSibling as HTMLInputElement).focus();
+    }
+  };
+
+  const handlePasskeyKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
+    if (e.key === "Backspace" && !adminPasskey[index] && inputRefs.current[index - 1]) {
+        inputRefs.current[index - 1]?.focus();
+    }
+  }
+
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
+  
+  const fullPasskey = adminPasskey.join('');
 
   return (
     <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden">
@@ -136,29 +158,28 @@ export default function LoginPage() {
                   Enter your 6-digit passkey to access the admin dashboard.
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex items-center space-x-2 py-4">
-                <div className="grid flex-1 gap-2">
-                  <Label htmlFor="passkey" className="sr-only">
-                    Passkey
-                  </Label>
-                  <Input
-                    id="passkey"
-                    type="password"
-                    maxLength={6}
-                    placeholder="******"
-                    value={adminPasskey}
-                    onChange={(e) => setAdminPasskey(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleAdminPasskeyLogin();
-                    }}
-                  />
-                </div>
+              <div className="flex items-center space-x-2 py-4 justify-center">
+                {adminPasskey.map((data, index) => {
+                    return (
+                        <Input
+                            key={index}
+                            type="text"
+                            maxLength={1}
+                            className="w-12 h-12 text-center text-lg font-semibold"
+                            value={data}
+                            onChange={e => handlePasskeyChange(e.target, index)}
+                            onKeyDown={e => handlePasskeyKeyDown(e, index)}
+                            onFocus={e => e.target.select()}
+                            ref={el => inputRefs.current[index] = el}
+                        />
+                    );
+                })}
               </div>
               <DialogFooter>
                 <Button type="button" variant="secondary" onClick={() => setIsPasskeyDialogOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" onClick={handleAdminPasskeyLogin} disabled={adminPasskey.length !== 6}>
+                <Button type="submit" onClick={handleAdminPasskeyLogin} disabled={fullPasskey.length !== 6}>
                   Login
                 </Button>
               </DialogFooter>
