@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -54,7 +55,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             const storedUser = localStorage.getItem('currentUser');
             if (storedAuth === 'true' && storedUser) {
                 const userObject = JSON.parse(storedUser);
-                if (userObject.email) {
+                if (userObject.email || userObject.role === 'super_admin') {
                     setIsLoggedIn(true);
                     setUser(userObject);
                 }
@@ -91,8 +92,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem('currentUser', JSON.stringify(userToLogin));
     
     const users = getUsersFromStorage();
-    const updatedUsers = users.map(u => u.id === userToLogin.id ? userToLogin : u);
-    setUsersInStorage(updatedUsers);
+    const userExists = users.some(u => u.id === userToLogin.id);
+    if(userExists) {
+        const updatedUsers = users.map(u => u.id === userToLogin.id ? userToLogin : u);
+        setUsersInStorage(updatedUsers);
+    } else {
+        setUsersInStorage([...users, userToLogin]);
+    }
+    
     
     if (userToLogin.role === 'super_admin') {
          router.push('/dashboard/admin/overview');
@@ -114,7 +121,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = (userData: { email: string; password?: string; name?: string; role?: UserRole }, isNewUser: boolean = false) => {
     const users = getUsersFromStorage();
-    let existingUser = users.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
+    let existingUser = users.find(u => u.email && u.email.toLowerCase() === userData.email.toLowerCase());
 
     if (isNewUser) {
         if (existingUser) {
@@ -127,8 +134,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
              toast({ title: 'Sign Up Failed', description: 'Cannot create admin accounts from this form.', variant: 'destructive' });
              return;
         }
-        if (!userData.name || !userData.role) {
-             toast({ title: 'Sign Up Failed', description: 'Missing name or role for new user.', variant: 'destructive' });
+        if (!userData.name || !userData.role || !userData.email) {
+             toast({ title: 'Sign Up Failed', description: 'Missing name, email, or role for new user.', variant: 'destructive' });
              return;
         }
 
