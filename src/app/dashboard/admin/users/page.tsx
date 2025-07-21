@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal, Trash2 } from 'lucide-react';
-import type { User } from '@/lib/types';
+import type { User, UserRole } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -16,6 +16,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
+  DialogClose,
 } from '@/components/ui/dialog';
 import {
   DropdownMenu,
@@ -30,6 +32,8 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isAfter } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
@@ -41,6 +45,14 @@ export default function AdminUsersPage() {
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
     const [activeTab, setActiveTab] = React.useState('all');
+
+    // State for the "Add User" dialog
+    const [isAddUserDialogOpen, setIsAddUserDialogOpen] = React.useState(false);
+    const [newUserName, setNewUserName] = React.useState('');
+    const [newUserEmail, setNewUserEmail] = React.useState('');
+    const [newUserPassword, setNewUserPassword] = React.useState('');
+    const [newUserRole, setNewUserRole] = React.useState<UserRole>('buyer');
+
 
     React.useEffect(() => {
         try {
@@ -66,6 +78,47 @@ export default function AdminUsersPage() {
         setAllUsers(newUsers);
         persistUsers(newUsers);
     };
+    
+    const handleAddUser = (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        if (!newUserName || !newUserEmail || !newUserPassword || !newUserRole) {
+            toast({ title: "Missing Information", description: "Please fill out all fields.", variant: "destructive"});
+            return;
+        }
+
+        const usersFromStorage = JSON.parse(localStorage.getItem('users') || '[]');
+        const userExists = usersFromStorage.some((u: User) => u.email === newUserEmail);
+
+        if (userExists) {
+            toast({ title: "User Exists", description: "A user with this email already exists.", variant: "destructive"});
+            return;
+        }
+
+        const newUser: User = {
+            id: `user_${Date.now().toString().slice(-6)}`,
+            email: newUserEmail,
+            name: newUserName,
+            role: newUserRole,
+            status: 'active',
+            walletBalance: 0,
+            virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
+            loginAttempts: 0,
+        };
+        
+        const updatedUsers = [...usersFromStorage, newUser];
+        setAllUsers(updatedUsers);
+        persistUsers(updatedUsers);
+
+        toast({ title: "User Created!", description: `${newUser.name} has been added to the system.` });
+
+        // Reset form and close dialog
+        setNewUserName('');
+        setNewUserEmail('');
+        setNewUserPassword('');
+        setNewUserRole('buyer');
+        setIsAddUserDialogOpen(false);
+    }
 
     const handleDeleteUser = (userId: string) => {
         const userToDelete = allUsers.find(u => u.id === userId);
@@ -243,10 +296,55 @@ export default function AdminUsersPage() {
             <h1 className="text-2xl font-bold font-headline">User Management</h1>
             <p className="text-muted-foreground">Review, verify, and manage all user accounts on the platform.</p>
         </div>
-         <Button>
-            <UserPlus className="mr-2 h-4 w-4" />
-            Add User
-        </Button>
+        <Dialog open={isAddUserDialogOpen} onOpenChange={setIsAddUserDialogOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Add User
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Add New User</DialogTitle>
+                    <DialogDescription>
+                        Create a new user account manually. An email with login details would typically be sent.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleAddUser}>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="name" className="text-right">Name</Label>
+                            <Input id="name" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} className="col-span-3" placeholder="John Doe" />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="email" className="text-right">Email</Label>
+                            <Input id="email" type="email" value={newUserEmail} onChange={(e) => setNewUserEmail(e.target.value)} className="col-span-3" placeholder="user@example.com" />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="password" className="text-right">Password</Label>
+                            <Input id="password" type="password" value={newUserPassword} onChange={(e) => setNewUserPassword(e.target.value)} className="col-span-3" placeholder="Create a temporary password" />
+                        </div>
+                         <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="role" className="text-right">Role</Label>
+                             <Select value={newUserRole} onValueChange={(value) => setNewUserRole(value as UserRole)}>
+                                <SelectTrigger className="col-span-3">
+                                    <SelectValue placeholder="Select a role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="buyer">Buyer</SelectItem>
+                                    <SelectItem value="seller">Seller</SelectItem>
+                                    <SelectItem value="affiliate">Affiliate</SelectItem>
+                                    <SelectItem value="shylock">Shylock (Lender)</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button type="submit">Create User</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
       </div>
 
       <Card>
