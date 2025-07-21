@@ -62,6 +62,8 @@ export default function VirtualPayPage() {
 
     const TRANSFER_FEE_PERCENTAGE = 0.04;
     const MINIMUM_TRANSFER_AMOUNT = 200;
+    const MINIMUM_TOPUP_AMOUNT = 100;
+    const MINIMUM_WITHDRAWAL_AMOUNT = 50;
     
     const sendAmount = parseFloat(transferAmount) || 0;
     const transferFee = sendAmount * TRANSFER_FEE_PERCENTAGE;
@@ -167,8 +169,8 @@ export default function VirtualPayPage() {
     
     const handleRequestWithdrawal = () => {
         const withdrawalAmountNum = parseFloat(withdrawalAmount) || 0;
-         if (withdrawalAmountNum <= 0) {
-            toast({ title: "Invalid Amount", description: "Please enter a valid withdrawal amount.", variant: "destructive" });
+         if (withdrawalAmountNum < MINIMUM_WITHDRAWAL_AMOUNT) {
+            toast({ title: "Amount Too Low", description: `Minimum withdrawal amount is KES ${MINIMUM_WITHDRAWAL_AMOUNT}.`, variant: "destructive" });
             return;
         }
         if (!user || withdrawalAmountNum > (user.walletBalance || 0)) {
@@ -195,10 +197,10 @@ export default function VirtualPayPage() {
 
     const handleTopUp = () => {
         const amount = parseFloat(topUpAmount);
-        if (!user || !amount || amount <= 0) {
+        if (!user || !amount || amount < MINIMUM_TOPUP_AMOUNT) {
             toast({
                 title: 'Invalid Amount',
-                description: 'Please enter a valid amount to top up.',
+                description: `Please enter a valid amount. The minimum top up is KES ${MINIMUM_TOPUP_AMOUNT}.`,
                 variant: 'destructive'
             });
             return;
@@ -356,7 +358,7 @@ export default function VirtualPayPage() {
                                             <Input
                                                 id="topup-amount"
                                                 type="number"
-                                                placeholder="e.g., 5000"
+                                                placeholder={`e.g., 5000, Min: ${MINIMUM_TOPUP_AMOUNT}`}
                                                 value={topUpAmount}
                                                 onChange={(e) => setTopUpAmount(e.target.value)}
                                             />
@@ -445,7 +447,7 @@ export default function VirtualPayPage() {
                                 <DialogFooter className="mt-4 pt-4 border-t">
                                     <Button
                                         onClick={handleTopUp}
-                                        disabled={!topUpAmount || parseFloat(topUpAmount || '0') <= 0}
+                                        disabled={!topUpAmount || parseFloat(topUpAmount || '0') < MINIMUM_TOPUP_AMOUNT}
                                         className="w-full"
                                     >
                                         Proceed
@@ -483,7 +485,7 @@ export default function VirtualPayPage() {
                                             <Input
                                                 id="withdrawal-amount"
                                                 type="number"
-                                                placeholder={`e.g., ${Math.floor(user.walletBalance || 0)}`}
+                                                placeholder={`e.g., ${Math.floor(user.walletBalance || 0)}, Min: ${MINIMUM_WITHDRAWAL_AMOUNT}`}
                                                 value={withdrawalAmount}
                                                 onChange={(e) => setWithdrawalAmount(e.target.value)}
                                             />
@@ -537,7 +539,7 @@ export default function VirtualPayPage() {
                                 <DialogFooter className="pt-4 border-t">
                                     <Button
                                         onClick={handleRequestWithdrawal}
-                                        disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) <= 0 || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
+                                        disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) < MINIMUM_WITHDRAWAL_AMOUNT || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
                                     >
                                         Confirm Withdrawal
                                     </Button>
