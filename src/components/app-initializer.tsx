@@ -10,24 +10,22 @@ export function AppInitializer() {
     const { stopLoading } = useLoading();
     
     React.useEffect(() => {
-        // Stop the loading overlay when the route changes
         stopLoading();
     }, [pathname, stopLoading]);
 
     React.useEffect(() => {
-        // This effect seeds the application with a clean, empty state if it doesn't already exist.
-        // This is the definitive source of truth for initial data.
         try {
             if (localStorage.getItem('users') === null) {
                 localStorage.setItem('users', JSON.stringify([]));
             }
-
             if (localStorage.getItem('products') === null) {
                 localStorage.setItem('products', JSON.stringify([]));
             }
-            
             if (localStorage.getItem('orders') === null) {
                 localStorage.setItem('orders', JSON.stringify([]));
+            }
+            if (localStorage.getItem('transactions') === null) {
+                localStorage.setItem('transactions', JSON.stringify([]));
             }
         } catch (error) {
             // Silently fail on localStorage access error (e.g., in private browsing)

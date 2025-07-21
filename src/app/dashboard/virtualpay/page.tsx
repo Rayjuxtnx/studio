@@ -35,6 +35,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+import type { User } from '@/lib/types';
 
 
 export default function VirtualPayPage() {
@@ -53,7 +54,6 @@ export default function VirtualPayPage() {
     const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
 
     React.useEffect(() => {
-        // If the user exists but doesn't have a virtual account number, generate one.
         if (user && !user.virtualAccountNumber) {
             const newAccountNumber = Math.floor(100000000000 + Math.random() * 900000000000).toString();
             updateUser({ virtualAccountNumber: newAccountNumber });
@@ -70,8 +70,6 @@ export default function VirtualPayPage() {
     const handleSendMoney = () => {
         if (!user) return;
         
-        // --- All validations happen here before showing confirmation ---
-
         if (!/^\d{12}$/.test(recipientId)) {
             toast({
                 title: 'Invalid Account Number',
@@ -108,9 +106,8 @@ export default function VirtualPayPage() {
             return;
         }
         
-        // In a real app, this would be a database lookup.
-        const allUsers = JSON.parse(localStorage.getItem('users') || '[]');
-        const recipientUser = allUsers.find((u: any) => u.virtualAccountNumber === recipientId);
+        const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+        const recipientUser = allUsers.find((u) => u.virtualAccountNumber === recipientId);
 
         if (!recipientUser) {
             toast({
@@ -120,27 +117,20 @@ export default function VirtualPayPage() {
             });
             return;
         }
-
-        // If all validations pass, show confirmation dialog
         setIsConfirmingTransfer(true);
     };
 
     const executeTransfer = () => {
         if (!user) return;
         
-        // Final deduction from sender
         const newBalance = (user.walletBalance || 0) - totalDeduction;
         updateUser({ walletBalance: newBalance });
         
-        // In a real app, you would also credit the recipient's account and log the transaction fee.
-        console.log(`Transaction Fee collected: KES ${transferFee.toLocaleString()}`);
-
         toast({
             title: 'Transfer Successful!',
             description: `You have sent KES ${sendAmount.toLocaleString()} to wallet ${recipientId}.`,
         });
 
-        // Reset fields
         setRecipientId('');
         setTransferAmount('');
     }
@@ -184,13 +174,29 @@ export default function VirtualPayPage() {
             return;
         }
 
-        const newBalance = (user.walletBalance || 0) + amount;
-        updateUser({ walletBalance: newBalance });
-        
-        toast({
-            title: 'Top-up Successful!',
-            description: `KES ${amount.toLocaleString()} has been added to your wallet.`
-        });
+        try {
+            const newTransaction = {
+                id: `txn_${Date.now()}`,
+                userId: user.id,
+                userName: user.name,
+                amount: amount,
+                type: 'Top-up' as const,
+                status: 'Pending' as const,
+                method: topUpMethod,
+                date: new Date().toISOString(),
+            };
+
+            const existingTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            localStorage.setItem('transactions', JSON.stringify([...existingTransactions, newTransaction]));
+            
+            toast({
+                title: 'Top-up Request Submitted',
+                description: `Your request to top up KES ${amount.toLocaleString()} is now pending review. This may take up to 24 hours.`
+            });
+
+        } catch (e) {
+            toast({ title: "Error", description: "Could not submit top-up request.", variant: "destructive"});
+        }
 
         setTopUpAmount('');
     };

@@ -9,8 +9,19 @@ import { Check, X, Search, Landmark, DollarSign, Clock, CheckCircle, ArrowUpFrom
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import type { User } from '@/lib/types';
 
-const mockTransactions: any[] = [];
+// Let's define a type for our transactions right here for clarity
+type Transaction = {
+  id: string;
+  userId: string;
+  userName: string;
+  amount: number;
+  type: 'Top-up' | 'Withdrawal' | 'Purchase';
+  status: 'Pending' | 'Completed' | 'Failed';
+  method: string;
+  date: string;
+};
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   Completed: 'default',
@@ -26,29 +37,79 @@ const typeIconMap: { [key: string]: React.ElementType } = {
 
 export default function AdminPaymentsPage() {
     const { toast } = useToast();
-    const [transactions, setTransactions] = React.useState(mockTransactions);
+    const [transactions, setTransactions] = React.useState<Transaction[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
+    const [stats, setStats] = React.useState({
+        totalVolume: 0,
+        pendingWithdrawals: 0,
+        pendingAmount: 0,
+        successfulPayouts: 0,
+    });
+
+    const loadTransactions = () => {
+        try {
+            const storedTransactions = localStorage.getItem('transactions');
+            if (storedTransactions) {
+                const parsedTransactions: Transaction[] = JSON.parse(storedTransactions);
+                setTransactions(parsedTransactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+                
+                // Calculate stats
+                const totalVolume = parsedTransactions.filter(t => t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
+                const pending = parsedTransactions.filter(t => t.type === 'Withdrawal' && t.status === 'Pending');
+                const pendingWithdrawals = pending.length;
+                const pendingAmount = pending.reduce((sum, t) => sum + t.amount, 0);
+                const successfulPayouts = parsedTransactions.filter(t => t.type === 'Withdrawal' && t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
+                
+                setStats({ totalVolume, pendingWithdrawals, pendingAmount, successfulPayouts });
+            }
+        } catch (e) {
+            console.error("Failed to load transactions", e);
+        }
+    };
+
+    React.useEffect(() => {
+        loadTransactions();
+    }, []);
 
     const handleAction = (transactionId: string, action: 'Approved' | 'Declined') => {
         const transaction = transactions.find(t => t.id === transactionId);
-        if (transaction) {
-            toast({
-                title: `Withdrawal ${action}`,
-                description: `Withdrawal for "${transaction.userName}" has been ${action.toLowerCase()}.`,
-            });
-            // In a real app, you'd update the transaction status
-            if (action === 'Approved') {
-                setTransactions(transactions.map(t => t.id === transactionId ? {...t, status: 'Completed'} : t));
-            } else {
-                // Return funds to user's wallet and mark as failed
-                 setTransactions(transactions.map(t => t.id === transactionId ? {...t, status: 'Failed'} : t));
+        if (!transaction) return;
+
+        try {
+            // Update transaction status
+            const newStatus = action === 'Approved' ? 'Completed' : 'Failed';
+            const updatedTransactions = transactions.map(t => t.id === transactionId ? { ...t, status: newStatus } : t);
+            localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
+
+            // If approved top-up, update user's balance
+            if (transaction.type === 'Top-up' && action === 'Approved') {
+                const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+                const updatedUsers = users.map(u => {
+                    if (u.id === transaction.userId) {
+                        return { ...u, walletBalance: (u.walletBalance || 0) + transaction.amount };
+                    }
+                    return u;
+                });
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
             }
+
+            toast({
+                title: `Transaction ${newStatus}`,
+                description: `Transaction ID ${transaction.id} has been ${newStatus.toLowerCase()}.`,
+            });
+            
+            // Refresh the list from storage
+            loadTransactions();
+
+        } catch (e) {
+            console.error("Failed to process transaction action", e);
+            toast({ title: 'Error', description: 'Could not update transaction.', variant: 'destructive' });
         }
     };
     
     const filteredTransactions = transactions.filter(t => 
         t.userName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.userId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (t.userId && t.userId.toLowerCase().includes(searchTerm.toLowerCase())) ||
         t.type.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -68,18 +129,18 @@ export default function AdminPaymentsPage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 0</div>
-                    <p className="text-xs text-muted-foreground">No data from last month</p>
+                    <div className="text-2xl font-bold">KES {stats.totalVolume.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground">Sum of all completed transactions</p>
                 </CardContent>
             </Card>
              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Pending Withdrawals</CardTitle>
+                    <CardTitle className="text-sm font-medium">Pending Approvals</CardTitle>
                     <Clock className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 0</div>
-                    <p className="text-xs text-muted-foreground">0 pending requests</p>
+                    <div className="text-2xl font-bold">KES {stats.pendingAmount.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground">{stats.pendingWithdrawals} pending requests</p>
                 </CardContent>
             </Card>
              <Card>
@@ -88,7 +149,7 @@ export default function AdminPaymentsPage() {
                     <CheckCircle className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 0</div>
+                    <div className="text-2xl font-bold">KES {stats.successfulPayouts.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground">This month</p>
                 </CardContent>
             </Card>
