@@ -94,8 +94,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        const isAdminSignup = userData.role?.includes('_admin') || userData.role?.includes('verifier');
-        if (!isAdminSignup && (!userData.name || !userData.role)) {
+        const isAdminSignup = userData.role?.includes('admin');
+        if (isAdminSignup) {
+             toast({ title: 'Sign Up Failed', description: 'Cannot create admin accounts from this form.', variant: 'destructive' });
+             return;
+        }
+        if (!userData.name || !userData.role) {
              toast({ title: 'Sign Up Failed', description: 'Missing name or role for new user.', variant: 'destructive' });
              return;
         }
@@ -103,7 +107,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const newUser: User = {
             id: `user_${Date.now().toString().slice(-6)}`,
             email: userData.email,
-            name: userData.name || `Admin ${userData.role}`,
+            name: userData.name,
             role: userData.role!,
             status: 'active',
             walletBalance: 0,
@@ -118,9 +122,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('currentUser', JSON.stringify(newUser));
         
-        if (isAdminSignup) {
-            router.push('/dashboard/admin/overview');
-        } else if (newUser.role === 'seller') {
+        if (newUser.role === 'seller') {
             router.push('/welcome/seller-category');
         }
         else {
@@ -196,7 +198,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const updatedUsers = users.map(u => u.id === finalUser.id ? finalUser : u);
         setUsersInStorage(updatedUsers);
         
-        const isAdmin = finalUser.role.includes('admin') || finalUser.role.includes('verifier');
+        const isAdmin = finalUser.role.includes('admin');
         if (isAdmin) {
              router.push('/dashboard/admin/overview');
         } else {
