@@ -15,8 +15,8 @@ export function AppInitializer() {
     }, [pathname, stopLoading]);
 
     React.useEffect(() => {
-        // This effect seeds the application with initial data if it doesn't already exist.
-        // For a clean start, we now begin with empty arrays for users, products, and orders.
+        // This effect seeds the application with a clean, empty state if it doesn't already exist.
+        // This is the definitive source of truth for initial data.
         try {
             if (localStorage.getItem('users') === null) {
                 localStorage.setItem('users', JSON.stringify([]));
