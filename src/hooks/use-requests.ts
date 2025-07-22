@@ -35,7 +35,9 @@ export const RequestsProvider = ({ children }: { children: React.ReactNode }) =>
 
   React.useEffect(() => {
     try {
-      window.localStorage.setItem('requests', JSON.stringify(requests));
+      // Don't store File objects in localStorage
+      const serializableRequests = requests.map(({ attachments, ...rest }) => rest);
+      window.localStorage.setItem('requests', JSON.stringify(serializableRequests));
     } catch (error) {
       console.warn('Error writing requests to localStorage', error);
     }

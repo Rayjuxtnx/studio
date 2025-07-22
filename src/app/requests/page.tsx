@@ -7,8 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
-import { Megaphone, MessageSquare, Tag, User, MapPin, Wallet } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Megaphone, MessageSquare, Tag, User, MapPin, Wallet, Calendar, Paperclip } from 'lucide-react';
 
 export default function RequestsPage() {
   const { requests } = useRequests();
@@ -33,40 +32,55 @@ export default function RequestsPage() {
             {requests.length > 0 ? (
               requests.map((request) => (
                 <Card key={request.id}>
-                  <CardHeader className="flex flex-row items-start gap-4">
-                    <Avatar>
-                      <AvatarImage src={request.requester.image} />
-                      <AvatarFallback>
-                        <User className="h-5 w-5" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <p className="font-bold">{request.requester.name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}
-                        </p>
+                  <CardHeader>
+                     <div className="flex items-start gap-4">
+                        <Avatar>
+                          <AvatarImage src={request.requester.image} />
+                          <AvatarFallback>
+                            <User className="h-5 w-5" />
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <p className="font-semibold">{request.requester.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}
+                            </p>
+                          </div>
+                          <CardTitle className="font-headline mt-2">{request.title}</CardTitle>
+                        </div>
                       </div>
-                       <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1">
-                            <div className="flex items-center gap-1">
-                                <Tag className="h-3 w-3" />
-                                <span>{request.category}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <MapPin className="h-3 w-3" />
-                                <span>{request.location}</span>
-                            </div>
-                            {request.budget && (
-                                <div className="flex items-center gap-1">
-                                    <Wallet className="h-3 w-3" />
-                                    <span>Budget: KES {request.budget.toLocaleString()}</span>
-                                </div>
-                            )}
-                       </div>
-                    </div>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-foreground/90">{request.description}</p>
+                    <p className="text-foreground/90 whitespace-pre-wrap">{request.description}</p>
+                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground mt-4">
+                        <div className="flex items-center gap-1.5">
+                            <Tag className="h-4 w-4" />
+                            <span>{request.category}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                            <MapPin className="h-4 w-4" />
+                            <span>{request.location}</span>
+                        </div>
+                        {request.budget && (
+                            <div className="flex items-center gap-1.5">
+                                <Wallet className="h-4 w-4" />
+                                <span>Budget: KES {request.budget.toLocaleString()}</span>
+                            </div>
+                        )}
+                        {request.timeline && (
+                             <div className="flex items-center gap-1.5">
+                                <Calendar className="h-4 w-4" />
+                                <span>Timeline: {request.timeline}</span>
+                            </div>
+                        )}
+                        {request.attachments && request.attachments.length > 0 && (
+                            <div className="flex items-center gap-1.5">
+                                <Paperclip className="h-4 w-4" />
+                                <span>{request.attachments.length} attachment(s)</span>
+                            </div>
+                        )}
+                   </div>
                   </CardContent>
                   <CardFooter className="flex justify-end">
                     <Button>

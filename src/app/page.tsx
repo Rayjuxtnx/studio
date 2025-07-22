@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -19,6 +19,7 @@ import { differenceInDays, parseISO } from 'date-fns';
 import { useRequests } from '@/hooks/use-requests';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function Home() {
   const { products } = useProducts();
@@ -30,10 +31,13 @@ export default function Home() {
   const [isClient, setIsClient] = React.useState(false);
   const [activeProducts, setActiveProducts] = React.useState<Product[]>([]);
   
+  const [requestTitle, setRequestTitle] = React.useState('');
   const [requestDescription, setRequestDescription] = React.useState('');
   const [requestCategory, setRequestCategory] = React.useState('');
   const [requestLocation, setRequestLocation] = React.useState('');
   const [requestBudget, setRequestBudget] = React.useState('');
+  const [requestTimeline, setRequestTimeline] = React.useState('');
+
 
   React.useEffect(() => {
     setIsClient(true);
@@ -133,15 +137,17 @@ export default function Home() {
         router.push('/login');
         return;
     }
-    if (!requestDescription || !requestCategory || !requestLocation) {
-        toast({ title: "Missing Information", description: "Please fill in all required fields to post a request.", variant: "destructive"});
+    if (!requestTitle || !requestDescription || !requestCategory || !requestLocation) {
+        toast({ title: "Missing Information", description: "Please fill in Title, Description, Category, and Location to post a request.", variant: "destructive"});
         return;
     }
 
     addRequest({
+        title: requestTitle,
         description: requestDescription,
         category: requestCategory as any,
         location: requestLocation,
+        timeline: requestTimeline,
         budget: requestBudget ? parseFloat(requestBudget) : undefined,
     });
     
@@ -151,10 +157,12 @@ export default function Home() {
     });
 
     // Reset form and navigate to the requests page
+    setRequestTitle('');
     setRequestDescription('');
     setRequestCategory('');
     setRequestLocation('');
     setRequestBudget('');
+    setRequestTimeline('');
     router.push('/requests');
   };
 
@@ -226,21 +234,26 @@ export default function Home() {
             <p className="text-muted-foreground max-w-2xl mx-auto mt-2">Post a public request and let sellers, service providers, and agents come to you.</p>
           </div>
           <Card className="p-6 max-w-4xl mx-auto shadow-lg">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-                <div className="lg:col-span-4 space-y-2">
-                    <Label htmlFor="request-description">What do you need?</Label>
-                    <div className="relative">
-                        <Megaphone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input 
-                          id="request-description" 
-                          placeholder="e.g., A size 12 blue dress, a plumber for a leaky sink..." 
-                          className="pl-10" 
-                          value={requestDescription}
-                          onChange={(e) => setRequestDescription(e.target.value)}
-                        />
-                    </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="request-title">Request Title</Label>
+                    <Input 
+                        id="request-title" 
+                        placeholder="e.g., A size 12 blue dress for a wedding" 
+                        value={requestTitle}
+                        onChange={(e) => setRequestTitle(e.target.value)}
+                    />
                 </div>
-                 <div className="space-y-2">
+                 <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="request-description">Description</Label>
+                    <Textarea 
+                        id="request-description" 
+                        placeholder="Provide more details, like color, material, specific features, or what problem you need solved..."
+                        value={requestDescription}
+                        onChange={(e) => setRequestDescription(e.target.value)}
+                    />
+                </div>
+                <div className="space-y-2">
                     <Label htmlFor="request-category">Category</Label>
                     <Select value={requestCategory} onValueChange={setRequestCategory}>
                         <SelectTrigger id="request-category">
@@ -255,34 +268,48 @@ export default function Home() {
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="request-location">Location</Label>
-                    <div className="relative">
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input 
-                          id="request-location" 
-                          placeholder="e.g., Accra, Ghana" 
-                          className="pl-10" 
-                          value={requestLocation}
-                          onChange={(e) => setRequestLocation(e.target.value)}
-                        />
-                    </div>
+                    <Input 
+                        id="request-location" 
+                        placeholder="e.g., Accra, Ghana" 
+                        value={requestLocation}
+                        onChange={(e) => setRequestLocation(e.target.value)}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="request-timeline">Preferred Timeline</Label>
+                    <Input 
+                        id="request-timeline" 
+                        placeholder="e.g., Within 1 week, ASAP" 
+                        value={requestTimeline}
+                        onChange={(e) => setRequestTimeline(e.target.value)}
+                    />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="request-budget">Budget (KES, Optional)</Label>
-                    <div className="relative">
-                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">KES</span>
-                        <Input 
-                          id="request-budget" 
-                          type="number" 
-                          placeholder="e.g., 5000" 
-                          className="pl-10" 
-                          value={requestBudget}
-                          onChange={(e) => setRequestBudget(e.target.value)}
-                        />
-                    </div>
+                    <Input 
+                        id="request-budget" 
+                        type="number" 
+                        placeholder="e.g., 5000" 
+                        value={requestBudget}
+                        onChange={(e) => setRequestBudget(e.target.value)}
+                    />
                 </div>
-                <Button size="lg" className="w-full" onClick={handlePostRequest}>
-                    Post Your Request
-                </Button>
+                 <div className="md:col-span-2 space-y-2">
+                    <Label htmlFor="request-attachments">Attachments (Optional)</Label>
+                    <Button variant="outline" className="w-full justify-start gap-2" asChild>
+                        <div>
+                            <Paperclip className="h-4 w-4" />
+                            <span>Add Photos or Documents</span>
+                            <input type="file" className="hidden" />
+                        </div>
+                    </Button>
+                </div>
+                <div className="md:col-span-2">
+                     <Button size="lg" className="w-full" onClick={handlePostRequest}>
+                        <Megaphone className="mr-2 h-5 w-5" />
+                        Post Your Request
+                    </Button>
+                </div>
             </div>
           </Card>
         </div>

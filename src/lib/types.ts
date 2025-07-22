@@ -175,9 +175,12 @@ export type Report = {
 export type PublicRequest = {
   id: string;
   requester: Pick<User, 'id' | 'name' | 'image'>;
+  title: string;
   description: string;
   category: 'Product' | 'Service' | 'Accommodation';
   location: string;
+  timeline?: string;
   budget?: number;
+  attachments?: File[];
   createdAt: string;
 };
