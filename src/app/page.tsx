@@ -68,7 +68,7 @@ export default function Home() {
           // Category preference sorting
           if (followedCategories.length > 0) {
               const aIsFollowed = followedCategories.includes(a.category);
-              const bIsFollowed = followedCategories.includes(b.category);
+              const bIsFollowed = b.category ? followedCategories.includes(b.category) : false;
               if (aIsFollowed && !bIsFollowed) return -1;
               if (!aIsFollowed && bIsFollowed) return 1;
           }
@@ -100,11 +100,11 @@ export default function Home() {
             'data-ai-hint': 'modern africa city',
             sellerId: 'shopza',
             sellerName: 'Shop Za Africa',
-            createdAt: new Date().toISOString(),
+            createdAt: new Date('2024-07-22T12:00:00Z').toISOString(), // Fixed creation date
         }
 
-        const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product' }));
-        const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
+        const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product', createdAt: p.createdAt || new Date().toISOString() }));
+        const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
 
         const combinedFeed = [announcementPost, ...productFeedItems, ...requestFeedItems];
         const sortedFeed = sortFeed(combinedFeed);
@@ -625,3 +625,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
