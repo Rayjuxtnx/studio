@@ -77,7 +77,8 @@ export default function VirtualPayPage() {
         if (user) {
             try {
                  const storedTransactions: Transaction[] = JSON.parse(localStorage.getItem('transactions') || '[]');
-                 const userTransactions = storedTransactions.filter(t => t.userId === user.id).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                 const userTransactions = storedTransactions.filter(t => t.userId === user.id || t.recipientId === user.id)
+                    .sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
                  setTransactions(userTransactions);
             } catch (e) {
                 console.error("Failed to load user transactions", e);
@@ -183,7 +184,8 @@ export default function VirtualPayPage() {
                 title: 'Transfer Sent for Processing!',
                 description: `Your transfer of KES ${sendAmount.toLocaleString()} to ${recipientUser.name} is being processed.`,
             });
-
+            
+            setTransactions(prev => [newTransaction, ...prev]);
             setRecipientId('');
             setTransferAmount('');
 
@@ -379,14 +381,7 @@ export default function VirtualPayPage() {
                             </p>
                         </div>
                     </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Top up & Withdraw</CardTitle>
-                        <CardDescription>Add money to your wallet or withdraw to your phone.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-wrap gap-4">
+                     <CardFooter className="flex flex-wrap gap-2">
                         <Dialog onOpenChange={(open) => !open && setTopUpAmount('')}>
                             <DialogTrigger asChild>
                                 <Button>
@@ -596,7 +591,7 @@ export default function VirtualPayPage() {
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
-                    </CardContent>
+                    </CardFooter>
                 </Card>
 
                 <Card>
@@ -637,8 +632,7 @@ export default function VirtualPayPage() {
                         </Button>
                     </CardFooter>
                 </Card>
-
-                <Card>
+                 <Card>
                     <CardHeader>
                         <CardTitle>Transaction History</CardTitle>
                         <CardDescription>Your recent transactions.</CardDescription>
@@ -654,24 +648,44 @@ export default function VirtualPayPage() {
                             </TableHeader>
                             <TableBody>
                                 {transactions.length > 0 ? (
-                                    transactions.slice(0, 5).map(t => (
-                                        <TableRow key={t.id}>
-                                            <TableCell className="text-xs">{new Date(t.date).toLocaleDateString()}</TableCell>
-                                            <TableCell>
-                                                <p className="font-medium">{t.type}</p>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {t.type === 'Transfer' ? `To: ${t.recipientName}` : `Via: ${t.method}`}
-                                                </p>
-                                            </TableCell>
-                                            <TableCell className={cn(
-                                                "text-right font-semibold",
-                                                t.type === 'Top-up' && 'text-green-600',
-                                                (t.type === 'Withdrawal' || t.type === 'Transfer') && 'text-destructive',
-                                            )}>
-                                                {t.type === 'Top-up' ? '+' : '-'} KES {t.amount.toLocaleString()}
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
+                                    transactions.slice(0, 5).map(t => {
+                                        const isSender = t.userId === user.id;
+                                        let description, amountClass, sign;
+
+                                        if (t.type === 'Transfer') {
+                                            if (isSender) {
+                                                description = `To: ${t.recipientName}`;
+                                                amountClass = 'text-destructive';
+                                                sign = '-';
+                                            } else {
+                                                description = `From: ${t.userName}`;
+                                                amountClass = 'text-green-600';
+                                                sign = '+';
+                                            }
+                                        } else {
+                                            description = `Via: ${t.method}`;
+                                            if (t.type === 'Top-up') {
+                                                amountClass = 'text-green-600';
+                                                sign = '+';
+                                            } else {
+                                                amountClass = 'text-destructive';
+                                                sign = '-';
+                                            }
+                                        }
+
+                                        return (
+                                            <TableRow key={t.id}>
+                                                <TableCell className="text-xs">{new Date(t.date).toLocaleDateString()}</TableCell>
+                                                <TableCell>
+                                                    <p className="font-medium">{t.type}</p>
+                                                    <p className="text-xs text-muted-foreground">{description}</p>
+                                                </TableCell>
+                                                <TableCell className={cn("text-right font-semibold", amountClass)}>
+                                                    {sign} KES {t.amount.toLocaleString()}
+                                                </TableCell>
+                                            </TableRow>
+                                        )
+                                    })
                                 ) : (
                                     <TableRow>
                                         <TableCell colSpan={3} className="h-24 text-center">
