@@ -30,6 +30,7 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
   const isDashboard = pathname.startsWith('/dashboard');
+  const isAuthOrWelcome = pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname.startsWith('/welcome');
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -59,9 +60,9 @@ export default function RootLayout({
                       <WishlistProvider>
                         <AppInitializer />
                         <div className="min-h-screen flex flex-col">
-                          {!isDashboard && <Header />}
+                          {!isDashboard && !isAuthOrWelcome && <Header />}
                           <main className="flex-grow">{children}</main>
-                          {!isDashboard && <Footer />}
+                          {!isDashboard && !isAuthOrWelcome && <Footer />}
                         </div>
                         <Toaster />
                         <LoadingOverlay />

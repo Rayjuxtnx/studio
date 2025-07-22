@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -14,7 +15,7 @@ import { useDataSaver } from '@/hooks/use-data-saver';
 import Link from 'next/link';
 
 interface ProductCardProps {
-  product: Product;
+  product: Product & { isNew?: boolean };
 }
 
 export function ProductCard({ product }: ProductCardProps) {
@@ -67,13 +68,15 @@ export function ProductCard({ product }: ProductCardProps) {
                     <ImageOff className="h-10 w-10 text-muted-foreground" />
                 </div>
             ) : (
-                <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    data-ai-hint={product['data-ai-hint']}
-                />
+                <Link href={`/products/${product.id}`} className="block w-full h-full">
+                    <Image
+                        src={product.image}
+                        alt={product.name}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        data-ai-hint={product['data-ai-hint']}
+                    />
+                </Link>
             )}
         </div>
         <div className="absolute top-2 right-2">
@@ -88,6 +91,9 @@ export function ProductCard({ product }: ProductCardProps) {
             </Button>
         </div>
         <div className="absolute top-2 left-2 flex flex-col gap-2">
+            {product.isNew && (
+                <Badge className="bg-primary/80 backdrop-blur-sm">New!</Badge>
+            )}
             {product.rating && product.rating >= 4.8 && (
                 <Badge className="bg-amber-400 text-amber-900 hover:bg-amber-400/90">⭐ Highest Rated</Badge>
             )}
@@ -97,7 +103,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg font-headline font-semibold mb-2 line-clamp-2">{product.name}</CardTitle>
+        <Link href={`/products/${product.id}`}><CardTitle className="text-lg font-headline font-semibold mb-2 line-clamp-2 hover:text-primary transition-colors">{product.name}</CardTitle></Link>
         <p className="text-muted-foreground text-sm">{product.category}</p>
         <Link href={`/seller/${product.sellerId}`}>
           <p className="text-xs text-muted-foreground mt-1 hover:text-primary transition-colors cursor-pointer w-fit">

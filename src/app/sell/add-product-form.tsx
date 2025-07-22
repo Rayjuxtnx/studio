@@ -121,6 +121,7 @@ export function AddProductForm() {
         sellerName: user.name,
         stock: data.stock,
         status: 'Pending',
+        createdAt: new Date().toISOString(),
       };
 
       addProduct(newProduct);

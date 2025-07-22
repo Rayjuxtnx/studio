@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Image from 'next/image';
 import { BlogPostCard } from '@/components/blog-post-card';
+import { differenceInDays, parseISO } from 'date-fns';
 
 export default function Home() {
   const { products } = useProducts();
@@ -28,14 +29,22 @@ export default function Home() {
   // Filter for active products first
   const activeProducts = products.filter(p => p.status === 'Active');
 
-  // Derive product lists directly for real-time updates
-  const topOnMarket = [...activeProducts]
+  // New logic to include a 'isNew' flag
+  const productsWithNewFlag = activeProducts.map(product => ({
+    ...product,
+    isNew: product.createdAt && differenceInDays(new Date(), parseISO(product.createdAt)) <= 7,
+  }));
+
+  const topOnMarket = [...productsWithNewFlag]
     .sort((a, b) => (b.rating || 0) - (a.rating || 0))
     .slice(0, 4);
+    
+  // Sort by creation date for new arrivals, newest first
+  const newArrivals = [...productsWithNewFlag]
+    .sort((a, b) => (a.createdAt && b.createdAt ? parseISO(b.createdAt).getTime() - parseISO(a.createdAt).getTime() : 0))
+    .slice(0, 4);
 
-  const newArrivals = [...activeProducts].slice(0, 4);
-
-  const artAndHome = activeProducts
+  const artAndHome = productsWithNewFlag
     .filter(p => p.category === 'Art' || p.category === 'Home Decor')
     .slice(0, 4);
 
@@ -190,8 +199,8 @@ export default function Home() {
             })}
           </div>
            <div className="text-center">
-                <Button size="lg" onClick={handleComingSoon('Listing your service')}>
-                    Become a Service Provider
+                <Button size="lg" asChild>
+                    <Link href="/sell/service">Become a Service Provider</Link>
                 </Button>
             </div>
         </div>

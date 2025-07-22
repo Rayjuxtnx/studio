@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal, Trash2, Building2 } from 'lucide-react';
+import { Check, X, Eye, Users, ShieldCheck, ShieldOff, UserX, Lock, Unlock, FileCheck2, UserCheck, UserPlus, MoreHorizontal, Trash2, Building2, Fingerprint } from 'lucide-react';
 import type { User, UserRole } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -204,6 +204,7 @@ export default function AdminUsersPage() {
             <TableHeader>
                 <TableRow>
                     <TableHead>User</TableHead>
+                    <TableHead>Unique ID</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Account Status</TableHead>
                     <TableHead>KYC</TableHead>
@@ -227,6 +228,12 @@ export default function AdminUsersPage() {
                                     <div>
                                         <p className="font-medium">{user.name}</p>
                                         <p className="text-xs text-muted-foreground">{user.email}</p>
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <div className="flex items-center gap-2 font-mono text-xs">
+                                        <Fingerprint className="h-4 w-4 text-muted-foreground" />
+                                        {user.id}
                                     </div>
                                 </TableCell>
                                 <TableCell className="capitalize">{user.role}</TableCell>
@@ -336,7 +343,7 @@ export default function AdminUsersPage() {
                     })
                 ) : (
                     <TableRow>
-                        <TableCell colSpan={6} className="h-24 text-center">
+                        <TableCell colSpan={7} className="h-24 text-center">
                             No users have signed up yet.
                         </TableCell>
                     </TableRow>

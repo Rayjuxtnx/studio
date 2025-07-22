@@ -1,12 +1,14 @@
+
 'use client';
 
 import { AddProductForm } from './add-product-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
-import { Rocket, ShieldCheck, BarChart, Gem } from 'lucide-react';
+import { Rocket, ShieldCheck, BarChart, Gem, Truck } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { addDays, isAfter } from 'date-fns';
+import Link from 'next/link';
 
 export default function SellPage() {
   const { user, updateUser } = useAuth();
@@ -83,6 +85,14 @@ export default function SellPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-3xl mx-auto">
+        <div className="flex flex-col sm:flex-row gap-4 justify-end mb-6">
+            <Button variant="outline" asChild>
+                <Link href="/sell/service">
+                    <Truck className="mr-2 h-4 w-4" />
+                    List a Service Instead
+                </Link>
+            </Button>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle className="font-headline text-3xl">List a New Product</CardTitle>

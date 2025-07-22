@@ -1,3 +1,4 @@
+
 export type Product = {
   id: string;
   name: string;
@@ -14,6 +15,7 @@ export type Product = {
   rating?: number;
   reviewCount?: number;
   isFeatured?: boolean;
+  createdAt?: string; // Added for tracking new products
 };
 
 export type CartItem = {
@@ -125,4 +127,19 @@ export type User = {
   alliances?: Alliance[];
   loginAttempts?: number;
   accountLockedUntil?: string;
+};
+
+// New type for services
+export type Service = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  pricingModel: 'fixed' | 'hourly' | 'project';
+  price: number;
+  providerId: string;
+  providerName: string;
+  image: string;
+  status: 'Active' | 'Pending' | 'Rejected';
+  createdAt: string;
 };
