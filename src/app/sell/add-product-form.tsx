@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -114,7 +115,8 @@ export function AddProductForm() {
     const reader = new FileReader();
 
     reader.onloadend = () => {
-      const newProduct: Product = {
+      // The addProduct function now handles adding the createdAt timestamp.
+      const newProduct: Omit<Product, 'createdAt'> = {
         id: `prod_${Date.now()}`,
         name: data.productName,
         description: data.description || '',
@@ -126,7 +128,6 @@ export function AddProductForm() {
         sellerName: user.name,
         stock: data.stock,
         status: 'Active',
-        createdAt: new Date().toISOString(),
       };
 
       addProduct(newProduct);

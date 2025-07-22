@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -66,10 +67,14 @@ export const ProductsProvider = ({ children }: { children: React.ReactNode }) =>
     }
   }, [products]);
 
-  const addProduct = (product: Product) => {
+  const addProduct = (productData: Omit<Product, 'createdAt'>) => {
+    const newProduct: Product = {
+      ...productData,
+      createdAt: new Date().toISOString(), // Add timestamp on creation
+    };
     setProducts((currentProducts) => {
       // Add new product to the beginning of the array
-      return [product, ...currentProducts];
+      return [newProduct, ...currentProducts];
     });
   };
 

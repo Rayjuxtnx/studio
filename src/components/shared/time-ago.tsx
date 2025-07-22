@@ -6,7 +6,7 @@ import * as React from 'react';
 import { formatDistanceToNow, differenceInSeconds } from 'date-fns';
 
 export function TimeAgo({ date }: { date: string | number | Date }) {
-    const [timeAgo, setTimeAgo] = React.useState('just now');
+    const [timeAgo, setTimeAgo] = React.useState('');
 
     React.useEffect(() => {
         const dateObj = new Date(date);
@@ -23,11 +23,11 @@ export function TimeAgo({ date }: { date: string | number | Date }) {
             }
         };
 
-        update();
+        update(); // Initial update
 
         const intervalId = setInterval(update, 1000); // Update every second
 
-        return () => clearInterval(intervalId);
+        return () => clearInterval(intervalId); // Cleanup on unmount
     }, [date]);
 
     return <span suppressHydrationWarning>{timeAgo}</span>;
