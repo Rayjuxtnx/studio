@@ -4,10 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Building, Globe, Heart, Users } from "lucide-react";
 
 const teamMembers = [
-    { name: 'Juma Mwangi', role: 'Founder & CEO', image: 'https://placehold.co/100x100.png', 'data-ai-hint': 'man portrait' },
-    { name: 'Amina Diallo', role: 'Head of Product', image: 'https://placehold.co/100x100.png', 'data-ai-hint': 'woman portrait' },
-    { name: 'Folake Adebayo', role: 'Lead Engineer', image: 'https://placehold.co/100x100.png', 'data-ai-hint': 'woman portrait tech' },
-    { name: 'Kwame Osei', role: 'Head of Marketing', image: 'https://placehold.co/100x100.png', 'data-ai-hint': 'man portrait smiling' },
+    { name: 'Philip Otirno Onyango', role: 'Founder and Developer', image: 'https://placehold.co/100x100.png', 'data-ai-hint': 'man portrait tech' },
 ]
 
 const values = [
@@ -83,7 +80,7 @@ export default function AboutPage() {
                         <h2 className="font-headline text-3xl font-bold">Meet the Team</h2>
                         <p className="text-muted-foreground max-w-2xl mx-auto mt-2">The passionate individuals driving the vision of Shop Za Africa.</p>
                     </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <div className="flex justify-center">
                        {teamMembers.map(member => (
                            <div key={member.name} className="text-center">
                                <Avatar className="h-32 w-32 mx-auto mb-4">
