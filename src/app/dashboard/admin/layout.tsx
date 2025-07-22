@@ -30,6 +30,7 @@ import {
   Shield,
   ShieldAlert,
   Package,
+  Megaphone,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -70,6 +71,7 @@ export default function AdminLayout({
       { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
       { href: '/dashboard/admin/orders', label: 'Orders', icon: Package },
       { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
+      { href: '/dashboard/admin/advertising', label: 'Advertising', icon: Megaphone },
       { href: '/dashboard/admin/marketplaces', label: 'Marketplaces', icon: Store },
       { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
       { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
