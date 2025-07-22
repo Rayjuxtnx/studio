@@ -6,7 +6,7 @@ import { ProductCard } from '@/components/product-card';
 import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
-import type { Product } from '@/lib/types';
+import type { Product, User } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -21,13 +21,20 @@ export default function Home() {
   const { products } = useProducts();
   const { toast } = useToast();
   const [isClient, setIsClient] = React.useState(false);
+  const [activeProducts, setActiveProducts] = React.useState<Product[]>([]);
 
   React.useEffect(() => {
     setIsClient(true);
-  }, []);
-
-  // Filter for active products first
-  const activeProducts = products.filter(p => p.status === 'Active');
+    try {
+        const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+        const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
+        const allActiveProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
+        setActiveProducts(allActiveProducts);
+    } catch (e) {
+        // Fallback to showing all products if there's an error reading users
+        setActiveProducts(products.filter(p => p.status === 'Active'));
+    }
+  }, [products]);
 
   // New logic to include a 'isNew' flag
   const productsWithNewFlag = activeProducts.map(product => ({

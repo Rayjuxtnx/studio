@@ -7,7 +7,7 @@ import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare, CheckCircle, Building } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -30,8 +30,12 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
         const foundSeller = users.find(u => u.id === sellerId);
         setSeller(foundSeller || null);
 
-        const filteredProducts = products.filter(p => p.sellerId === sellerId && p.status === 'Active');
-        setSellerProducts(filteredProducts);
+        if (foundSeller?.status === 'frozen') {
+            setSellerProducts([]);
+        } else {
+            const filteredProducts = products.filter(p => p.sellerId === sellerId && p.status === 'Active');
+            setSellerProducts(filteredProducts);
+        }
       } catch (e) {
         console.error("Failed to parse data from localStorage", e);
         setSeller(null);
@@ -88,6 +92,7 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
 
   const isFullyVerified = seller.kyc?.status === 'verified' && seller.kyc?.businessStatus === 'verified';
   const hasBusinessInfo = seller.kyc?.businessName && seller.kyc?.businessLocation;
+  const isFrozen = seller.status === 'frozen';
 
 
   return (
@@ -101,14 +106,19 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
         </Avatar>
         <div className="flex items-center gap-3">
             <h1 className="text-4xl font-bold font-headline">{seller.name}</h1>
-            {isFullyVerified && (
+            {isFrozen ? (
+                <Badge variant="destructive" className="text-sm py-1 px-3 gap-2">
+                    <ShieldX className="h-4 w-4" />
+                    Suspended
+                </Badge>
+            ) : isFullyVerified && (
                 <Badge className="bg-green-100 text-green-800 text-sm py-1 px-3 gap-2">
                     <CheckCircle className="h-4 w-4" />
                     Verified
                 </Badge>
             )}
         </div>
-        {hasBusinessInfo && (
+        {hasBusinessInfo && !isFrozen && (
             <div className="flex items-center gap-4 text-muted-foreground">
                 <div className="flex items-center gap-2">
                     <Building className="h-4 w-4" />
@@ -121,9 +131,12 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
             </div>
         )}
         <p className="text-muted-foreground max-w-xl">
-            Explore all products from {seller.name}. More details and seller reviews coming soon.
+            {isFrozen 
+                ? "This seller's account is currently suspended." 
+                : "Explore all products from this seller. More details and reviews coming soon."
+            }
         </p>
-         {currentUser && currentUser.id !== seller.id && (
+         {currentUser && currentUser.id !== seller.id && !isFrozen && (
             <Button onClick={handleMessageSeller}>
                 <MessageSquare className="mr-2 h-4 w-4" />
                 Message Seller
@@ -132,8 +145,8 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
       </header>
 
       <main>
-        <h2 className="text-2xl font-bold font-headline mb-8">All Offerings ({sellerProducts.length})</h2>
-        {sellerProducts.length > 0 ? (
+        <h2 className="text-2xl font-bold font-headline mb-8">All Offerings ({isFrozen ? 0 : sellerProducts.length})</h2>
+        {sellerProducts.length > 0 && !isFrozen ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 {sellerProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
@@ -142,8 +155,13 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
         ) : (
             <div className="text-center py-16 border-2 border-dashed rounded-lg">
                 <Store className="mx-auto h-16 w-16 text-muted-foreground" />
-                <h3 className="mt-4 text-xl font-semibold">No Products Yet</h3>
-                <p className="mt-1 text-muted-foreground">{seller.name} hasn't listed any active products yet.</p>
+                <h3 className="mt-4 text-xl font-semibold">No Active Products</h3>
+                <p className="mt-1 text-muted-foreground">
+                    {isFrozen 
+                        ? "This seller's products are not available at this time."
+                        : `${seller.name} hasn't listed any active products yet.`
+                    }
+                </p>
             </div>
         )}
       </main>
