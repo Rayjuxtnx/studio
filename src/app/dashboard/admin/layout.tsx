@@ -74,7 +74,7 @@ export default function AdminLayout({
       { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
       { href: '/dashboard/admin/messages', label: 'Messages', icon: MessageSquare },
       { href: '/dashboard/admin/payments', label: 'Payments', icon: Landmark },
-      { href: '/dashboard/admin/reports', label: 'Reports', icon: Flag },
+      { href: '/dashboard/admin/reports', label: 'Reports & Flags', icon: Flag },
       { href: '/dashboard/admin/analytics', label: 'Analytics', icon: BarChart },
       { href: '/dashboard/admin/security', label: 'Security', icon: ShieldAlert },
       { href: '/dashboard/admin/settings', label: 'System Settings', icon: Settings },

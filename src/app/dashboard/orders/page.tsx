@@ -6,11 +6,12 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription }
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
-import { Package, Truck, CheckCircle } from 'lucide-react';
+import { Package, Truck, CheckCircle, Flag } from 'lucide-react';
 import Link from 'next/link';
 import { useOrders } from '@/hooks/use-orders';
 import { useAuth } from '@/hooks/use-auth';
 import type { Order } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 const statusMap: { [key: string]: { icon: React.ElementType; color: string; progress: number } } = {
   Pending: { icon: Package, color: 'text-sky-500', progress: 25 },
@@ -22,8 +23,38 @@ const statusMap: { [key: string]: { icon: React.ElementType; color: string; prog
 export default function OrdersPage() {
     const { orders } = useOrders();
     const { user } = useAuth();
+    const { toast } = useToast();
 
     const myOrders = user ? orders.filter(order => order.buyerId === user.id) : [];
+
+    const handleReportIssue = (order: Order) => {
+        try {
+            const existingReports = JSON.parse(localStorage.getItem('reports') || '[]');
+            const newReport = {
+                id: `rep_${Date.now()}`,
+                targetId: order.id,
+                targetName: `Order #${order.id}`,
+                targetImage: order.items[0]?.product.image,
+                type: 'Order',
+                reason: 'Awaiting user details',
+                reporterId: user?.id,
+                reporterName: user?.name,
+                date: new Date().toISOString(),
+                status: 'Pending',
+            };
+            localStorage.setItem('reports', JSON.stringify([...existingReports, newReport]));
+            toast({
+                title: 'Report Submitted',
+                description: 'Your report is under investigation and will be processed within 72 hours.',
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Could not submit your report. Please try again.',
+                variant: 'destructive',
+            });
+        }
+    };
 
   if (myOrders.length === 0) {
     return (
@@ -98,8 +129,11 @@ export default function OrdersPage() {
                   Total: KES {order.subtotal.toLocaleString()}
                 </span>
                 <div className="flex gap-2">
-                  <Button variant="outline" disabled>Reorder</Button>
-                  <Button disabled>Track Order</Button>
+                    <Button variant="destructive" size="sm" onClick={() => handleReportIssue(order)}>
+                        <Flag className="mr-2 h-4 w-4" />
+                        Report Issue
+                    </Button>
+                    <Button disabled>Track Order</Button>
                 </div>
               </CardFooter>
             </Card>

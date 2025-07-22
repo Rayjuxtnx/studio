@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { MoreHorizontal, Eye, Gavel, Trash2, ShieldAlert, MessageCircle, User, Package } from 'lucide-react';
+import { MoreHorizontal, Eye, Gavel, Trash2, ShieldAlert, MessageCircle, User, Package, Undo2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -20,8 +20,8 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Image from 'next/image';
+import type { Order } from '@/lib/types';
 
-const mockReports: any[] = [];
 
 const statusVariantMap: { [key: string]: 'secondary' | 'default' } = {
   Pending: 'secondary',
@@ -32,26 +32,76 @@ const typeIconMap: { [key: string]: React.ElementType } = {
   Listing: Package,
   User: User,
   Message: MessageCircle,
+  Order: Package,
 };
 
 export default function AdminReportsPage() {
   const { toast } = useToast();
-  const [reports, setReports] = React.useState(mockReports);
+  const [reports, setReports] = React.useState<any[]>([]);
 
-  const handleAction = (reportId: string, action: string) => {
-    const report = reports.find((r) => r.id === reportId);
-    if (report) {
-      toast({
-        title: `Report Action: ${action}`,
-        description: `Report against "${report.targetName}" handled.`,
-      });
-      if (action === 'Dismiss' || action === 'Suspend') {
-         setReports(reports.map(r => r.id === reportId ? {...r, status: 'Resolved'} : r));
+  const loadReports = () => {
+    try {
+      const storedReports = localStorage.getItem('reports');
+      if (storedReports) {
+        setReports(JSON.parse(storedReports));
       }
+    } catch (error) {
+      console.error("Failed to load reports", error);
     }
   };
 
-  const ReportsTable = ({ reportsToShow }: { reportsToShow: typeof mockReports }) => (
+  React.useEffect(() => {
+    loadReports();
+  }, []);
+
+  const handleAction = (reportId: string, action: string, orderId?: string) => {
+    const report = reports.find((r) => r.id === reportId);
+    if (report) {
+      if (action === 'Refund Order' && orderId) {
+        try {
+            const allOrders: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
+            const allUsers: any[] = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            const orderToRefund = allOrders.find(o => o.id === orderId);
+            if (!orderToRefund) {
+                toast({ title: 'Error', description: 'Order not found for refund.', variant: 'destructive' });
+                return;
+            }
+
+            const buyer = allUsers.find(u => u.id === orderToRefund.buyerId);
+            if (!buyer) {
+                toast({ title: 'Error', description: 'Buyer not found for refund.', variant: 'destructive' });
+                return;
+            }
+
+            // Update order status
+            const updatedOrders = allOrders.map(o => o.id === orderId ? { ...o, status: 'Cancelled' } : o);
+            localStorage.setItem('orders', JSON.stringify(updatedOrders));
+            
+            // Refund amount to buyer's wallet
+            const updatedUsers = allUsers.map(u => u.id === buyer.id ? { ...u, walletBalance: (u.walletBalance || 0) + orderToRefund.subtotal } : u);
+            localStorage.setItem('users', JSON.stringify(updatedUsers));
+
+             toast({
+                title: 'Order Refunded',
+                description: `Order #${orderId} has been refunded to ${buyer.name}'s wallet.`,
+            });
+
+        } catch (e) {
+            toast({ title: 'Error processing refund.', variant: 'destructive' });
+        }
+      } else {
+         toast({
+            title: `Report Action: ${action}`,
+            description: `Report against "${report.targetName}" handled.`,
+        });
+      }
+
+      setReports(reports.map(r => r.id === reportId ? {...r, status: 'Resolved'} : r));
+    }
+  };
+
+  const ReportsTable = ({ reportsToShow }: { reportsToShow: any[] }) => (
     <Table>
       <TableHeader>
         <TableRow>
@@ -98,7 +148,7 @@ export default function AdminReportsPage() {
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0">
+                      <Button variant="ghost" className="h-8 w-8 p-0" disabled={report.status === 'Resolved'}>
                         <span className="sr-only">Open menu</span>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
@@ -109,6 +159,11 @@ export default function AdminReportsPage() {
                         <Eye className="mr-2 h-4 w-4" /> View Item
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
+                       {report.type === 'Order' && (
+                        <DropdownMenuItem onClick={() => handleAction(report.id, 'Refund Order', report.targetId)}>
+                            <Undo2 className="mr-2 h-4 w-4 text-amber-600" /> Refund Order
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem onClick={() => handleAction(report.id, 'Warned')}>
                         <ShieldAlert className="mr-2 h-4 w-4" /> Warn User
                       </DropdownMenuItem>
@@ -154,6 +209,7 @@ export default function AdminReportsPage() {
                     All Reports 
                     <Badge className="ml-2">{reports.filter(r => r.status === 'Pending').length}</Badge>
                 </TabsTrigger>
+                <TabsTrigger value="orders">Orders</TabsTrigger>
                 <TabsTrigger value="listings">Listings</TabsTrigger>
                 <TabsTrigger value="users">Users</TabsTrigger>
                 <TabsTrigger value="messages">Messages</TabsTrigger>
@@ -161,6 +217,9 @@ export default function AdminReportsPage() {
             </div>
             <TabsContent value="all" className="mt-0">
               <ReportsTable reportsToShow={reports} />
+            </TabsContent>
+            <TabsContent value="orders" className="mt-0">
+              <ReportsTable reportsToShow={reports.filter(r => r.type === 'Order')} />
             </TabsContent>
             <TabsContent value="listings" className="mt-0">
               <ReportsTable reportsToShow={reports.filter(r => r.type === 'Listing')} />
