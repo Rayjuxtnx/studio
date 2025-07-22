@@ -135,7 +135,7 @@ export default function SettingsPage() {
 
     const handleSavePersonalInfo = () => {
         if (name.trim()) {
-            updateUser({ name, bio });
+            updateUser({ bio });
             toast({
                 title: 'Success!',
                 description: 'Your personal information has been updated.',
@@ -313,6 +313,7 @@ export default function SettingsPage() {
                                     id="name" 
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
+                                    disabled
                                 />
                             </div>
                             <div className="space-y-2">
@@ -338,7 +339,7 @@ export default function SettingsPage() {
                                     <Label htmlFor="country">Country</Label>
                                         <div className="flex items-center gap-2">
                                         <MapPin className="h-4 w-4 text-muted-foreground" />
-                                        <Select>
+                                        <Select disabled>
                                             <SelectTrigger id="country">
                                                 <SelectValue placeholder="Select your country" />
                                             </SelectTrigger>
