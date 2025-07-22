@@ -25,21 +25,19 @@ export default function Home() {
     setIsClient(true);
   }, []);
 
-  const topOnMarket = React.useMemo(() => {
-    if (!isClient) return [];
-    return [...products].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 4);
-  }, [products, isClient]);
+  // Filter for active products first
+  const activeProducts = products.filter(p => p.status === 'Active');
 
-  const newArrivals = React.useMemo(() => {
-    if (!isClient) return [];
-    // Assuming newest products are at the start of the array
-    return products.slice(0, 4);
-  }, [products, isClient]);
+  // Derive product lists directly for real-time updates
+  const topOnMarket = [...activeProducts]
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+    .slice(0, 4);
 
-  const artAndHome = React.useMemo(() => {
-    if (!isClient) return [];
-    return products.filter(p => p.category === 'Art' || p.category === 'Home Decor').slice(0, 4);
-  }, [products, isClient]);
+  const newArrivals = [...activeProducts].slice(0, 4);
+
+  const artAndHome = activeProducts
+    .filter(p => p.category === 'Art' || p.category === 'Home Decor')
+    .slice(0, 4);
 
   const productCategories = [
     { name: 'Fashion', icon: Shirt },
