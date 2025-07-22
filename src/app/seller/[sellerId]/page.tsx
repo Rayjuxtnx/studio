@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
   const { user: currentUser } = useAuth();
-  const sellerId = params.sellerId;
+  const { sellerId } = React.use(params);
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
