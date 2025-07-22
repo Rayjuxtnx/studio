@@ -14,6 +14,7 @@ type AuthState = {
   logout: () => void;
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
+  toggleFollow: (targetUserId: string) => void;
 };
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
@@ -169,6 +170,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
             loginAttempts: 0,
             followedCategories: [],
+            following: [],
+            followers: [],
         };
 
         performLogin(newUser, true);
@@ -275,7 +278,50 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const value = { isLoggedIn, login, loginWithPasskey, logout, user, updateUser };
+  const toggleFollow = (targetUserId: string) => {
+    if (!user) {
+        toast({ title: "Login Required", description: "You must be logged in to follow users.", variant: "destructive" });
+        return;
+    }
+
+    const allUsers = getUsersFromStorage();
+    const targetUserIndex = allUsers.findIndex(u => u.id === targetUserId);
+    const currentUserIndex = allUsers.findIndex(u => u.id === user.id);
+
+    if (targetUserIndex === -1 || currentUserIndex === -1) {
+        toast({ title: "Error", description: "User not found.", variant: "destructive" });
+        return;
+    }
+    
+    const targetUser = allUsers[targetUserIndex];
+    let updatedCurrentUser = { ...user };
+    
+    // Check if already following
+    const isFollowing = updatedCurrentUser.following?.includes(targetUserId);
+
+    if (isFollowing) {
+        // Unfollow
+        updatedCurrentUser.following = updatedCurrentUser.following?.filter(id => id !== targetUserId);
+        targetUser.followers = targetUser.followers?.filter(id => id !== user.id);
+        toast({ title: "Unfollowed", description: `You are no longer following ${targetUser.name}.` });
+    } else {
+        // Follow
+        updatedCurrentUser.following = [...(updatedCurrentUser.following || []), targetUserId];
+        targetUser.followers = [...(targetUser.followers || []), user.id];
+        toast({ title: "Followed!", description: `You are now following ${targetUser.name}.` });
+    }
+    
+    // Update current user state
+    setUser(updatedCurrentUser);
+    localStorage.setItem('currentUser', JSON.stringify(updatedCurrentUser));
+
+    // Update master user list in storage
+    allUsers[currentUserIndex] = updatedCurrentUser;
+    allUsers[targetUserIndex] = targetUser;
+    setUsersInStorage(allUsers);
+  };
+
+  const value = { isLoggedIn, login, loginWithPasskey, logout, user, updateUser, toggleFollow };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };

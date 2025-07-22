@@ -7,17 +7,18 @@ import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
-  const { user: currentUser } = useAuth();
-  const { sellerId } = params;
+  const { user: currentUser, toggleFollow } = useAuth();
+  const { sellerId } = React.use(params);
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
@@ -49,6 +50,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
     router.push('/dashboard/messages');
   };
 
+  const isFollowing = currentUser?.following?.includes(sellerId) ?? false;
 
   if (isLoading) {
     return (
@@ -142,10 +144,16 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
             }
         </p>
          {currentUser && currentUser.id !== seller.id && !isFrozen && (
-            <Button onClick={handleMessageSeller}>
-                <MessageSquare className="mr-2 h-4 w-4" />
-                Message Seller
-            </Button>
+            <div className="flex items-center gap-2">
+                <Button onClick={() => toggleFollow(seller.id)} variant={isFollowing ? 'secondary' : 'default'}>
+                    <Users className="mr-2 h-4 w-4" />
+                    {isFollowing ? 'Following' : 'Follow'}
+                </Button>
+                <Button onClick={handleMessageSeller}>
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    Message Seller
+                </Button>
+            </div>
         )}
       </header>
 

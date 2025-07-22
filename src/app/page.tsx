@@ -337,31 +337,33 @@ export default function Home() {
     return (
         <Card className="w-full overflow-hidden flex flex-col transition-all group">
             <CardHeader className="p-4">
-                 <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-3 w-fit">
-                    {isAnnouncement ? (
-                        <div className="flex items-center gap-3">
-                            <Logo />
-                            <CheckCircle className="h-5 w-5 text-primary" />
-                        </div>
-                    ) : (
-                        <Avatar className="h-10 w-10">
-                            <AvatarImage src={item.sellerImage} />
-                            <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
-                        </Avatar>
-                    )}
-                    <div>
-                        {!isAnnouncement && (
-                             <div className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
-                                {item.sellerName}
+                 <div className="flex items-center gap-3">
+                    <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-3 w-fit">
+                        {isAnnouncement ? (
+                            <div className="flex items-center gap-3">
+                                <Logo />
                             </div>
+                        ) : (
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={item.sellerImage} />
+                                <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
+                            </Avatar>
                         )}
-                        <div className="flex items-center gap-1">
-                            <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</p>
-                            <span>•</span>
-                            <Badge variant={isAnnouncement ? 'default' : 'secondary'} className="text-xs">{isAnnouncement ? 'Announcement' : 'Product Listing'}</Badge>
+                        <div>
+                             <div className="flex items-center gap-2">
+                                <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                                    {item.sellerName}
+                                </p>
+                                {isAnnouncement && <CheckCircle className="h-5 w-5 text-primary" />}
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</p>
+                                <span>•</span>
+                                <Badge variant={isAnnouncement ? 'default' : 'secondary'} className="text-xs">{isAnnouncement ? 'Announcement' : 'Product Listing'}</Badge>
+                            </div>
                         </div>
-                    </div>
-                </Link>
+                    </Link>
+                </div>
             </CardHeader>
             <CardContent className="p-4 pt-0">
             <p className="font-semibold text-lg mb-2">{item.name}</p>

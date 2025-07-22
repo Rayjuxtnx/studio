@@ -134,6 +134,8 @@ export type User = {
   accountLockedUntil?: string;
   lastIpAddress?: string;
   followedCategories?: string[];
+  followers?: string[];
+  following?: string[];
 };
 
 // New type for services
