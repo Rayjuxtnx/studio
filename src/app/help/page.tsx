@@ -53,6 +53,25 @@ const sellerFaqs = [
     }
 ];
 
+const affiliateFaqs = [
+    {
+        question: "How do I start earning as an affiliate?",
+        answer: "Simply share your main referral link or create custom links for specific products. When someone makes a purchase through your link within the cookie period, you earn a commission. It's that simple!"
+    },
+    {
+        question: "Where can I find my referral link?",
+        answer: "Your main referral link is displayed prominently at the top of your affiliate dashboard. You can also generate custom links for specific products or campaigns using the tools provided."
+    },
+    {
+        question: "How much commission do I earn?",
+        answer: "The standard commission rate is a percentage of the sale amount. Rates may vary during special promotions or for specific product categories. You can see the commission for each successful referral in your 'Commissions & Referrals' table."
+    },
+    {
+        question: "When and how do I get paid?",
+        answer: "Commissions are first marked as 'Approved' after the order's return period has passed. Once approved, the amount is added to your 'Available for Payout' balance. You can then request a withdrawal to your preferred payout method (e.g., Mobile Money, PayPal, Bank)."
+    }
+];
+
 export default function HelpPage() {
   return (
     <div className="container mx-auto px-4 py-12">
@@ -110,6 +129,23 @@ export default function HelpPage() {
                         <Accordion type="single" collapsible className="w-full">
                            {sellerFaqs.map((faq, index) => (
                                 <AccordionItem value={`seller-${index}`} key={index}>
+                                    <AccordionTrigger>{faq.question}</AccordionTrigger>
+                                    <AccordionContent>
+                                        {faq.answer}
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    </CardContent>
+                </Card>
+                 <Card id="affiliate-faq">
+                    <CardHeader>
+                        <CardTitle>For Affiliates</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <Accordion type="single" collapsible className="w-full">
+                           {affiliateFaqs.map((faq, index) => (
+                                <AccordionItem value={`affiliate-${index}`} key={index}>
                                     <AccordionTrigger>{faq.question}</AccordionTrigger>
                                     <AccordionContent>
                                         {faq.answer}

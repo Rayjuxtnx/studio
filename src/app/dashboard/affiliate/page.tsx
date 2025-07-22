@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import Link from 'next/link';
 
 
 const mockReferrals: any[] = [];
@@ -292,7 +293,7 @@ export default function AffiliatePage() {
             <CardDescription>Download banners and images to use in your promotions.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {mockBanners.length > 0 ? mockBanners.map((banner) => (
+            {mockBanners.length > 0 ? mockBanners.map((banner: any) => (
                 <Card key={banner.name} className="overflow-hidden">
                      <div className="relative aspect-video bg-muted">
                        <Image src={banner.url} alt={banner.name} fill className="object-cover" data-ai-hint={banner['data-ai-hint']} />
@@ -412,7 +413,7 @@ export default function AffiliatePage() {
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-4">
-                        {mockTopLinks.length > 0 ? mockTopLinks.map(link => (
+                        {mockTopLinks.length > 0 ? mockTopLinks.map((link: any) => (
                             <div key={link.product}>
                                 <p className="font-semibold text-sm truncate">{link.product}</p>
                                 <p className="text-xs text-muted-foreground">
@@ -546,12 +547,14 @@ export default function AffiliatePage() {
                 <CardDescription>Find answers and get help to succeed as an affiliate.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button variant="outline" className="justify-start h-auto p-4 gap-3">
-                    <HelpCircle className="h-8 w-8 text-blue-500" />
-                    <div>
-                        <p className="font-semibold">Affiliate FAQ</p>
-                        <p className="text-xs text-muted-foreground text-left">Find answers to common questions.</p>
-                    </div>
+                <Button variant="outline" className="justify-start h-auto p-4 gap-3" asChild>
+                    <Link href="/help#affiliate-faq">
+                        <HelpCircle className="h-8 w-8 text-blue-500" />
+                        <div>
+                            <p className="font-semibold">Affiliate FAQ</p>
+                            <p className="text-xs text-muted-foreground text-left">Find answers to common questions.</p>
+                        </div>
+                    </Link>
                 </Button>
                  <Button variant="outline" className="justify-start h-auto p-4 gap-3">
                     <Film className="h-8 w-8 text-purple-500" />
