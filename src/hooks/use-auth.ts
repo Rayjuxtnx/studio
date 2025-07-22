@@ -284,6 +284,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return;
     }
 
+    let updatedCurrentUser = { ...user };
+    const isFollowing = updatedCurrentUser.following?.includes(targetUserId);
+
+    // Special handling for the official 'shopza' account
+    if (targetUserId === 'shopza') {
+        if (isFollowing) {
+            updatedCurrentUser.following = updatedCurrentUser.following?.filter(id => id !== targetUserId);
+            toast({ title: "Unfollowed", description: `You are no longer following Shop Za Africa.` });
+        } else {
+            updatedCurrentUser.following = [...(updatedCurrentUser.following || []), targetUserId];
+            toast({ title: "Followed!", description: `You are now following Shop Za Africa.` });
+        }
+        setUser(updatedCurrentUser);
+        localStorage.setItem('currentUser', JSON.stringify(updatedCurrentUser));
+        // We don't need to modify the allUsers array because 'shopza' is not a real user in it.
+        return;
+    }
+
+    // Standard logic for regular users
     const allUsers = getUsersFromStorage();
     const targetUserIndex = allUsers.findIndex(u => u.id === targetUserId);
     const currentUserIndex = allUsers.findIndex(u => u.id === user.id);
@@ -294,10 +313,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     
     const targetUser = allUsers[targetUserIndex];
-    let updatedCurrentUser = { ...user };
-    
-    // Check if already following
-    const isFollowing = updatedCurrentUser.following?.includes(targetUserId);
 
     if (isFollowing) {
         // Unfollow
