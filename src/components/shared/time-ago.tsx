@@ -3,23 +3,30 @@
 'use client';
 
 import * as React from 'react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, differenceInSeconds } from 'date-fns';
 
 export function TimeAgo({ date }: { date: string | number | Date }) {
-    const [timeAgo, setTimeAgo] = React.useState('');
+    const [timeAgo, setTimeAgo] = React.useState('just now');
 
     React.useEffect(() => {
         const dateObj = new Date(date);
-        
-        // Initial update
-        setTimeAgo(formatDistanceToNow(dateObj, { addSuffix: true }));
 
-        // Set up interval to update every minute
-        const intervalId = setInterval(() => {
-            setTimeAgo(formatDistanceToNow(dateObj, { addSuffix: true }));
-        }, 60000); // 60000 ms = 1 minute
+        const update = () => {
+            const seconds = differenceInSeconds(new Date(), dateObj);
 
-        // Cleanup interval on component unmount
+            if (seconds < 5) {
+                 setTimeAgo('just now');
+            } else if (seconds < 60) {
+                setTimeAgo(`${seconds} seconds ago`);
+            } else {
+                setTimeAgo(formatDistanceToNow(dateObj, { addSuffix: true }));
+            }
+        };
+
+        update();
+
+        const intervalId = setInterval(update, 1000); // Update every second
+
         return () => clearInterval(intervalId);
     }, [date]);
 
