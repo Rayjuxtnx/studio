@@ -44,6 +44,7 @@ export default function Home() {
   const [allFeedItems, setAllFeedItems] = React.useState<FeedItem[]>([]);
   const [displayedFeed, setDisplayedFeed] = React.useState<FeedItem[]>([]);
   const [newPostsCount, setNewPostsCount] = React.useState(0);
+  const [trendingItems, setTrendingItems] = React.useState<Product[]>([]);
 
   const [allUsers, setAllUsers] = React.useState<User[]>([]);
   const { toast } = useToast();
@@ -72,6 +73,7 @@ export default function Home() {
         const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
         
         const activeProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
+        setTrendingItems([...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3));
 
         const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product' }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
@@ -117,7 +119,6 @@ export default function Home() {
 
 
   const suggestedSellers = allUsers.filter(u => u.role === 'seller' && u.status === 'active' && u.image).slice(0, 4);
-  const trendingItems = [...products.filter(p => p.status === 'Active')].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3);
   
   const handleFollowCategory = (categoryValue: string) => {
     if (!user) {
@@ -270,9 +271,9 @@ export default function Home() {
                         <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
                     </Avatar>
                     <div>
-                        <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                        <div className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
                             {item.sellerName}
-                        </p>
+                        </div>
                         <div className="text-xs text-muted-foreground flex items-center gap-1">
                             <span>{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</span>
                             <span>•</span>
@@ -485,8 +486,8 @@ export default function Home() {
                     <Link href={`/products/${item.id}`} key={item.id} className="flex items-center gap-3 group">
                         <Image src={item.image} alt={item.name} width={48} height={48} className="w-12 h-12 rounded-md object-cover" />
                         <div>
-                             <p className="font-semibold text-sm line-clamp-1 group-hover:text-primary">{item.name}</p>
-                             <p className="text-xs text-muted-foreground">KES {item.price.toLocaleString()}</p>
+                             <div className="font-semibold text-sm line-clamp-1 group-hover:text-primary">{item.name}</div>
+                             <div className="text-xs text-muted-foreground">KES {item.price.toLocaleString()}</div>
                         </div>
                     </Link>
                 ))}
