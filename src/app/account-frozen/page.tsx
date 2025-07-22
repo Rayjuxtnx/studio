@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -15,6 +16,7 @@ export default function AccountFrozenPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [appealMessage, setAppealMessage] = React.useState('');
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     React.useEffect(() => {
         // Redirect if there's no user or the user is not frozen
@@ -25,17 +27,20 @@ export default function AccountFrozenPage() {
 
     const handleSubmitAppeal = (e: React.FormEvent) => {
         e.preventDefault();
+        setIsSubmitting(true);
+
         if (appealMessage.trim().length < 20) {
             toast({
                 title: 'Message too short',
                 description: 'Please provide a more detailed explanation for your appeal.',
                 variant: 'destructive',
             });
+            setIsSubmitting(false);
             return;
         }
 
         // In a real app, this would send the appeal to the admin system.
-        // We will simulate this by logging it and showing a confirmation.
+        // We will simulate this by logging it.
         console.log({
             userId: user?.id,
             appeal: appealMessage,
@@ -44,14 +49,11 @@ export default function AccountFrozenPage() {
         
         toast({
             title: 'Appeal Submitted',
-            description: 'Your appeal has been sent to the admin team for review. You will be notified of the outcome.',
+            description: 'Your appeal is under review. Please check back after 24 hours.',
         });
 
-        setAppealMessage('Your appeal has been submitted. You may now close this page.');
-        const textArean = e.currentTarget.querySelector('textarea');
-        if (textArean) {
-            textArean.disabled = true;
-        }
+        // Redirect to homepage after submission
+        router.push('/');
     };
 
     if (!user) {
@@ -81,11 +83,12 @@ export default function AccountFrozenPage() {
                                 value={appealMessage}
                                 onChange={(e) => setAppealMessage(e.target.value)}
                                 required
+                                disabled={isSubmitting}
                             />
                         </div>
-                        <Button type="submit" className="w-full">
+                        <Button type="submit" className="w-full" disabled={isSubmitting}>
                             <Send className="mr-2 h-4 w-4" />
-                            Submit Appeal
+                            {isSubmitting ? 'Submitting...' : 'Submit Appeal'}
                         </Button>
                     </form>
                 </CardContent>
