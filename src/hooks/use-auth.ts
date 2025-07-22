@@ -186,12 +186,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        // Check if account is frozen
+        // **FIX**: Check for frozen status *before* checking password.
         if (existingUser.status === 'frozen') {
             setUser(existingUser);
             localStorage.setItem('currentUser', JSON.stringify(existingUser));
             router.push('/account-frozen');
-            return;
+            return; // Stop the login process here.
         }
         
         // Check if account is locked
@@ -206,7 +206,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
 
         // --- Simulate Password Check ---
-        // For demo, we just check if a password was provided.
         if (!userData.password) {
             const newAttempts = (existingUser.loginAttempts || 0) + 1;
             let updatedUser: User = { ...existingUser, loginAttempts: newAttempts };
