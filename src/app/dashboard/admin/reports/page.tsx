@@ -146,36 +146,12 @@ export default function AdminReportsPage() {
                   <Badge variant={statusVariantMap[report.status]}>{report.status}</Badge>
                 </TableCell>
                 <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="h-8 w-8 p-0" disabled={report.status === 'Resolved'}>
-                        <span className="sr-only">Open menu</span>
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Moderation</DropdownMenuLabel>
-                      <DropdownMenuItem>
-                        <Eye className="mr-2 h-4 w-4" /> View Item
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                       {report.type === 'Order' && (
-                        <DropdownMenuItem onClick={() => handleAction(report.id, 'Refund Order', report.targetId)}>
-                            <Undo2 className="mr-2 h-4 w-4 text-amber-600" /> Refund Order
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem onClick={() => handleAction(report.id, 'Warned')}>
-                        <ShieldAlert className="mr-2 h-4 w-4" /> Warn User
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleAction(report.id, 'Suspended')}>
-                        <Gavel className="mr-2 h-4 w-4" /> Suspend {report.type}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="text-destructive" onClick={() => handleAction(report.id, 'Dismissed')}>
-                        <Trash2 className="mr-2 h-4 w-4" /> Dismiss Report
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                    <Button asChild variant="outline" size="sm">
+                        <Link href={`/dashboard/admin/reports/${report.id}`}>
+                            <Eye className="mr-2 h-4 w-4" />
+                            Investigate
+                        </Link>
+                    </Button>
                 </TableCell>
               </TableRow>
             );
