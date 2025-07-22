@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, Search, Landmark, DollarSign, Clock, CheckCircle, ArrowUpFromLine, ArrowDownToLine, ShoppingCart, Send } from 'lucide-react';
+import { Check, X, Search, Landmark, DollarSign, Clock, CheckCircle, ArrowUpFromLine, ArrowDownToLine, ShoppingCart, Send, Wallet } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -47,31 +47,36 @@ export default function AdminPaymentsPage() {
         pendingWithdrawals: 0,
         pendingAmount: 0,
         successfulPayouts: 0,
+        totalAvailablePayout: 0,
     });
 
-    const loadTransactions = () => {
+    const loadData = () => {
         try {
             const storedTransactions = localStorage.getItem('transactions');
-            if (storedTransactions) {
-                const parsedTransactions: Transaction[] = JSON.parse(storedTransactions);
-                setTransactions(parsedTransactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
-                
-                // Calculate stats
-                const totalVolume = parsedTransactions.filter(t => t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
-                const pending = parsedTransactions.filter(t => (t.type === 'Withdrawal' || t.type === 'Top-up' || t.type === 'Transfer') && t.status === 'Pending');
-                const pendingWithdrawals = pending.length;
-                const pendingAmount = pending.reduce((sum, t) => sum + t.amount, 0);
-                const successfulPayouts = parsedTransactions.filter(t => t.type === 'Withdrawal' && t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
-                
-                setStats({ totalVolume, pendingWithdrawals, pendingAmount, successfulPayouts });
-            }
+            const storedUsers = localStorage.getItem('users');
+            const parsedTransactions: Transaction[] = storedTransactions ? JSON.parse(storedTransactions) : [];
+            const parsedUsers: User[] = storedUsers ? JSON.parse(storedUsers) : [];
+            
+            setTransactions(parsedTransactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+            
+            // Calculate stats
+            const totalVolume = parsedTransactions.filter(t => t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
+            const pending = parsedTransactions.filter(t => (t.type === 'Withdrawal' || t.type === 'Top-up' || t.type === 'Transfer') && t.status === 'Pending');
+            const pendingWithdrawals = pending.length;
+            const pendingAmount = pending.reduce((sum, t) => sum + t.amount, 0);
+            const successfulPayouts = parsedTransactions.filter(t => t.type === 'Withdrawal' && t.status === 'Completed').reduce((sum, t) => sum + t.amount, 0);
+            
+            // Calculate total funds in seller wallets
+            const totalAvailablePayout = parsedUsers.reduce((sum, user) => sum + (user.walletBalance || 0), 0);
+            
+            setStats({ totalVolume, pendingWithdrawals, pendingAmount, successfulPayouts, totalAvailablePayout });
         } catch (e) {
             console.error("Failed to load transactions", e);
         }
     };
 
     React.useEffect(() => {
-        loadTransactions();
+        loadData();
     }, []);
 
     const handleAction = (transactionId: string, action: 'Approved' | 'Declined') => {
@@ -130,7 +135,7 @@ export default function AdminPaymentsPage() {
             });
             
             // Refresh the list from storage
-            loadTransactions();
+            loadData();
 
         } catch (e) {
             console.error("Failed to process transaction action", e);
@@ -186,12 +191,12 @@ export default function AdminPaymentsPage() {
             </Card>
              <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Open Disputes</CardTitle>
-                    <Landmark className="h-4 w-4 text-muted-foreground" />
+                    <CardTitle className="text-sm font-medium">Total Available for Payout</CardTitle>
+                    <Wallet className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">0</div>
-                    <p className="text-xs text-muted-foreground">Requires admin attention</p>
+                    <div className="text-2xl font-bold">KES {stats.totalAvailablePayout.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground">Sum of all user wallet balances.</p>
                 </CardContent>
             </Card>
         </div>

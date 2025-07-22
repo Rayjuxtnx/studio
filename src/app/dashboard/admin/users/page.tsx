@@ -204,11 +204,10 @@ export default function AdminUsersPage() {
             <TableHeader>
                 <TableRow>
                     <TableHead>User</TableHead>
-                    <TableHead>Unique ID</TableHead>
                     <TableHead>Role</TableHead>
                     <TableHead>Account Status</TableHead>
                     <TableHead>KYC</TableHead>
-                    <TableHead>Business KYC</TableHead>
+                    <TableHead>Last Login IP</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
@@ -228,12 +227,6 @@ export default function AdminUsersPage() {
                                     <div>
                                         <p className="font-medium">{user.name}</p>
                                         <p className="text-xs text-muted-foreground">{user.email}</p>
-                                    </div>
-                                </TableCell>
-                                <TableCell>
-                                    <div className="flex items-center gap-2 font-mono text-xs">
-                                        <Fingerprint className="h-4 w-4 text-muted-foreground" />
-                                        {user.id}
                                     </div>
                                 </TableCell>
                                 <TableCell className="capitalize">{user.role}</TableCell>
@@ -258,13 +251,10 @@ export default function AdminUsersPage() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge variant={
-                                    user.kyc?.businessStatus === 'verified' ? 'default' :
-                                    user.kyc?.businessStatus === 'pending' ? 'secondary' :
-                                    user.kyc?.businessStatus === 'rejected' ? 'destructive' : 'outline'
-                                    }>
-                                    {user.kyc?.businessStatus || 'unverified'}
-                                    </Badge>
+                                     <div className="flex items-center gap-2 font-mono text-xs">
+                                        <Fingerprint className="h-4 w-4 text-muted-foreground" />
+                                        {user.lastIpAddress || 'N/A'}
+                                    </div>
                                 </TableCell>
                                 <TableCell className="text-right space-x-1">
                                     <DropdownMenu>
@@ -343,7 +333,7 @@ export default function AdminUsersPage() {
                     })
                 ) : (
                     <TableRow>
-                        <TableCell colSpan={7} className="h-24 text-center">
+                        <TableCell colSpan={6} className="h-24 text-center">
                             No users have signed up yet.
                         </TableCell>
                     </TableRow>

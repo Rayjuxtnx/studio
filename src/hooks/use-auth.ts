@@ -225,7 +225,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
         
         // On successful login, reset attempts and lock status
-        const finalUser = { ...existingUser, loginAttempts: 0, accountLockedUntil: undefined };
+        const mockIp = `192.168.1.${Math.floor(Math.random() * 254) + 1}`;
+        const finalUser = { ...existingUser, loginAttempts: 0, accountLockedUntil: undefined, lastIpAddress: mockIp };
         performLogin(finalUser);
     }
   };

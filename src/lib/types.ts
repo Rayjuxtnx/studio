@@ -127,6 +127,7 @@ export type User = {
   alliances?: Alliance[];
   loginAttempts?: number;
   accountLockedUntil?: string;
+  lastIpAddress?: string;
 };
 
 // New type for services
