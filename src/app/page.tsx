@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -24,6 +23,7 @@ import { categories } from '@/lib/categories.tsx';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Logo } from '@/components/shared/logo';
 import { TimeAgo } from '@/components/shared/time-ago';
+import { Input } from '@/components/ui/input';
 
 type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' });
 
@@ -570,48 +570,98 @@ export default function Home() {
     </main>
   );
 
-  const RightSidebar = () => (
-    <aside className="hidden xl:block w-1/4 xl:w-1/5 space-y-6">
-        <Card>
-            <CardHeader><CardTitle className="text-lg font-headline">Suggested Sellers</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-                 {suggestedSellers.map(seller => (
-                    <div key={seller.id} className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10">
-                            <AvatarImage src={seller.image} />
-                            <AvatarFallback>{seller.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <Link href={`/seller/${seller.id}`} className="font-semibold text-sm hover:underline">{seller.name}</Link>
-                            <p className="text-xs text-muted-foreground">{seller.sellerCategory || 'Seller'}</p>
-                        </div>
+  const RightSidebar = () => {
+    const [userSearchTerm, setUserSearchTerm] = React.useState('');
+    const [userSearchResults, setUserSearchResults] = React.useState<User[]>([]);
+
+    const handleUserSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const term = e.target.value;
+        setUserSearchTerm(term);
+        if (term.trim() === '') {
+            setUserSearchResults([]);
+            return;
+        }
+        const results = allUsers.filter(u => 
+            u.name.toLowerCase().includes(term.toLowerCase())
+        );
+        setUserSearchResults(results);
+    };
+
+    return (
+        <aside className="hidden xl:block w-1/4 xl:w-1/5 space-y-6">
+            <Card>
+                <CardHeader><CardTitle className="text-lg font-headline">Find Users</CardTitle></CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search for users..." 
+                            className="pl-10 h-9"
+                            value={userSearchTerm}
+                            onChange={handleUserSearch}
+                        />
                     </div>
-                ))}
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader><CardTitle className="text-lg font-headline">Popular This Week</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-                {trendingItems.map(item => (
-                    <Link href={`/products/${item.id}`} key={item.id} className="flex items-center gap-3 group">
-                        <Image src={item.image} alt={item.name} width={48} height={48} className="w-12 h-12 rounded-md object-cover" />
-                        <div>
-                             <p className="font-semibold text-sm line-clamp-1 group-hover:text-primary">{item.name}</p>
-                             <p className="text-xs text-muted-foreground">KES {item.price.toLocaleString()}</p>
+                    <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
+                        {userSearchTerm && userSearchResults.map(user => (
+                            <div key={user.id} className="flex items-center gap-3">
+                                <Avatar className="h-10 w-10">
+                                    <AvatarImage src={user.image} />
+                                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <Link href={`/seller/${user.id}`} className="font-semibold text-sm hover:underline">{user.name}</Link>
+                                    <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
+                                </div>
+                            </div>
+                        ))}
+                        {userSearchTerm && userSearchResults.length === 0 && (
+                            <p className="text-center text-xs text-muted-foreground py-4">No users found.</p>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader><CardTitle className="text-lg font-headline">Suggested Sellers</CardTitle></CardHeader>
+                <CardContent className="space-y-4">
+                    {suggestedSellers.map(seller => (
+                        <div key={seller.id} className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={seller.image} />
+                                <AvatarFallback>{seller.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <Link href={`/seller/${seller.id}`} className="font-semibold text-sm hover:underline">{seller.name}</Link>
+                                <p className="text-xs text-muted-foreground">{seller.sellerCategory || 'Seller'}</p>
+                            </div>
                         </div>
-                    </Link>
-                ))}
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader><CardTitle className="text-lg font-headline">Near You</CardTitle></CardHeader>
-            <CardContent className="text-center text-sm text-muted-foreground py-8">
-                <MapPin className="mx-auto h-8 w-8 mb-2" />
-                <p>Location-based suggestions are coming soon!</p>
-            </CardContent>
-        </Card>
-    </aside>
-  );
+                    ))}
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle className="text-lg font-headline">Popular This Week</CardTitle></CardHeader>
+                <CardContent className="space-y-4">
+                    {trendingItems.map(item => (
+                        <Link href={`/products/${item.id}`} key={item.id} className="flex items-center gap-3 group">
+                            <Image src={item.image} alt={item.name} width={48} height={48} className="w-12 h-12 rounded-md object-cover" />
+                            <div>
+                                <p className="font-semibold text-sm line-clamp-1 group-hover:text-primary">{item.name}</p>
+                                <p className="text-xs text-muted-foreground">KES {item.price.toLocaleString()}</p>
+                            </div>
+                        </Link>
+                    ))}
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle className="text-lg font-headline">Near You</CardTitle></CardHeader>
+                <CardContent className="text-center text-sm text-muted-foreground py-8">
+                    <MapPin className="mx-auto h-8 w-8 mb-2" />
+                    <p>Location-based suggestions are coming soon!</p>
+                </CardContent>
+            </Card>
+        </aside>
+    );
+};
 
   return (
     <div className="bg-muted/40">
