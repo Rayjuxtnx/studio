@@ -51,18 +51,37 @@ export default function Home() {
 
   const sortFeed = React.useCallback((feed: FeedItem[]) => {
       const followedCategories = user?.followedCategories || [];
-      if (user && followedCategories.length > 0) {
-          feed.sort((a, b) => {
+      const userRole = user?.role;
+
+      // Role-based filtering
+      let filteredFeed = feed;
+      if (userRole === 'buyer') {
+          filteredFeed = feed.filter(item => item.type === 'product');
+      }
+
+      // Sorting logic
+      filteredFeed.sort((a, b) => {
+          // Role-based sorting for sellers
+          if (userRole === 'seller') {
+              const aIsRequest = a.type === 'request';
+              const bIsRequest = b.type === 'request';
+              if (aIsRequest && !bIsRequest) return -1;
+              if (!aIsRequest && bIsRequest) return 1;
+          }
+
+          // Category preference sorting
+          if (followedCategories.length > 0) {
               const aIsFollowed = followedCategories.includes(a.category);
               const bIsFollowed = followedCategories.includes(b.category);
               if (aIsFollowed && !bIsFollowed) return -1;
               if (!aIsFollowed && bIsFollowed) return 1;
-              return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-          });
-      } else {
-           feed.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-      }
-      return feed;
+          }
+          
+          // Default chronological sort
+          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+      });
+
+      return filteredFeed;
   }, [user]);
 
 
@@ -278,8 +297,8 @@ export default function Home() {
                         <div className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
                             {item.sellerName}
                         </div>
-                        <div className="text-xs text-muted-foreground flex items-center gap-1">
-                            <span>{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</span>
+                        <div className="flex items-center gap-1">
+                            <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</p>
                             <span>•</span>
                             <Badge variant="secondary" className="text-xs">Product Listing</Badge>
                         </div>
@@ -490,8 +509,8 @@ export default function Home() {
                     <Link href={`/products/${item.id}`} key={item.id} className="flex items-center gap-3 group">
                         <Image src={item.image} alt={item.name} width={48} height={48} className="w-12 h-12 rounded-md object-cover" />
                         <div>
-                             <div className="font-semibold text-sm line-clamp-1 group-hover:text-primary">{item.name}</div>
-                             <div className="text-xs text-muted-foreground">KES {item.price.toLocaleString()}</div>
+                             <p className="font-semibold text-sm line-clamp-1 group-hover:text-primary">{item.name}</p>
+                             <p className="text-xs text-muted-foreground">KES {item.price.toLocaleString()}</p>
                         </div>
                     </Link>
                 ))}
