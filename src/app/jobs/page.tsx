@@ -10,62 +10,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
-const jobOpenings = [
-    {
-        title: 'Social Media Manager',
-        company: 'Lagos Fashion Week',
-        location: 'Lagos, Nigeria',
-        type: 'Contract',
-        skills: ['Social Media', 'Marketing', 'Fashion']
-    },
-    {
-        title: 'Full-Stack Developer (React & Node)',
-        company: 'Fintech Innovators',
-        location: 'Kigali, Rwanda (Remote)',
-        type: 'Full-time',
-        skills: ['React', 'Node.js', 'TypeScript']
-    },
-    {
-        title: 'Customer Support Representative',
-        company: 'AfriConnect Telecom',
-        location: 'Accra, Ghana',
-        type: 'Full-time',
-        skills: ['Customer Service', 'Communication']
-    },
-];
+const jobOpenings: any[] = [];
+const freelancers: any[] = [];
 
-const freelancers = [
-    {
-        name: 'Amina Diallo',
-        title: 'UI/UX Designer & Researcher',
-        location: 'Dakar, Senegal',
-        rate: 'KES 4,500/hr',
-        image: 'https://placehold.co/100x100.png',
-        'data-ai-hint': 'woman portrait',
-        skills: ['Figma', 'User Research', 'Prototyping'],
-        rating: 4.9,
-    },
-    {
-        name: 'Juma Mwangi',
-        title: 'Mobile App Developer (Flutter)',
-        location: 'Nairobi, Kenya',
-        rate: 'KES 5,000/hr',
-        image: 'https://placehold.co/100x100.png',
-        'data-ai-hint': 'man portrait',
-        skills: ['Flutter', 'Firebase', 'Dart'],
-        rating: 5.0,
-    },
-    {
-        name: 'Folake Adebayo',
-        title: 'Content Writer & SEO Specialist',
-        location: 'Ibadan, Nigeria',
-        rate: 'KES 3,000/hr',
-        image: 'https://placehold.co/100x100.png',
-        'data-ai-hint': 'woman writing',
-        skills: ['Copywriting', 'SEO', 'Content Strategy'],
-        rating: 4.8,
-    },
-];
 
 export default function JobsPage() {
     return (
@@ -98,7 +45,7 @@ export default function JobsPage() {
                         </div>
                         <TabsContent value="find-job">
                            <div className="max-w-4xl mx-auto space-y-6">
-                             {jobOpenings.map((job) => (
+                             {jobOpenings.length > 0 ? jobOpenings.map((job) => (
                                  <Card key={job.title} className="hover:border-primary/50 transition-colors">
                                     <CardHeader>
                                         <CardTitle>{job.title}</CardTitle>
@@ -121,12 +68,18 @@ export default function JobsPage() {
                                         <Button>Apply Now</Button>
                                     </CardFooter>
                                 </Card>
-                            ))}
+                            )) : (
+                                <div className="text-center py-20">
+                                    <Briefcase className="mx-auto h-24 w-24 text-muted-foreground" />
+                                    <h2 className="mt-4 text-2xl font-bold font-headline">No Jobs Posted</h2>
+                                    <p className="mt-2 text-muted-foreground">There are currently no job opportunities listed. Check back soon!</p>
+                                </div>
+                            )}
                            </div>
                         </TabsContent>
                         <TabsContent value="find-freelancer">
                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {freelancers.map((freelancer) => (
+                                {freelancers.length > 0 ? freelancers.map((freelancer) => (
                                      <Card key={freelancer.name} className="flex flex-col">
                                         <CardContent className="pt-6 flex flex-col items-center text-center">
                                             <Avatar className="h-24 w-24 mb-4">
@@ -149,7 +102,13 @@ export default function JobsPage() {
                                             <Button variant="outline">View Profile</Button>
                                         </CardFooter>
                                     </Card>
-                                ))}
+                                )) : (
+                                    <div className="col-span-full text-center py-20">
+                                        <User className="mx-auto h-24 w-24 text-muted-foreground" />
+                                        <h2 className="mt-4 text-2xl font-bold font-headline">No Freelancers Available</h2>
+                                        <p className="mt-2 text-muted-foreground">The freelancer marketplace is launching soon. Stay tuned!</p>
+                                    </div>
+                                )}
                              </div>
                         </TabsContent>
                     </Tabs>
