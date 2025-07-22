@@ -167,7 +167,10 @@ export default function ReportDetailsPage({ params }: { params: Promise<{ report
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-2 gap-4 text-sm">
-                            <p><strong>Status:</strong> <Badge variant={report.status === 'Resolved' ? 'default' : 'secondary'}>{report.status}</Badge></p>
+                            <div className="flex items-center gap-2">
+                                <span className="font-semibold">Status:</span> 
+                                <Badge variant={report.status === 'Resolved' ? 'default' : 'secondary'}>{report.status}</Badge>
+                            </div>
                             <p><strong>Date:</strong> {new Date(report.date).toLocaleString()}</p>
                             <p><strong>Type:</strong> {report.type}</p>
                             <p><strong>Reported Item ID:</strong> <span className="font-mono">{report.targetId}</span></p>
