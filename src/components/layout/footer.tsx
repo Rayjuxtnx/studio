@@ -10,7 +10,7 @@ export function Footer() {
     company: [
       { href: '/about', label: 'About Us' },
       { href: '/blog', label: 'Blog' },
-      { href: '#', label: 'Careers' },
+      { href: '/careers', label: 'Careers' },
       { href: '#', label: 'Contact' },
     ],
     forUsers: [
