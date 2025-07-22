@@ -116,6 +116,7 @@ export type User = {
   };
   sellerCategory?: SellerCategory;
   subscriptionEndDate?: string;
+  adSubscriptionEndDate?: string;
   loans?: UserLoan[];
   kyc?: {
     idType?: 'national_id' | 'passport' | 'drivers_license';

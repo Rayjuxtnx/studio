@@ -6,7 +6,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2, LifeBuoy, HelpCircle, Landmark } from 'lucide-react';
+import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2, LifeBuoy, HelpCircle, Landmark, Film, Video } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from '@/hooks/use-auth';
-import { differenceInDays, isAfter } from 'date-fns';
+import { addDays, differenceInDays, isAfter } from 'date-fns';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
@@ -114,6 +114,46 @@ function SubscriptionStatusCard() {
             </CardHeader>
             <CardContent>
                 {statusComponent}
+            </CardContent>
+        </Card>
+    )
+}
+
+function AdSubscriptionCard() {
+    const { user, updateUser } = useAuth();
+    const { toast } = useToast();
+
+    if (!user) return null;
+
+    const endDate = user.adSubscriptionEndDate ? new Date(user.adSubscriptionEndDate) : null;
+    const isActive = endDate && isAfter(endDate, new Date());
+
+    const handleSubscribe = () => {
+        const newEndDate = addDays(new Date(), 30);
+        updateUser({ adSubscriptionEndDate: newEndDate.toISOString() });
+        toast({
+            title: "Ad Package Activated!",
+            description: "You can now create and manage video ad campaigns.",
+        });
+    };
+
+    return (
+        <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-primary"><Film className="h-5 w-5" /> Video Ad Package</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {isActive ? (
+                    <div>
+                        <Badge>Active</Badge>
+                        <p className="text-sm text-muted-foreground mt-2">Your ad subscription is active. You can create new campaigns.</p>
+                    </div>
+                ) : (
+                    <div>
+                        <p className="text-sm text-muted-foreground">Reach more customers by promoting your products with short video ads.</p>
+                        <Button className="mt-4 w-full" onClick={handleSubscribe}>Subscribe (KES 1,000 / month)</Button>
+                    </div>
+                )}
             </CardContent>
         </Card>
     )
@@ -299,6 +339,14 @@ export default function SellerHubPage() {
         setWithdrawalAmount('');
     }
 
+    const handleAdUpload = (e: React.FormEvent) => {
+        e.preventDefault();
+        toast({
+            title: 'Ad Campaign Created!',
+            description: 'Your video ad has been submitted for review.'
+        })
+    }
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -310,8 +358,11 @@ export default function SellerHubPage() {
           </Link>
         </Button>
       </div>
-
-      <SubscriptionStatusCard />
+      
+      <div className="grid gap-6 md:grid-cols-2">
+        <SubscriptionStatusCard />
+        <AdSubscriptionCard />
+      </div>
       
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="lg:col-span-2">
@@ -773,13 +824,40 @@ export default function SellerHubPage() {
                         <p className="text-xs text-muted-foreground">Run sales on specific items.</p>
                     </div>
                 </Button>
-                 <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
-                    <BarChartHorizontal className="mr-4 h-6 w-6 text-blue-500" />
-                    <div className="text-left">
-                        <p className="font-semibold">Run Ad Campaigns</p>
-                        <p className="text-xs text-muted-foreground">Feature your products (coming soon).</p>
-                    </div>
-                </Button>
+                 <Dialog>
+                    <DialogTrigger asChild>
+                         <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled={!user?.adSubscriptionEndDate || !isAfter(new Date(user.adSubscriptionEndDate), new Date())}>
+                            <Video className="mr-4 h-6 w-6 text-blue-500" />
+                            <div className="text-left">
+                                <p className="font-semibold">Video Ad Campaigns</p>
+                                <p className="text-xs text-muted-foreground">Create and manage video ads.</p>
+                            </div>
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Create New Ad Campaign</DialogTitle>
+                            <DialogDescription>
+                                Upload your video ad (max 30 seconds) to promote your products.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={handleAdUpload}>
+                            <div className="grid gap-4 py-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="ad-title">Ad Title</Label>
+                                    <Input id="ad-title" placeholder="e.g., Summer Fashion Sale!" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="ad-video">Video File</Label>
+                                    <Input id="ad-video" type="file" accept="video/mp4,video/quicktime" />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button type="submit">Upload & Create</Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                 </Dialog>
             </div>
           </CardContent>
            <CardFooter>
