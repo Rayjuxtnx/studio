@@ -1,13 +1,12 @@
 
+
 'use client';
 
 import * as React from 'react';
 import { formatDistanceToNow } from 'date-fns';
 
 export function TimeAgo({ date }: { date: string | number | Date }) {
-    const [timeAgo, setTimeAgo] = React.useState(() => 
-        formatDistanceToNow(new Date(date), { addSuffix: true })
-    );
+    const [timeAgo, setTimeAgo] = React.useState('');
 
     React.useEffect(() => {
         const dateObj = new Date(date);
