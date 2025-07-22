@@ -2,12 +2,12 @@
 'use client';
 
 import * as React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { Order, User, Product } from '@/lib/types';
-import { ArrowLeft, User as UserIcon, Package, MessageCircle, ShieldAlert, Undo2, Gavel, Trash2, CheckCircle, Clock } from 'lucide-react';
+import type { Order, User, Product, Report } from '@/lib/types';
+import { ArrowLeft, User as UserIcon, Package, MessageCircle, ShieldAlert, Undo2, Gavel, Trash2, CheckCircle, Clock, Unlock } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -23,41 +23,17 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 
 
-// Define a unified report type
-type Report = {
-  id: string;
-  type: 'Order' | 'Listing' | 'User' | 'Message';
-  reason: string;
-  date: string;
-  status: 'Pending' | 'Resolved';
-  
-  reporterId: string;
-  reporterName: string;
-  
-  targetId: string;
-  targetName: string;
-  targetImage?: string;
-
-  // Extra data depending on type
-  order?: Order;
-  product?: Product;
-  reportedUserId?: string;
-  reporter?: User;
-  reportedUser?: User;
-};
-
-
-export default function ReportDetailsPage({ params }: { params: Promise<{ reportId: string }> }) {
+export default function ReportDetailsPage({ params }: { params: { reportId: string } }) {
     const { reportId } = React.use(params);
     const [report, setReport] = React.useState<Report | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
     const { toast } = useToast();
+    const router = useRouter();
 
-    React.useEffect(() => {
+    const loadData = React.useCallback(() => {
         if (!reportId) return;
         try {
             const allReports: Report[] = JSON.parse(localStorage.getItem('reports') || '[]');
@@ -77,6 +53,8 @@ export default function ReportDetailsPage({ params }: { params: Promise<{ report
                        const sellerId = order.items[0]?.product.sellerId;
                        reportedUser = allUsers.find(u => u.id === sellerId);
                     }
+                } else if (currentReport.type === 'User') {
+                    reportedUser = allUsers.find(u => u.id === currentReport.targetId);
                 }
                 
                 setReport({
@@ -97,9 +75,42 @@ export default function ReportDetailsPage({ params }: { params: Promise<{ report
         }
     }, [reportId]);
     
-    const handleAction = (action: 'Resolve' | 'Refund' | 'Suspend' | 'Dismiss') => {
-        // Placeholder for actions
-        toast({ title: `Action: ${action}`, description: `Report ${report?.id} has been processed.`});
+    React.useEffect(() => {
+        loadData();
+    }, [loadData]);
+    
+    const updateReportStatus = (newStatus: 'Resolved' | 'Pending') => {
+        const allReports: Report[] = JSON.parse(localStorage.getItem('reports') || '[]');
+        const updatedReports = allReports.map(r => r.id === reportId ? { ...r, status: newStatus } : r);
+        localStorage.setItem('reports', JSON.stringify(updatedReports));
+        setReport(prev => prev ? { ...prev, status: newStatus } : null);
+    };
+
+    const handleAction = (action: 'Resolve' | 'Refund' | 'Suspend' | 'Dismiss' | 'Unfreeze') => {
+        if (!report) return;
+
+        let toastTitle = '';
+        let toastDescription = '';
+
+        if (action === 'Dismiss') {
+            updateReportStatus('Resolved');
+            toastTitle = 'Report Dismissed';
+            toastDescription = `Report ${report.id} has been marked as resolved.`;
+        }
+        
+        if (action === 'Unfreeze' && report.reportedUser) {
+            const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const updatedUsers = allUsers.map(u => 
+                u.id === report.reportedUser?.id ? { ...u, status: 'active' } : u
+            );
+            localStorage.setItem('users', JSON.stringify(updatedUsers));
+            updateReportStatus('Resolved');
+            toastTitle = 'User Unfrozen';
+            toastDescription = `${report.reportedUser.name}'s account has been reinstated.`;
+        }
+
+        toast({ title: toastTitle, description: toastDescription });
+        router.push('/dashboard/admin/reports');
     };
 
     if (isLoading) {
@@ -167,8 +178,8 @@ export default function ReportDetailsPage({ params }: { params: Promise<{ report
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div className="flex items-center gap-2">
-                                <span className="font-semibold">Status:</span> 
+                            <div>
+                                <strong className="mr-2">Status:</strong> 
                                 <Badge variant={report.status === 'Resolved' ? 'default' : 'secondary'}>{report.status}</Badge>
                             </div>
                             <p><strong>Date:</strong> {new Date(report.date).toLocaleString()}</p>
@@ -177,8 +188,10 @@ export default function ReportDetailsPage({ params }: { params: Promise<{ report
                         </div>
                         <Separator />
                         <div>
-                            <h4 className="font-semibold mb-2">Reason for Report:</h4>
-                            <p className="text-muted-foreground p-3 bg-muted rounded-md">{report.reason}</p>
+                            <h4 className="font-semibold mb-2">{report.reason}:</h4>
+                            <blockquote className="text-muted-foreground p-3 bg-muted rounded-md border-l-4 border-muted-foreground/20 italic">
+                                {report.details || 'No details provided.'}
+                            </blockquote>
                         </div>
                     </CardContent>
                 </Card>
@@ -224,20 +237,33 @@ export default function ReportDetailsPage({ params }: { params: Promise<{ report
                         <CardTitle>Actions</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                       <AlertDialog>
-                          <AlertDialogTrigger asChild><Button className="w-full" variant="secondary"><Undo2 className="mr-2"/> Refund Order</Button></AlertDialogTrigger>
-                          <AlertDialogContent>
-                             <AlertDialogHeader><AlertDialogTitle>Confirm Refund</AlertDialogTitle><AlertDialogDescription>This will cancel the order and refund KES {report.order?.subtotal.toLocaleString()} to the buyer's wallet. Are you sure?</AlertDialogDescription></AlertDialogHeader>
-                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleAction('Refund')}>Confirm Refund</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
-                       </AlertDialog>
-                       <AlertDialog>
-                          <AlertDialogTrigger asChild><Button className="w-full" variant="destructive"><Gavel className="mr-2"/> Suspend User</Button></AlertDialogTrigger>
-                           <AlertDialogContent>
-                             <AlertDialogHeader><AlertDialogTitle>Confirm Suspension</AlertDialogTitle><AlertDialogDescription>This will temporarily freeze the reported user's account, preventing them from logging in or making transactions. Are you sure?</AlertDialogDescription></AlertDialogHeader>
-                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleAction('Suspend')}>Confirm Suspension</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
-                       </AlertDialog>
+                       {report.type === 'User' && report.reportedUser?.status === 'frozen' && (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild><Button className="w-full" variant="secondary"><Unlock className="mr-2"/> Unfreeze User Account</Button></AlertDialogTrigger>
+                              <AlertDialogContent>
+                                 <AlertDialogHeader><AlertDialogTitle>Confirm Unfreeze</AlertDialogTitle><AlertDialogDescription>This will reactivate {report.reportedUser.name}'s account, allowing them to log in and transact. Are you sure?</AlertDialogDescription></AlertDialogHeader>
+                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleAction('Unfreeze')}>Confirm Unfreeze</AlertDialogAction></AlertDialogFooter>
+                              </AlertDialogContent>
+                           </AlertDialog>
+                       )}
+                       {report.order && (
+                           <AlertDialog>
+                              <AlertDialogTrigger asChild><Button className="w-full" variant="secondary"><Undo2 className="mr-2"/> Refund Order</Button></AlertDialogTrigger>
+                              <AlertDialogContent>
+                                 <AlertDialogHeader><AlertDialogTitle>Confirm Refund</AlertDialogTitle><AlertDialogDescription>This will cancel the order and refund KES {report.order?.subtotal.toLocaleString()} to the buyer's wallet. Are you sure?</AlertDialogDescription></AlertDialogHeader>
+                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleAction('Refund')}>Confirm Refund</AlertDialogAction></AlertDialogFooter>
+                              </AlertDialogContent>
+                           </AlertDialog>
+                       )}
+                       {report.reportedUser && report.reportedUser?.status !== 'frozen' && (
+                           <AlertDialog>
+                              <AlertDialogTrigger asChild><Button className="w-full" variant="destructive"><Gavel className="mr-2"/> Suspend User</Button></AlertDialogTrigger>
+                               <AlertDialogContent>
+                                 <AlertDialogHeader><AlertDialogTitle>Confirm Suspension</AlertDialogTitle><AlertDialogDescription>This will temporarily freeze {report.reportedUser.name}'s account, preventing them from logging in or making transactions. Are you sure?</AlertDialogDescription></AlertDialogHeader>
+                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleAction('Suspend')}>Confirm Suspension</AlertDialogAction></AlertDialogFooter>
+                              </AlertDialogContent>
+                           </AlertDialog>
+                       )}
                        <AlertDialog>
                           <AlertDialogTrigger asChild><Button className="w-full" variant="outline"><Trash2 className="mr-2"/> Dismiss Report</Button></AlertDialogTrigger>
                            <AlertDialogContent>

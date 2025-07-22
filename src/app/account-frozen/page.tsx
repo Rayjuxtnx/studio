@@ -39,21 +39,38 @@ export default function AccountFrozenPage() {
             return;
         }
 
-        // In a real app, this would send the appeal to the admin system.
-        // We will simulate this by logging it.
-        console.log({
-            userId: user?.id,
-            appeal: appealMessage,
-            date: new Date().toISOString(),
-        });
+        try {
+            const existingReports = JSON.parse(localStorage.getItem('reports') || '[]');
+            const newReport = {
+                id: `rep_${Date.now()}`,
+                type: 'User',
+                reason: 'Account Suspension Appeal',
+                details: appealMessage,
+                reporterId: user?.id,
+                reporterName: user?.name,
+                targetId: user?.id, // The user is reporting about themselves
+                targetName: user?.name,
+                targetImage: user?.image,
+                date: new Date().toISOString(),
+                status: 'Pending',
+            };
+            localStorage.setItem('reports', JSON.stringify([...existingReports, newReport]));
         
-        toast({
-            title: 'Appeal Submitted',
-            description: 'Your appeal is under review. Please check back after 24 hours.',
-        });
+            toast({
+                title: 'Appeal Submitted',
+                description: 'Your appeal is under review. Please check back after 24 hours.',
+            });
 
-        // Redirect to homepage after submission
-        router.push('/');
+            // Redirect to homepage after submission
+            router.push('/');
+        } catch (error) {
+             toast({
+                title: 'Error',
+                description: 'Could not submit your appeal. Please try again.',
+                variant: 'destructive',
+            });
+            setIsSubmitting(false);
+        }
     };
 
     if (!user) {

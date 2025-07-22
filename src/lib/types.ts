@@ -1,4 +1,5 @@
 
+
 export type Product = {
   id: string;
   name: string;
@@ -143,4 +144,27 @@ export type Service = {
   image: string;
   status: 'Active' | 'Pending' | 'Rejected';
   createdAt: string;
+};
+
+// New type for reports
+export type Report = {
+  id: string;
+  type: 'Order' | 'Listing' | 'User' | 'Message';
+  reason: string;
+  details?: string;
+  date: string;
+  status: 'Pending' | 'Resolved';
+  
+  reporterId: string;
+  reporterName: string;
+  
+  targetId: string;
+  targetName: string;
+  targetImage?: string;
+
+  // Optional hydrated data
+  order?: Order;
+  product?: Product;
+  reporter?: User;
+  reportedUser?: User;
 };
