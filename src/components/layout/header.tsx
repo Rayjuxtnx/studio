@@ -107,7 +107,7 @@ function NavMenu({ isMobile = false }) {
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                        <Link href="/#jobs" onClick={handleComingSoon('Jobs & Freelancing')} className={dropdownItemClass}>
+                        <Link href="/jobs" className={dropdownItemClass}>
                             <Briefcase /> Jobs & Gigs
                         </Link>
                     </DropdownMenuItem>

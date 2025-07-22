@@ -17,12 +17,12 @@ export function Footer() {
       { href: '/', label: 'Shop Products' },
       { href: '/services', label: 'Book Services' },
       { href: '#', label: 'Find Rentals' },
-      { href: '#', label: 'Find a Job' },
+      { href: '/jobs', label: 'Find a Job' },
     ],
     forVendors: [
       { href: '/sell', label: 'Sell on Shop Za' },
       { href: '/sell/service', label: 'List Your Service' },
-      { href: '#', label: 'Post a Job' },
+      { href: '/jobs', label: 'Post a Job' },
       { href: '/dashboard/seller', label: 'Seller Hub' },
     ],
     legal: [
