@@ -1,45 +1,112 @@
 
+'use client';
+
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
+import { Badge } from '@/components/ui/badge';
+
+const mockReferrals = [
+    { id: 'ref_1', date: '2024-08-01', commission: 150, status: 'Paid', product: 'Handwoven Kente Scarf' },
+    { id: 'ref_2', date: '2024-08-03', commission: 250, status: 'Pending', product: 'Organic Coffee Beans' },
+    { id: 'ref_3', date: '2024-08-05', commission: 50, status: 'Pending', product: 'Recycled Glass Beads' },
+];
+
+const mockTopLinks = [
+    { product: 'Handwoven Kente Scarf', clicks: 152, conversions: 12 },
+    { product: 'Organic Coffee Beans', clicks: 98, conversions: 8 },
+    { product: 'Leather Messenger Bag', clicks: 75, conversions: 4 },
+]
 
 export default function AffiliatePage() {
+    const { user } = useAuth();
+    const { toast } = useToast();
+    const affiliateLink = `https://shopza.africa/ref/${user?.id || 'your-id'}`;
+    const [productUrl, setProductUrl] = React.useState('');
+    const [generatedLink, setGeneratedLink] = React.useState('');
+
+    const handleCopy = (text: string) => {
+        navigator.clipboard.writeText(text);
+        toast({ title: 'Copied!', description: 'The link has been copied to your clipboard.' });
+    };
+
+    const handleGenerateLink = () => {
+        if (!productUrl) {
+            toast({ title: 'No URL', description: 'Please paste a product URL.', variant: 'destructive' });
+            return;
+        }
+        try {
+            const url = new URL(productUrl);
+            const productId = url.pathname.split('/').pop();
+            if (!productId) {
+                throw new Error('Invalid URL');
+            }
+            const newLink = `https://shopza.africa/products/${productId}?ref=${user?.id || 'your-id'}`;
+            setGeneratedLink(newLink);
+        } catch (error) {
+            toast({ title: 'Invalid URL', description: 'Please enter a valid Shop Za Africa product URL.', variant: 'destructive' });
+        }
+    }
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Affiliate Dashboard</h1>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Earnings</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 0.00</div>
-            <p className="text-xs text-muted-foreground">No earnings yet</p>
+            <div className="text-2xl font-bold">KES 150.00</div>
+            <p className="text-xs text-muted-foreground">Lifetime earnings</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Referral Clicks</CardTitle>
-            <LinkIcon className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Pending Commissions</CardTitle>
+            <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">No clicks this month</p>
+            <div className="text-2xl font-bold">KES 300.00</div>
+            <p className="text-xs text-muted-foreground">From 2 referrals</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Conversions</CardTitle>
+            <CardTitle className="text-sm font-medium">Clicks / Impressions</CardTitle>
+            <BarChart className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">358</div>
+            <p className="text-xs text-muted-foreground">This month</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Referrals</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">0% conversion rate</p>
+            <div className="text-2xl font-bold">3</div>
+            <p className="text-xs text-muted-foreground">All time conversions</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
+            <Percent className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">0.84%</div>
+            <p className="text-xs text-muted-foreground">Clicks to conversions</p>
           </CardContent>
         </Card>
       </div>
@@ -47,13 +114,15 @@ export default function AffiliatePage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Your Referral Link</CardTitle>
-            <CardDescription>Share this link to earn commission on sales.</CardDescription>
+            <CardTitle className="font-headline">Your Main Referral Link</CardTitle>
+            <CardDescription>Share this link to earn commission on any sale.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center space-x-2">
-              <Input readOnly value="https://shopza.africa/ref/your-unique-id" />
-              <Button>Copy Link</Button>
+              <Input readOnly value={affiliateLink} />
+              <Button variant="outline" size="icon" onClick={() => handleCopy(affiliateLink)}>
+                <Copy className="h-4 w-4" />
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -67,38 +136,95 @@ export default function AffiliatePage() {
             <div className="space-y-2">
               <Label htmlFor="product-url">Product URL</Label>
               <div className="flex items-center space-x-2">
-                <Input id="product-url" placeholder="https://shopza.africa/products/..." />
-                <Button>Generate</Button>
+                <Input 
+                    id="product-url" 
+                    placeholder="https://shopza.africa/products/..."
+                    value={productUrl}
+                    onChange={(e) => setProductUrl(e.target.value)}
+                />
+                <Button onClick={handleGenerateLink}>Generate</Button>
               </div>
+              {generatedLink && (
+                 <div className="flex items-center space-x-2 pt-2">
+                    <Input readOnly value={generatedLink} className="bg-muted" />
+                    <Button variant="outline" size="icon" onClick={() => handleCopy(generatedLink)}>
+                        <Copy className="h-4 w-4" />
+                    </Button>
+                 </div>
+              )}
             </div>
           </CardContent>
         </Card>
       </div>
+      
+       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <Card className="lg:col-span-2">
+                <CardHeader>
+                <CardTitle className="font-headline">Recent Referrals</CardTitle>
+                <CardDescription>A log of your successful conversions.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                <Table>
+                    <TableHeader>
+                    <TableRow>
+                        <TableHead>Product</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Commission</TableHead>
+                        <TableHead>Status</TableHead>
+                    </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                    {mockReferrals.length > 0 ? (
+                        mockReferrals.map((item) => (
+                            <TableRow key={item.id}>
+                                <TableCell className="font-medium">{item.product}</TableCell>
+                                <TableCell>{item.date}</TableCell>
+                                <TableCell>KES {item.commission.toLocaleString()}</TableCell>
+                                <TableCell>
+                                    <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>
+                                </TableCell>
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                            <TableCell colSpan={4} className="h-24 text-center">
+                            No referrals yet. Share your link to get started!
+                            </TableCell>
+                        </TableRow>
+                    )}
+                    </TableBody>
+                </Table>
+                </CardContent>
+            </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Recent Referrals</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Referral ID</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Commission</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center">
-                  No referrals yet.
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+            <Card>
+                 <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2">
+                        <Star className="h-5 w-5 text-amber-400" />
+                        Top Converting Links
+                    </CardTitle>
+                    <CardDescription>Your most effective product links.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        {mockTopLinks.map(link => (
+                            <div key={link.product}>
+                                <p className="font-semibold text-sm truncate">{link.product}</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {link.clicks} Clicks • {link.conversions} Conversions
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+                 <CardFooter>
+                    <Button variant="outline" className="w-full">
+                        <ExternalLink className="mr-2 h-4 w-4" />
+                        View All Link Stats
+                    </Button>
+                </CardFooter>
+            </Card>
+        </div>
     </div>
   );
 }
