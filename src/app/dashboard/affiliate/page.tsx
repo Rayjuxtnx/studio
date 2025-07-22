@@ -7,10 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 
 const mockReferrals = [
     { id: 'ref_1', date: '2024-08-01', commission: 150, status: 'Paid', product: 'Handwoven Kente Scarf' },
@@ -22,6 +23,12 @@ const mockTopLinks = [
     { product: 'Handwoven Kente Scarf', clicks: 152, conversions: 12 },
     { product: 'Organic Coffee Beans', clicks: 98, conversions: 8 },
     { product: 'Leather Messenger Bag', clicks: 75, conversions: 4 },
+];
+
+const mockBanners = [
+    { name: 'Square Banner (Social Media)', size: '1080x1080px', url: 'https://placehold.co/1080x1080.png', 'data-ai-hint': 'promotional banner' },
+    { name: 'Vertical Banner (Stories)', size: '1080x1920px', url: 'https://placehold.co/1080x1920.png', 'data-ai-hint': 'promotional story' },
+    { name: 'Horizontal Banner (Website)', size: '1200x628px', url: 'https://placehold.co/1200x628.png', 'data-ai-hint': 'website banner' },
 ]
 
 export default function AffiliatePage() {
@@ -156,6 +163,30 @@ export default function AffiliatePage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+            <CardTitle className="font-headline">Marketing Materials</CardTitle>
+            <CardDescription>Download banners and images to use in your promotions.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {mockBanners.map((banner) => (
+                <Card key={banner.name} className="overflow-hidden">
+                     <div className="relative aspect-video bg-muted">
+                       <Image src={banner.url} alt={banner.name} fill className="object-cover" data-ai-hint={banner['data-ai-hint']} />
+                    </div>
+                    <div className="p-4">
+                        <h4 className="font-semibold">{banner.name}</h4>
+                        <p className="text-sm text-muted-foreground">{banner.size}</p>
+                        <Button variant="secondary" className="w-full mt-2">
+                            <Download className="mr-2 h-4 w-4" />
+                            Download
+                        </Button>
+                    </div>
+                </Card>
+            ))}
+        </CardContent>
+      </Card>
       
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <Card className="lg:col-span-2">
