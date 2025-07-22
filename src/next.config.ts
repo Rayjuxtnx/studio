@@ -9,14 +9,6 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
-      },
-    ],
     // Allow data URIs for uploaded images
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
@@ -26,11 +18,13 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'placehold.co',
+        port: '',
+        pathname: '/**',
       },
       {
         protocol: 'data',
         hostname: '',
-      }
+      },
     ],
   },
 };
