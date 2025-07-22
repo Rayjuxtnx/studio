@@ -556,12 +556,14 @@ export default function AffiliatePage() {
                         </div>
                     </Link>
                 </Button>
-                 <Button variant="outline" className="justify-start h-auto p-4 gap-3">
-                    <Film className="h-8 w-8 text-purple-500" />
-                    <div>
-                        <p className="font-semibold">Video Tutorials</p>
-                        <p className="text-xs text-muted-foreground text-left">Watch guides on how to get started.</p>
-                    </div>
+                 <Button variant="outline" className="justify-start h-auto p-4 gap-3" asChild>
+                    <Link href="https://www.youtube.com/results?search_query=affiliate+marketing+for+beginners" target="_blank">
+                        <Film className="h-8 w-8 text-purple-500" />
+                        <div>
+                            <p className="font-semibold">Video Tutorials</p>
+                            <p className="text-xs text-muted-foreground text-left">Watch guides on how to get started.</p>
+                        </div>
+                    </Link>
                 </Button>
                  <Button variant="outline" className="justify-start h-auto p-4 gap-3">
                     <LifeBuoy className="h-8 w-8 text-green-500" />
