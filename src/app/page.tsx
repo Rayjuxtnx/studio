@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,11 @@ import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+
+type FeedItem = (Product & { type: 'product' }) | (PublicRequest & { type: 'request' });
+
 
 export default function Home() {
   const { products } = useProducts();
@@ -29,6 +34,7 @@ export default function Home() {
   const router = useRouter();
   const [activeProducts, setActiveProducts] = React.useState<Product[]>([]);
   const [allUsers, setAllUsers] = React.useState<User[]>([]);
+  const [feed, setFeed] = React.useState<FeedItem[]>([]);
 
   React.useEffect(() => {
     try {
@@ -37,15 +43,19 @@ export default function Home() {
         const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
         const allActiveProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
         setActiveProducts(allActiveProducts);
+
+        const productFeedItems: FeedItem[] = allActiveProducts.map(p => ({ ...p, type: 'product' }));
+        const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
+
+        const combinedFeed = [...productFeedItems, ...requestFeedItems];
+        combinedFeed.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        setFeed(combinedFeed);
+
     } catch (e) {
         setActiveProducts(products.filter(p => p.status === 'Active'));
     }
-  }, [products]);
+  }, [products, requests]);
 
-  const newArrivals = [...activeProducts]
-    .sort((a, b) => (a.createdAt && b.createdAt ? parseISO(b.createdAt).getTime() - parseISO(a.createdAt).getTime() : 0))
-    .slice(0, 8);
-    
   const suggestedSellers = allUsers.filter(u => u.role === 'seller' && u.status === 'active' && u.image).slice(0, 4);
   const trendingItems = [...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3);
 
@@ -77,6 +87,90 @@ export default function Home() {
     </aside>
   );
 
+  const ProductPost = ({ item }: { item: Product }) => (
+    <Card className="w-full overflow-hidden flex flex-col transition-all group">
+        <CardHeader className="p-4">
+             <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-2 w-fit">
+                <Avatar className="h-10 w-10">
+                    <AvatarImage src={item.sellerImage} />
+                    <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
+                </Avatar>
+                <div>
+                    <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                        {item.sellerName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })} • <Badge variant="secondary" className="text-xs">Product Listing</Badge></p>
+                </div>
+            </Link>
+        </CardHeader>
+        <CardContent className="p-4 pt-0">
+           <p className="font-semibold text-lg mb-2">{item.name}</p>
+           <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
+        </CardContent>
+        <div className="aspect-video bg-muted relative">
+            <Link href={`/products/${item.id}`} className="block w-full h-full">
+                <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    data-ai-hint={item['data-ai-hint']}
+                />
+            </Link>
+        </div>
+         <CardFooter className="p-2 flex flex-col items-start">
+            <div className="p-2 w-full flex justify-between items-center">
+                <p className="text-lg font-bold font-headline text-foreground">
+                    KES {item.price.toLocaleString()}
+                </p>
+                 <Button asChild>
+                    <Link href={`/products/${item.id}`}>View Item</Link>
+                </Button>
+            </div>
+            <Separator className="my-1" />
+            <div className="w-full grid grid-cols-3">
+                 <Button variant="ghost" className="text-muted-foreground"><ThumbsUp className="mr-2" /> Like</Button>
+                 <Button variant="ghost" className="text-muted-foreground"><MessageCircle className="mr-2" /> Comment</Button>
+                 <Button variant="ghost" className="text-muted-foreground"><Share2 className="mr-2" /> Share</Button>
+            </div>
+        </CardFooter>
+    </Card>
+  );
+
+  const RequestPost = ({ item }: { item: PublicRequest }) => (
+    <Card>
+        <CardHeader className="p-4">
+             <div className="flex items-center gap-3">
+                <Avatar className="h-10 w-10">
+                    <AvatarImage src={item.requester.image} />
+                    <AvatarFallback><UserIcon /></AvatarFallback>
+                </Avatar>
+                <div>
+                    <p className="font-semibold text-sm">{item.requester.name}</p>
+                    <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })} • <Badge variant="outline" className="text-xs">Request</Badge></p>
+                </div>
+            </div>
+        </CardHeader>
+        <CardContent className="p-4 pt-0">
+             <h3 className="text-lg font-bold font-headline mb-2">{item.title}</h3>
+            <p className="text-foreground/90 whitespace-pre-wrap line-clamp-4">{item.description}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground mt-4">
+                <div className="flex items-center gap-1.5"><Tag className="h-4 w-4" /><span>{item.category}</span></div>
+                <div className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /><span>{item.location}</span></div>
+                {item.budget && <div className="flex items-center gap-1.5"><Wallet className="h-4 w-4" /><span>Budget: KES {item.budget.toLocaleString()}</span></div>}
+            </div>
+        </CardContent>
+       <CardFooter className="p-2 flex flex-col items-start">
+            <Separator className="my-1" />
+            <div className="w-full grid grid-cols-3">
+                 <Button variant="ghost" className="text-muted-foreground"><ThumbsUp className="mr-2" /> Like</Button>
+                 <Button variant="ghost" className="text-muted-foreground"><MessageCircle className="mr-2" /> Respond</Button>
+                 <Button variant="ghost" className="text-muted-foreground"><Share2 className="mr-2" /> Share</Button>
+            </div>
+        </CardFooter>
+    </Card>
+  );
+
   const MainFeed = () => (
     <main className="w-full lg:w-1/2 xl:w-3/5 space-y-6">
         <Card>
@@ -97,51 +191,13 @@ export default function Home() {
             </CardContent>
         </Card>
 
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline text-xl">New Listings</CardTitle>
-                <CardDescription>Check out the latest products from sellers across Africa.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {newArrivals.map(product => <ProductCard key={product.id} product={product} />)}
-                </div>
-            </CardContent>
-        </Card>
-        
-         <Card>
-            <CardHeader>
-                <CardTitle className="font-headline text-xl">Recent Public Requests</CardTitle>
-                <CardDescription>Can you help? Respond to these requests from the community.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {requests.slice(0,3).map(request => (
-                     <Card key={request.id} className="p-4">
-                        <div className="flex items-start gap-3">
-                           <Avatar className="h-9 w-9">
-                              <AvatarImage src={request.requester.image} />
-                              <AvatarFallback><UserIcon /></AvatarFallback>
-                           </Avatar>
-                           <div className="flex-1">
-                              <p className="font-semibold text-sm">{request.requester.name}</p>
-                              <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}</p>
-                              <p className="font-bold mt-2">{request.title}</p>
-                              <p className="text-sm text-muted-foreground line-clamp-2">{request.description}</p>
-                              <div className="flex items-center gap-2 mt-2">
-                                <Tag className="h-3 w-3" />
-                                <Badge variant="secondary">{request.category}</Badge>
-                                <MapPin className="h-3 w-3" />
-                                <Badge variant="outline">{request.location}</Badge>
-                              </div>
-                           </div>
-                        </div>
-                     </Card>
-                ))}
-                <Button variant="outline" className="w-full" asChild>
-                    <Link href="/requests">View All Requests</Link>
-                </Button>
-            </CardContent>
-        </Card>
+        <div className="space-y-6">
+            {feed.map((item) => (
+                item.type === 'product'
+                    ? <ProductPost key={item.id} item={item} />
+                    : <RequestPost key={item.id} item={item} />
+            ))}
+        </div>
     </main>
   );
 
