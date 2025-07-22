@@ -87,6 +87,7 @@ export default function DashboardLayout({
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
     { href: '/dashboard/orders', label: 'My Orders', icon: Package },
+    { href: '/dashboard/loans', label: 'My Loans', icon: HandCoins },
     { href: '/dashboard/bookings', label: 'My Bookings', icon: Calendar },
     { href: '/dashboard/requests/post', label: 'Post a Request', icon: Megaphone },
     { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },

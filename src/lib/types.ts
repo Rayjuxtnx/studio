@@ -41,6 +41,7 @@ export type UserLoan = {
   amount: number;
   dueDate: string;
   status: 'unpaid' | 'paid';
+  repaymentDate?: string;
 };
 
 export type Message = {
