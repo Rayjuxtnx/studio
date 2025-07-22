@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Flame } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Flame, Car, HandCoins, Music, GraduationCap, Utensils, Sprout, Building2, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -28,12 +28,49 @@ import { cn } from '@/lib/utils';
 type FeedItem = (Product & { type: 'product' }) | (PublicRequest & { type: 'request' });
 
 const categories = [
-    { name: 'Fashion & Apparel', icon: Shirt, value: 'Fashion' },
+    { name: 'Fashion & Apparel', icon: Shirt, value: 'Fashion & Apparel' },
     { name: 'Electronics', icon: Laptop, value: 'Electronics' },
-    { name: 'Home & Decor', icon: HomeIcon, value: 'Home Decor' },
+    { name: 'Home & Decor', icon: HomeIcon, value: 'Home & Decor' },
     { name: 'Services', icon: Hammer, value: 'Services' },
     { name: 'Property', icon: Building, value: 'Property' },
+    { name: 'Auto & Transport', icon: Car, value: 'Auto & Transport' },
+    { name: 'Digital Products', icon: Gem, value: 'Digital Products' },
+    { name: 'Finance & Lending', icon: HandCoins, value: 'Finance & Lending' },
+    { name: 'Health & Beauty', icon: HeartPulse, value: 'Health & Beauty' },
+    { name: 'Food & Beverages', icon: Utensils, value: 'Food & Beverages' },
+    { name: 'Events & Entertainment', icon: Music, value: 'Events & Entertainment' },
+    { name: 'Education & Training', icon: GraduationCap, value: 'Education & Training' },
+    { name: 'Agriculture', icon: Sprout, value: 'Agriculture' },
+    { name: 'Crafts & Handmade', icon: Paintbrush, value: 'Crafts & Handmade' },
+    { name: 'Tech & Development', icon: BrainCircuit, value: 'Tech & Development' },
+    { name: 'Jobs & Gigs', icon: Briefcase, value: 'Jobs & Gigs' },
+    { name: 'Business & B2B', icon: Building2, value: 'Business & B2B' },
+    { name: 'Pets & Animals', icon: Dog, value: 'Pets & Animals' },
 ];
+
+function Dog(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M10 5.2a2 2 0 0 1 2-2.2h.4a2 2 0 0 1 2 2.2v.2a2 2 0 0 1-2 2.2h-.4a2 2 0 0 1-2-2.2v-.2z" />
+      <path d="M5.2 11.4A6.5 6.5 0 0 0 10 18a6.5 6.5 0 0 0 5-6.6 6.5 6.5 0 0 0-10 0Z" />
+      <path d="M2 14v.5a2.5 2.5 0 0 0 2.5 2.5h1.25" />
+      <path d="M22 14v.5a2.5 2.5 0 0 1-2.5 2.5h-1.25" />
+      <path d="M14.25 18 13 20" />
+      <path d="M9.75 18 11 20" />
+    </svg>
+  )
+}
 
 export default function Home() {
   const { products } = useProducts();
