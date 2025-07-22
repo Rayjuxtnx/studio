@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { notFound, useRouter } from 'next/navigation';
+import { useParams, notFound, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -27,7 +27,7 @@ import {
 
 
 export default function ReportDetailsPage({ params }: { params: { reportId: string } }) {
-    const { reportId } = React.use(params);
+    const { reportId } = useParams() as { reportId: string };
     const [report, setReport] = React.useState<Report | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
     const { toast } = useToast();
