@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import type { Product } from '@/lib/types';
+import type { Product, User } from '@/lib/types';
 
 type ProductsState = {
   products: Product[];
@@ -17,7 +17,18 @@ const getInitialState = (): Product[] => {
   }
   try {
     const item = window.localStorage.getItem('products');
-    return item ? JSON.parse(item) : [];
+    const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+    const products: Product[] = item ? JSON.parse(item) : [];
+
+    // Hydrate products with seller images
+    return products.map(product => {
+        const seller = users.find(u => u.id === product.sellerId);
+        return {
+            ...product,
+            sellerImage: seller?.image,
+        };
+    });
+
   } catch (error) {
     console.warn('Error reading products from localStorage', error);
     return [];
@@ -30,7 +41,7 @@ export const ProductsProvider = ({ children }: { children: React.ReactNode }) =>
   React.useEffect(() => {
     // This effect listens for changes in localStorage from other tabs/windows
     const handleStorageChange = (event: StorageEvent) => {
-        if (event.key === 'products') {
+        if (event.key === 'products' || event.key === 'users') {
             setProducts(getInitialState());
         }
     };
@@ -45,8 +56,10 @@ export const ProductsProvider = ({ children }: { children: React.ReactNode }) =>
   React.useEffect(() => {
     try {
       const existingData = localStorage.getItem('products');
-      if (JSON.stringify(products) !== existingData) {
-        localStorage.setItem('products', JSON.stringify(products));
+      // We stringify a version without the sellerImage to avoid recursive storage updates
+      const coreProductData = products.map(({sellerImage, ...rest}) => rest);
+      if (JSON.stringify(coreProductData) !== existingData) {
+        localStorage.setItem('products', JSON.stringify(coreProductData));
       }
     } catch (error) {
       console.warn('Error writing products to localStorage', error);

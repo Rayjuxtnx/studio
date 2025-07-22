@@ -49,7 +49,7 @@ export default function ProfileSetupPage() {
         if (!name.trim()) {
             toast({
                 title: 'Name Required',
-                description: 'Please enter your full name.',
+                description: 'Please enter your full name or business name.',
                 variant: 'destructive',
             });
             return;
@@ -101,29 +101,29 @@ export default function ProfileSetupPage() {
                                 <Camera className="h-4 w-4" />
                             </Button>
                         </div>
-                        <p className="text-sm text-muted-foreground">Upload a profile picture</p>
+                        <p className="text-sm text-muted-foreground">Upload a profile picture or logo</p>
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="name">Full Name</Label>
+                        <Label htmlFor="name">Full Name / Business Name</Label>
                         <Input 
                             id="name" 
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="Enter your full name"
+                            placeholder="Enter your name or your business name"
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="bio">Bio</Label>
+                        <Label htmlFor="bio">Business Description</Label>
                         <Textarea
                             id="bio"
                             value={bio}
                             onChange={(e) => setBio(e.target.value)}
-                            placeholder="Tell everyone a little about yourself or your business..."
+                            placeholder="Tell everyone a little about your business, your mission, and the products you offer..."
                             className="min-h-[100px]"
                         />
-                        <p className="text-xs text-muted-foreground">This will be displayed on your public profile.</p>
+                        <p className="text-xs text-muted-foreground">This will be displayed on your public seller profile.</p>
                     </div>
                     
                     <Button onClick={handleContinue} className="w-full">

@@ -11,6 +11,7 @@ export type Product = {
   negotiable?: boolean;
   sellerId: string;
   sellerName: string;
+  sellerImage?: string; // Added to link product with seller avatar
   stock?: number;
   status?: 'Active' | 'Inactive' | 'Out of Stock' | 'Pending' | 'Rejected';
   rating?: number;

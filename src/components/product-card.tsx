@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { type Product } from '@/lib/types';
-import { ShoppingCart, Heart, Star, ImageOff } from 'lucide-react';
+import { ShoppingCart, Heart, Star, ImageOff, User } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
 import { useWishlist } from '@/hooks/use-wishlist';
 import { useToast } from '@/hooks/use-toast';
@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { useDataSaver } from '@/hooks/use-data-saver';
 import Link from 'next/link';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 interface ProductCardProps {
   product: Product & { isNew?: boolean };
@@ -105,11 +106,17 @@ export function ProductCard({ product }: ProductCardProps) {
       <CardContent className="p-4 flex-grow">
         <Link href={`/products/${product.id}`}><CardTitle className="text-lg font-headline font-semibold mb-2 line-clamp-2 hover:text-primary transition-colors">{product.name}</CardTitle></Link>
         <p className="text-muted-foreground text-sm">{product.category}</p>
-        <Link href={`/seller/${product.sellerId}`}>
-          <p className="text-xs text-muted-foreground mt-1 hover:text-primary transition-colors cursor-pointer w-fit">
-            By {product.sellerName}
-          </p>
+        
+        <Link href={`/seller/${product.sellerId}`} className="group/seller flex items-center gap-2 mt-2 w-fit">
+            <Avatar className="h-6 w-6">
+                <AvatarImage src={product.sellerImage} />
+                <AvatarFallback><User className="h-4 w-4" /></AvatarFallback>
+            </Avatar>
+            <p className="text-xs text-muted-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                By {product.sellerName}
+            </p>
         </Link>
+       
         {product.rating && (
             <div className="flex items-center gap-2 mt-2">
                 {renderStars()}
