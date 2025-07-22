@@ -102,7 +102,7 @@ export default function Home() {
             'data-ai-hint': 'modern africa city',
             sellerId: 'shopza',
             sellerName: 'Shop Za Africa',
-            createdAt: new Date().toISOString(),
+            createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // Set to 2 days ago
         }
 
         const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product', createdAt: p.createdAt || new Date().toISOString() }));
