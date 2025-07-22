@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award, QrCode, Share2 } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award, QrCode, Share2, Crown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,7 @@ import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 const mockReferrals = [
@@ -49,6 +50,12 @@ const mockWeeklyClicks = [
   { day: 'Fri', clicks: 85 },
   { day: 'Sat', clicks: 92 },
   { day: 'Sun', clicks: 78 },
+];
+
+const mockTeam = [
+    { name: 'Chinedu Okoro', status: 'Active', earnings: 1250 },
+    { name: 'Amina Diallo', status: 'Active', earnings: 980 },
+    { name: 'Juma Mwangi', status: 'Invited', earnings: 0 },
 ];
 
 const chartConfig = {
@@ -541,6 +548,61 @@ export default function AffiliatePage() {
                         <p className="text-sm text-muted-foreground">High-ticket item with a 25% commission rate.</p>
                     </div>
                     <Button variant="outline">Apply to Promote</Button>
+                </div>
+            </CardContent>
+        </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2"><Users className="h-5 w-5" /> My Referral Team</CardTitle>
+                <CardDescription>Invite other affiliates and earn from their sales.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-4">
+                    <h4 className="font-semibold">Your Team Members</h4>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>User</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead className="text-right">Earnings</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {mockTeam.map((member, index) => (
+                                <TableRow key={index}>
+                                    <TableCell className="font-medium">{member.name}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={member.status === 'Active' ? 'default' : 'secondary'}>{member.status}</Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">KES {member.earnings.toLocaleString()}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+                <div className="space-y-4">
+                    <Card className="bg-muted/50">
+                        <CardHeader>
+                            <CardTitle className="text-lg">Team Leaderboard</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                             {mockTeam.filter(m => m.status === 'Active').sort((a,b) => b.earnings - a.earnings).map((member, index) => (
+                                <div key={index} className="flex items-center gap-4">
+                                    <span className="font-bold text-lg text-muted-foreground w-4">{index + 1}</span>
+                                    <Avatar className="h-8 w-8">
+                                        <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1">
+                                        <p className="font-semibold text-sm">{member.name}</p>
+                                        <p className="text-xs text-primary font-semibold">KES {member.earnings.toLocaleString()}</p>
+                                    </div>
+                                    {index === 0 && <Crown className="h-5 w-5 text-amber-400" />}
+                                </div>
+                             ))}
+                        </CardContent>
+                    </Card>
+                     <Button className="w-full">Invite New Member</Button>
                 </div>
             </CardContent>
         </Card>
