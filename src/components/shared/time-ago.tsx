@@ -5,16 +5,22 @@ import * as React from 'react';
 import { formatDistanceToNow } from 'date-fns';
 
 export function TimeAgo({ date }: { date: string | number | Date }) {
-    const [timeAgo, setTimeAgo] = React.useState('');
+    const [timeAgo, setTimeAgo] = React.useState(() => 
+        formatDistanceToNow(new Date(date), { addSuffix: true })
+    );
 
     React.useEffect(() => {
-        const updateTimer = () => {
-            setTimeAgo(formatDistanceToNow(new Date(date), { addSuffix: true }));
-        };
+        const dateObj = new Date(date);
         
-        updateTimer(); // Set initial value
-        const intervalId = setInterval(updateTimer, 60000); // Update every minute
+        // Initial update
+        setTimeAgo(formatDistanceToNow(dateObj, { addSuffix: true }));
 
+        // Set up interval to update every minute
+        const intervalId = setInterval(() => {
+            setTimeAgo(formatDistanceToNow(dateObj, { addSuffix: true }));
+        }, 60000); // 60000 ms = 1 minute
+
+        // Cleanup interval on component unmount
         return () => clearInterval(intervalId);
     }, [date]);
 
