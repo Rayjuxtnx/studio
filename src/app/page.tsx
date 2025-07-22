@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
-import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
@@ -174,19 +174,30 @@ export default function Home() {
   const MainFeed = () => (
     <main className="w-full lg:w-1/2 xl:w-3/5 space-y-6">
         <Card>
-            <CardContent className="p-4">
-                <div className="flex items-center gap-4">
+            <CardContent className="p-4 space-y-4">
+                <div className="flex items-start gap-4">
                     <Avatar>
                         <AvatarImage src={user?.image} />
                         <AvatarFallback><UserIcon /></AvatarFallback>
                     </Avatar>
-                    <Button variant="outline" className="w-full justify-start text-muted-foreground rounded-full" onClick={() => router.push('/dashboard/requests/post')}>
-                        What are you looking for, {user?.name || 'guest'}?
-                    </Button>
+                     <Textarea 
+                        placeholder={`What's on your mind, ${user?.name || 'guest'}?`}
+                        className="flex-1 bg-muted border-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                        rows={2}
+                    />
                 </div>
-                 <div className="flex justify-around mt-4 pt-4 border-t">
-                    <Button variant="ghost" className="w-full" onClick={() => router.push('/dashboard/requests/post')}><Megaphone className="mr-2"/>Post a Request</Button>
-                    <Button variant="ghost" className="w-full" onClick={() => router.push('/sell')}><Package className="mr-2"/>List an Item</Button>
+                <div className="flex justify-around items-center pt-4 border-t">
+                    <Button variant="ghost" className="w-full text-green-500 hover:text-green-600" onClick={() => router.push('/sell')}>
+                        <Package className="mr-2"/>List Item
+                    </Button>
+                     <Separator orientation="vertical" className="h-6" />
+                    <Button variant="ghost" className="w-full text-blue-500 hover:text-blue-600" onClick={() => router.push('/dashboard/requests/post')}>
+                        <Megaphone className="mr-2"/>Post Request
+                    </Button>
+                     <Separator orientation="vertical" className="h-6" />
+                     <Button variant="ghost" className="w-full text-orange-500 hover:text-orange-600">
+                        <Paperclip className="mr-2"/>Attachment
+                    </Button>
                 </div>
             </CardContent>
         </Card>
