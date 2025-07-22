@@ -26,7 +26,7 @@ export function Footer() {
       { href: '/dashboard/seller', label: 'Seller Hub' },
     ],
     legal: [
-      { href: '#', label: 'Terms of Service' },
+      { href: '/terms', label: 'Terms of Service' },
       { href: '#', label: 'Privacy Policy' },
       { href: '#', label: 'Cookie Policy' },
       { href: '/help', label: 'Help Center' },
