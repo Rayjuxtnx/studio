@@ -186,3 +186,17 @@ export type PublicRequest = {
   attachments?: File[];
   createdAt: string;
 };
+
+// New type for Transactions
+export type Transaction = {
+  id: string;
+  userId: string;
+  userName: string;
+  amount: number;
+  type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
+  status: 'Pending' | 'Completed' | 'Failed';
+  method: string;
+  date: string;
+  recipientId?: string;
+  recipientName?: string;
+};
