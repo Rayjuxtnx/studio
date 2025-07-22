@@ -7,19 +7,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { Bar, BarChart as RechartsBarChart, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 
 const mockReferrals = [
     { id: 'ref_1', date: '2024-08-01', commission: 150, status: 'Paid', product: 'Handwoven Kente Scarf' },
     { id: 'ref_2', date: '2024-08-03', commission: 250, status: 'Pending', product: 'Organic Coffee Beans' },
-    { id: 'ref_3', date: '2024-08-05', commission: 50, status: 'Pending', product: 'Recycled Glass Beads' },
+    { id: 'ref_3', date: '2024-08-05', commission: 50, status: 'Approved', product: 'Recycled Glass Beads' },
+];
+
+const mockPayouts = [
+    { id: 'pay_1', date: '2024-07-25', amount: 1200, method: 'M-Pesa', status: 'Completed' },
 ];
 
 const mockTopLinks = [
@@ -46,6 +51,12 @@ const mockWeeklyClicks = [
 
 const chartConfig = {
   clicks: { label: "Clicks", color: "hsl(var(--primary))" },
+};
+
+const commissionStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } = {
+  Paid: 'default',
+  Approved: 'secondary',
+  Pending: 'outline',
 };
 
 export default function AffiliatePage() {
@@ -76,6 +87,13 @@ export default function AffiliatePage() {
         } catch (error) {
             toast({ title: 'Invalid URL', description: 'Please enter a valid Shop Za Africa product URL.', variant: 'destructive' });
         }
+    }
+    
+    const handleRequestPayout = () => {
+        toast({
+            title: "Payout Requested",
+            description: "Your request has been submitted for processing."
+        })
     }
 
   return (
@@ -214,7 +232,7 @@ export default function AffiliatePage() {
                 <div>
                      <h3 className="font-semibold mb-2">Weekly Clicks</h3>
                      <ChartContainer config={chartConfig} className="h-64 w-full">
-                        <RechartsBarChart data={mockWeeklyClicks}>
+                        <RechartsBarChart data={mockWeeklyClicks} accessibilityLayer>
                             <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false}/>
                             <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                             <RechartsTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent />} />
@@ -259,8 +277,8 @@ export default function AffiliatePage() {
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <Card className="lg:col-span-2">
                 <CardHeader>
-                <CardTitle className="font-headline">Recent Referrals</CardTitle>
-                <CardDescription>A log of your successful conversions.</CardDescription>
+                <CardTitle className="font-headline">Commissions & Referrals</CardTitle>
+                <CardDescription>A log of your successful conversions and their status.</CardDescription>
                 </CardHeader>
                 <CardContent>
                 <Table>
@@ -280,7 +298,7 @@ export default function AffiliatePage() {
                                 <TableCell>{item.date}</TableCell>
                                 <TableCell>KES {item.commission.toLocaleString()}</TableCell>
                                 <TableCell>
-                                    <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>
+                                    <Badge variant={commissionStatusVariantMap[item.status] || 'secondary'}>{item.status}</Badge>
                                 </TableCell>
                             </TableRow>
                         ))
@@ -324,8 +342,67 @@ export default function AffiliatePage() {
                 </CardFooter>
             </Card>
         </div>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Payouts</CardTitle>
+                <CardDescription>Manage your earnings and withdrawal history.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="grid gap-6 md:grid-cols-2">
+                    <div className="p-6 border rounded-lg space-y-4">
+                        <p className="text-sm font-medium text-muted-foreground">Available for Payout</p>
+                        <p className="text-3xl font-bold">KES 50.00</p>
+                        <p className="text-xs text-muted-foreground">Based on approved commissions.</p>
+                         <Dialog>
+                            <DialogTrigger asChild>
+                                <Button>Request Payout</Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-md">
+                                <DialogHeader>
+                                    <DialogTitle>Request Payout</DialogTitle>
+                                    <DialogDescription>
+                                        Your payout will be sent to your primary method within 3-5 business days.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="py-4">
+                                     <Label htmlFor="amount">Available to withdraw: KES 50.00</Label>
+                                     <Input id="amount" type="number" placeholder="Enter amount..." />
+                                </div>
+                                <DialogFooter>
+                                    <Button type="button" variant="secondary">Cancel</Button>
+                                    <Button type="submit" onClick={handleRequestPayout}>Confirm Request</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+                    <div className="p-6 border rounded-lg">
+                        <h4 className="font-semibold mb-2">Withdrawal History</h4>
+                        <Table>
+                             <TableBody>
+                                {mockPayouts.length > 0 ? (
+                                    mockPayouts.map((item) => (
+                                    <TableRow key={item.id}>
+                                        <TableCell>
+                                            <p className="font-medium">KES {item.amount.toLocaleString()}</p>
+                                            <p className="text-xs text-muted-foreground">{item.date} via {item.method}</p>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Badge>{item.status}</Badge>
+                                        </TableCell>
+                                    </TableRow>
+                                ))) : (
+                                    <p className="text-sm text-muted-foreground text-center py-4">No withdrawal history.</p>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
     </div>
   );
 
     
+
 
