@@ -6,7 +6,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2, LifeBuoy, HelpCircle, Landmark, Film, Video } from 'lucide-react';
+import { Bell, PlusCircle, Package, DollarSign, ShoppingCart, MoreHorizontal, Pencil, Trash2, CalendarClock, CheckCircle, XCircle, PackageCheck, Printer, MessageSquare, Eye as EyeIcon, LineChart, History, Settings, Star, Crown, CornerUpLeft, Flag, Info, Megaphone, Ticket, BarChartHorizontal, Tag, FileText, CalendarDays, AreaChart as AreaChartIcon, Undo2, LifeBuoy, HelpCircle, Landmark, Film, Video, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -114,46 +114,6 @@ function SubscriptionStatusCard() {
             </CardHeader>
             <CardContent>
                 {statusComponent}
-            </CardContent>
-        </Card>
-    )
-}
-
-function AdSubscriptionCard() {
-    const { user, updateUser } = useAuth();
-    const { toast } = useToast();
-
-    if (!user) return null;
-
-    const endDate = user.adSubscriptionEndDate ? new Date(user.adSubscriptionEndDate) : null;
-    const isActive = endDate && isAfter(endDate, new Date());
-
-    const handleSubscribe = () => {
-        const newEndDate = addDays(new Date(), 30);
-        updateUser({ adSubscriptionEndDate: newEndDate.toISOString() });
-        toast({
-            title: "Ad Package Activated!",
-            description: "You can now create and manage video ad campaigns.",
-        });
-    };
-
-    return (
-        <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-primary"><Film className="h-5 w-5" /> Video Ad Package</CardTitle>
-            </CardHeader>
-            <CardContent>
-                {isActive ? (
-                    <div>
-                        <Badge>Active</Badge>
-                        <p className="text-sm text-muted-foreground mt-2">Your ad subscription is active. You can create new campaigns.</p>
-                    </div>
-                ) : (
-                    <div>
-                        <p className="text-sm text-muted-foreground">Reach more customers by promoting your products with short video ads.</p>
-                        <Button className="mt-4 w-full" onClick={handleSubscribe}>Subscribe (KES 1,000 / month)</Button>
-                    </div>
-                )}
             </CardContent>
         </Card>
     )
@@ -361,7 +321,22 @@ export default function SellerHubPage() {
       
       <div className="grid gap-6 md:grid-cols-2">
         <SubscriptionStatusCard />
-        <AdSubscriptionCard />
+         <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-primary"><Megaphone className="h-5 w-5" /> Advertising Hub</CardTitle>
+                <CardDescription>Boost your sales with promotional tools and sponsored ads.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p className="text-sm text-muted-foreground">Purchase subscription packages to promote your products across the platform.</p>
+            </CardContent>
+            <CardFooter>
+                 <Button asChild>
+                    <Link href="/dashboard/seller/advertising">
+                        Go to Advertising Hub <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+            </CardFooter>
+        </Card>
       </div>
       
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -796,101 +771,8 @@ export default function SellerHubPage() {
           <Button variant="outline" className="w-full" disabled>View All Notifications</Button>
         </CardFooter>
       </Card>
-
+      
       <div className="space-y-2 pt-8">
-        <h2 className="text-2xl font-bold font-headline">Marketing & Promotions</h2>
-        <p className="text-muted-foreground">Boost your sales with promotional tools.</p>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2 flex flex-col">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Megaphone className="h-5 w-5" /> Marketing Tools</CardTitle>
-            <CardDescription>Create discounts and promotions to attract more customers.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-grow">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
-                    <Ticket className="mr-4 h-6 w-6 text-primary" />
-                    <div className="text-left">
-                        <p className="font-semibold">Manage Coupons</p>
-                        <p className="text-xs text-muted-foreground">Create unique discount codes.</p>
-                    </div>
-                </Button>
-                <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled>
-                    <Tag className="mr-4 h-6 w-6 text-green-500" />
-                    <div className="text-left">
-                        <p className="font-semibold">Product Promotions</p>
-                        <p className="text-xs text-muted-foreground">Run sales on specific items.</p>
-                    </div>
-                </Button>
-                 <Dialog>
-                    <DialogTrigger asChild>
-                         <Button variant="outline" className="w-full justify-start p-4 h-auto" disabled={!user?.adSubscriptionEndDate || !isAfter(new Date(user.adSubscriptionEndDate), new Date())}>
-                            <Video className="mr-4 h-6 w-6 text-blue-500" />
-                            <div className="text-left">
-                                <p className="font-semibold">Video Ad Campaigns</p>
-                                <p className="text-xs text-muted-foreground">Create and manage video ads.</p>
-                            </div>
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Create New Ad Campaign</DialogTitle>
-                            <DialogDescription>
-                                Upload your video ad (max 30 seconds) to promote your products.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <form onSubmit={handleAdUpload}>
-                            <div className="grid gap-4 py-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="ad-title">Ad Title</Label>
-                                    <Input id="ad-title" placeholder="e.g., Summer Fashion Sale!" />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="ad-video">Video File</Label>
-                                    <Input id="ad-video" type="file" accept="video/mp4,video/quicktime" />
-                                </div>
-                            </div>
-                            <DialogFooter>
-                                <Button type="submit">Upload & Create</Button>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                 </Dialog>
-            </div>
-          </CardContent>
-           <CardFooter>
-            <Button variant="outline" className="w-full" disabled>View All Marketing Tools</Button>
-          </CardFooter>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Best Sellers</CardTitle>
-            <CardDescription>Your top-performing products.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead className="text-right">Sales</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell colSpan={2} className="h-48 text-center text-muted-foreground">
-                    Your best sellers will appear here.
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </div>
-
-       <div className="space-y-2 pt-8">
         <h2 className="text-2xl font-bold font-headline">Reports &amp; Analytics</h2>
         <p className="text-muted-foreground">Dive deep into your sales data to make informed decisions.</p>
       </div>
