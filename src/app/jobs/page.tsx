@@ -5,13 +5,61 @@ import * as React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Briefcase, Search, MapPin, Clock, User, MessageSquare, Star } from "lucide-react";
+import { Briefcase, Search, MapPin, Clock, User, MessageSquare, Star, PlusCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
-const jobOpenings: any[] = [];
-const freelancers: any[] = [];
+const jobOpenings = [
+    {
+        title: 'Graphic Designer for E-commerce Banners',
+        company: 'Adjoa Creations',
+        location: 'Accra, Ghana (Remote)',
+        type: 'Contract',
+        skills: ['Photoshop', 'Illustrator', 'Canva'],
+    },
+    {
+        title: 'Customer Service Representative',
+        company: 'Yirgacheffe Gold',
+        location: 'Addis Ababa, Ethiopia',
+        type: 'Part-time',
+        skills: ['Communication', 'English', 'CRM'],
+    },
+    {
+        title: 'Social Media Manager',
+        company: 'Krobo Beads Co.',
+        location: 'Lagos, Nigeria (Remote)',
+        type: 'Full-time',
+        skills: ['Marketing', 'Facebook Ads', 'Content Creation'],
+    }
+];
+
+const freelancers = [
+    {
+        name: 'Chioma Okoro',
+        title: 'Full-Stack Developer',
+        location: 'Lagos, Nigeria',
+        image: 'https://placehold.co/100x100.png',
+        'data-ai-hint': 'woman portrait tech',
+        rating: '4.9',
+    },
+    {
+        name: 'Kwame Mensah',
+        title: 'Product Photographer',
+        location: 'Nairobi, Kenya',
+        image: 'https://placehold.co/100x100.png',
+        'data-ai-hint': 'man portrait creative',
+        rating: '5.0',
+    },
+    {
+        name: 'Fatima Al-Sayed',
+        title: 'Arabic-English Translator',
+        location: 'Cairo, Egypt',
+        image: 'https://placehold.co/100x100.png',
+        'data-ai-hint': 'woman portrait professional',
+        rating: '4.8',
+    },
+];
 
 
 export default function JobsPage() {
@@ -26,6 +74,12 @@ export default function JobsPage() {
                     <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
                         Discover job opportunities and connect with skilled freelancers from across the continent.
                     </p>
+                    <div className="flex justify-center gap-4 mb-8">
+                        <Button size="lg">
+                            <PlusCircle className="mr-2 h-5 w-5" />
+                            Post a Job
+                        </Button>
+                    </div>
                     <div className="relative max-w-2xl mx-auto">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                         <Input placeholder="Search by role, skill, or keyword..." className="pl-12 h-12" />
@@ -63,7 +117,7 @@ export default function JobsPage() {
                                     </CardContent>
                                     <CardFooter className="flex-col items-start gap-4">
                                         <div className="flex flex-wrap gap-2">
-                                            {job.skills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+                                            {job.skills.map((skill: string) => <Badge key={skill} variant="secondary">{skill}</Badge>)}
                                         </div>
                                         <Button>Apply Now</Button>
                                     </CardFooter>
