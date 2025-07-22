@@ -47,6 +47,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLoading } from '@/hooks/use-loading';
 import { Header } from '@/components/layout/header';
 import AdminLayout from './admin/layout';
+import type { UserRole } from '@/lib/types';
+
+const allRoles: UserRole[] = ['buyer', 'seller', 'affiliate', 'shylock', 'admin'];
+const nonAffiliateRoles: UserRole[] = ['buyer', 'seller', 'shylock', 'admin'];
 
 export default function DashboardLayout({
   children,
@@ -85,19 +89,19 @@ export default function DashboardLayout({
   };
 
   const accountMenuItems = [
-    { href: '/', label: 'Back to Home', icon: Home },
-    { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-    { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
-    { href: '/dashboard/orders', label: 'My Orders', icon: Package },
-    { href: '/dashboard/loans', label: 'My Loans', icon: HandCoins },
-    { href: '/dashboard/bookings', label: 'My Bookings', icon: Calendar },
-    { href: '/dashboard/requests/post', label: 'Post a Request', icon: Megaphone },
-    { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
-    { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
-    { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
-    { href: '/dashboard/spending', label: 'Spending', icon: AreaChart },
-    { href: '/dashboard/rewards', label: 'Rewards', icon: Medal },
-    { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+    { href: '/', label: 'Back to Home', icon: Home, roles: allRoles },
+    { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, roles: allRoles },
+    { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet, roles: allRoles },
+    { href: '/dashboard/orders', label: 'My Orders', icon: Package, roles: nonAffiliateRoles },
+    { href: '/dashboard/loans', label: 'My Loans', icon: HandCoins, roles: nonAffiliateRoles },
+    { href: '/dashboard/bookings', label: 'My Bookings', icon: Calendar, roles: nonAffiliateRoles },
+    { href: '/dashboard/requests/post', label: 'Post a Request', icon: Megaphone, roles: allRoles },
+    { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare, roles: allRoles },
+    { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart, roles: nonAffiliateRoles },
+    { href: '/dashboard/returns', label: 'Returns', icon: Undo2, roles: nonAffiliateRoles },
+    { href: '/dashboard/spending', label: 'Spending', icon: AreaChart, roles: nonAffiliateRoles },
+    { href: '/dashboard/rewards', label: 'Rewards', icon: Medal, roles: allRoles },
+    { href: '/dashboard/settings', label: 'Settings', icon: Settings, roles: allRoles },
   ];
 
   const programMenuItems = user?.role === 'buyer'
@@ -191,6 +195,8 @@ export default function DashboardLayout({
     )
   }
 
+  const filteredAccountMenu = accountMenuItems.filter(item => item.roles.includes(user.role));
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -200,7 +206,7 @@ export default function DashboardLayout({
         <SidebarContent>
           <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">My Account</p>
           <SidebarMenu>
-            {accountMenuItems.map((item) => (
+            {filteredAccountMenu.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
