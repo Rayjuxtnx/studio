@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award, QrCode, Share2, Crown } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award, QrCode, Share2, Crown, LifeBuoy, HelpCircle, Film, Gavel } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
@@ -604,6 +604,43 @@ export default function AffiliatePage() {
                     </Card>
                      <Button className="w-full">Invite New Member</Button>
                 </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Support & Resources</CardTitle>
+                <CardDescription>Find answers and get help to succeed as an affiliate.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Button variant="outline" className="justify-start h-auto p-4 gap-3">
+                    <HelpCircle className="h-8 w-8 text-blue-500" />
+                    <div>
+                        <p className="font-semibold">Affiliate FAQ</p>
+                        <p className="text-xs text-muted-foreground text-left">Find answers to common questions.</p>
+                    </div>
+                </Button>
+                 <Button variant="outline" className="justify-start h-auto p-4 gap-3">
+                    <Film className="h-8 w-8 text-purple-500" />
+                    <div>
+                        <p className="font-semibold">Video Tutorials</p>
+                        <p className="text-xs text-muted-foreground text-left">Watch guides on how to get started.</p>
+                    </div>
+                </Button>
+                 <Button variant="outline" className="justify-start h-auto p-4 gap-3">
+                    <LifeBuoy className="h-8 w-8 text-green-500" />
+                    <div>
+                        <p className="font-semibold">Contact Manager</p>
+                        <p className="text-xs text-muted-foreground text-left">Get direct help from our team.</p>
+                    </div>
+                </Button>
+                 <Button variant="outline" className="justify-start h-auto p-4 gap-3">
+                    <Gavel className="h-8 w-8 text-orange-500" />
+                    <div>
+                        <p className="font-semibold">Promotion Rules</p>
+                        <p className="text-xs text-muted-foreground text-left">Understand our terms and ethics.</p>
+                    </div>
+                </Button>
             </CardContent>
         </Card>
 
