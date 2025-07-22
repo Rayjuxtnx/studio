@@ -176,7 +176,57 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="services" className="py-16 bg-card">
+      <section id="post-request" className="py-16 bg-card">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-10">
+            <h2 className="font-headline text-3xl font-bold">Looking for something specific?</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto mt-2">Post a public request and let sellers, service providers, and agents come to you.</p>
+          </div>
+          <Card className="p-6 max-w-4xl mx-auto shadow-lg">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                <div className="lg:col-span-4 space-y-2">
+                    <Label htmlFor="request-description">What do you need?</Label>
+                    <div className="relative">
+                        <FileText className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input id="request-description" placeholder="e.g., A size 12 blue dress, a plumber for a leaky sink..." className="pl-10" />
+                    </div>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="request-category">Category</Label>
+                    <Select>
+                        <SelectTrigger id="request-category">
+                            <SelectValue placeholder="Select Category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="product">Product</SelectItem>
+                            <SelectItem value="service">Service</SelectItem>
+                            <SelectItem value="accommodation">Accommodation</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="request-location">Location</Label>
+                    <div className="relative">
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input id="request-location" placeholder="e.g., Accra, Ghana" className="pl-10" />
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="request-budget">Budget (KES)</Label>
+                    <div className="relative">
+                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">KES</span>
+                        <Input id="request-budget" type="number" placeholder="e.g., 5000" className="pl-10" />
+                    </div>
+                </div>
+                <Button size="lg" className="w-full" onClick={handleComingSoon('Posting a Request')}>
+                    Post Your Request
+                </Button>
+            </div>
+          </Card>
+        </div>
+      </section>
+
+      <section id="services" className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Find &amp; Book Trusted Services</h2>
@@ -213,7 +263,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="property" className="py-16">
+      <section id="property" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Find Your Next Space</h2>
@@ -275,7 +325,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="jobs" className="py-16 bg-card">
+      <section id="jobs" className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Find Your Next Opportunity</h2>
@@ -329,7 +379,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="wallet" className="py-16">
+      <section id="wallet" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Your Digital Wallet, Reimagined</h2>
@@ -379,7 +429,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="marketplace" className="py-16 bg-card">
+      <section id="marketplace" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Top on The Market</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -390,7 +440,7 @@ export default function Home() {
         </div>
       </section>
       
-      <section id="new-arrivals" className="py-16">
+      <section id="new-arrivals" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">New Arrivals</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -401,7 +451,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 bg-card">
+      <section className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Art &amp; Home Decor</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -412,7 +462,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-20">
+      <section className="py-20 bg-card">
         <div className="container mx-auto px-4">
             <div className="text-center mb-12">
                 <h2 className="font-headline text-3xl font-bold">Why Shop Za Africa is Your Digital City</h2>
@@ -467,7 +517,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="blog" className="py-16 bg-card">
+      <section id="blog" className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Insights & Stories</h2>
