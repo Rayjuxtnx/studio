@@ -100,7 +100,7 @@ export default function Home() {
             'data-ai-hint': 'modern africa city',
             sellerId: 'shopza',
             sellerName: 'Shop Za Africa',
-            createdAt: '2025-07-20T12:00:00.000Z', // Use a fixed, recent date for the main announcement
+            createdAt: new Date().toISOString(),
         }
 
         const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product', createdAt: p.createdAt || new Date().toISOString() }));
