@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Flame } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -73,7 +73,6 @@ export default function Home() {
         const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
         
         const activeProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
-        setTrendingItems([...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3));
 
         const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product' }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
@@ -99,6 +98,11 @@ export default function Home() {
         }
     }
   }, [products, requests, user, sortFeed, displayedFeed.length]);
+  
+  React.useEffect(() => {
+    const activeProducts = products.filter(p => p.status === 'Active');
+    setTrendingItems([...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3));
+  }, [products]);
 
   // Effect for smart refreshing
   React.useEffect(() => {
@@ -480,7 +484,7 @@ export default function Home() {
             </CardContent>
         </Card>
         <Card>
-            <CardHeader><CardTitle className="text-lg font-headline">Trending Items</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-lg font-headline">Popular This Week</CardTitle></CardHeader>
             <CardContent className="space-y-4">
                 {trendingItems.map(item => (
                     <Link href={`/products/${item.id}`} key={item.id} className="flex items-center gap-3 group">
@@ -491,6 +495,13 @@ export default function Home() {
                         </div>
                     </Link>
                 ))}
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader><CardTitle className="text-lg font-headline">Near You</CardTitle></CardHeader>
+            <CardContent className="text-center text-sm text-muted-foreground py-8">
+                <MapPin className="mx-auto h-8 w-8 mb-2" />
+                <p>Location-based suggestions are coming soon!</p>
             </CardContent>
         </Card>
     </aside>
