@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award, QrCode, Share2, Crown, LifeBuoy, HelpCircle, Film, Gavel, LineChart, Eye } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award, QrCode, Share2, Crown, LifeBuoy, HelpCircle, Film, Gavel, LineChart, Eye, ShieldCheck, AlertCircle, Info, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,8 @@ import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Textarea } from '@/components/ui/textarea';
 
 const chartConfig = {
   clicks: { label: "Clicks", color: "hsl(var(--primary))" },
@@ -32,7 +34,7 @@ const commissionStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'ou
 };
 
 export default function AffiliatePage() {
-    const { user } = useAuth();
+    const { user, updateUser } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
 
@@ -43,6 +45,7 @@ export default function AffiliatePage() {
     const [banners, setBanners] = React.useState<any[]>([]);
     const [weeklyClicks, setWeeklyClicks] = React.useState<any[]>([]);
     const [team, setTeam] = React.useState<any[]>([]);
+    const [promoMethods, setPromoMethods] = React.useState('');
 
     const affiliateLink = `https://shopza.africa/ref/${user?.id || 'your-id'}`;
     const [productUrl, setProductUrl] = React.useState('');
@@ -61,6 +64,7 @@ export default function AffiliatePage() {
     const totalClicks = weeklyClicks.reduce((sum, day) => sum + day.clicks, 0);
     const conversionRate = totalClicks > 0 ? (totalReferrals / totalClicks) * 100 : 0;
     const availableForPayout = payouts.filter(p => p.status === 'Completed').reduce((sum, p) => sum + p.amount, 0); // Simplified logic
+    const affiliateStatus = user?.kyc?.affiliateStatus || 'unverified';
 
     const handleCopy = (text: string) => {
         navigator.clipboard.writeText(text);
@@ -121,16 +125,50 @@ export default function AffiliatePage() {
         window.open(url, '_blank');
     };
 
+    const handleVerificationSubmit = () => {
+        if (promoMethods.trim().length < 50) {
+            toast({
+                title: 'More Information Needed',
+                description: 'Please describe your promotion methods in at least 50 characters.',
+                variant: 'destructive',
+            });
+            return;
+        }
+        updateUser({ kyc: { ...user?.kyc, affiliateStatus: 'pending' } });
+        toast({
+            title: 'Verification Submitted!',
+            description: 'Your affiliate application is under review. This may take 2-3 business days.',
+        });
+    };
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Affiliate Dashboard</h1>
+        {affiliateStatus !== 'verified' && (
+             <Alert variant={affiliateStatus === 'rejected' ? 'destructive' : 'default'}>
+                {affiliateStatus === 'unverified' && <AlertCircle className="h-4 w-4" />}
+                {affiliateStatus === 'pending' && <Info className="h-4 w-4" />}
+                {affiliateStatus === 'rejected' && <AlertCircle className="h-4 w-4" />}
+                <AlertTitle>
+                    {affiliateStatus === 'unverified' && 'Your Affiliate Account is Unverified'}
+                    {affiliateStatus === 'pending' && 'Your Application is Under Review'}
+                    {affiliateStatus === 'rejected' && 'Your Application Was Not Approved'}
+                </AlertTitle>
+                <AlertDescription>
+                    {affiliateStatus === 'unverified' && 'Please submit your profile for verification to unlock all features and payouts.'}
+                    {affiliateStatus === 'pending' && 'We are currently reviewing your affiliate application. We will notify you once the process is complete.'}
+                    {affiliateStatus === 'rejected' && 'Unfortunately, we could not approve your affiliate application at this time. Please contact support for more information.'}
+                </AlertDescription>
+            </Alert>
+        )}
        <Tabs defaultValue="dashboard">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-6">
+        <TabsList className="grid w-full grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
           <TabsTrigger value="tools">Links & Tools</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="team">My Team</TabsTrigger>
           <TabsTrigger value="payouts">Payouts</TabsTrigger>
+          <TabsTrigger value="verification">Verification</TabsTrigger>
           <TabsTrigger value="support">Support</TabsTrigger>
         </TabsList>
         <TabsContent value="dashboard" className="space-y-6 pt-4">
@@ -607,6 +645,51 @@ export default function AffiliatePage() {
                             </Table>
                         </div>
                     </div>
+                </CardContent>
+            </Card>
+        </TabsContent>
+         <TabsContent value="verification" className="space-y-6 pt-4">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2"><ShieldCheck/> Affiliate Verification</CardTitle>
+                    <CardDescription>Submit your profile for review to get a verified badge and enable payouts.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {affiliateStatus === 'verified' ? (
+                         <Alert variant="default" className="border-green-500 bg-green-50 text-green-800">
+                            <ShieldCheck className="h-4 w-4 text-green-500" />
+                            <AlertTitle>You are Verified!</AlertTitle>
+                            <AlertDescription>
+                                Your affiliate account is verified. You have access to all features.
+                            </AlertDescription>
+                        </Alert>
+                    ) : affiliateStatus === 'pending' ? (
+                         <Alert variant="default" className="border-blue-500 bg-blue-50 text-blue-800">
+                            <Info className="h-4 w-4 text-blue-500" />
+                            <AlertTitle>Pending Review</AlertTitle>
+                            <AlertDescription>
+                                Your application is currently under review by our team. This usually takes 2-3 business days.
+                            </AlertDescription>
+                        </Alert>
+                    ) : (
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="promo-methods">Promotion Methods</Label>
+                                <Textarea
+                                    id="promo-methods"
+                                    placeholder="Briefly describe how you plan to promote Shop Za Africa. For example: 'I will promote products on my blog about African fashion, share links on my Twitter account with 10k followers, and run targeted Facebook ads.'"
+                                    className="min-h-[120px]"
+                                    value={promoMethods}
+                                    onChange={(e) => setPromoMethods(e.target.value)}
+                                />
+                                <p className="text-xs text-muted-foreground">This helps us understand your marketing strategy and prevent fraud.</p>
+                            </div>
+                            <Button onClick={handleVerificationSubmit}>
+                                <Send className="mr-2 h-4 w-4" />
+                                Submit for Verification
+                            </Button>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </TabsContent>
