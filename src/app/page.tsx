@@ -12,7 +12,6 @@ import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter }
 import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import { formatDistanceToNow } from 'date-fns';
 import { useRequests } from '@/hooks/use-requests';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
@@ -24,13 +23,14 @@ import { cn } from '@/lib/utils';
 import { categories } from '@/lib/categories.tsx';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Logo } from '@/components/shared/logo';
+import { TimeAgo } from '@/components/shared/time-ago';
 
 type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' });
 
 export default function Home() {
   const { products } = useProducts();
   const { requests } = useRequests();
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, toggleFollow } = useAuth();
   const router = useRouter();
   
   const [allFeedItems, setAllFeedItems] = React.useState<FeedItem[]>([]);
@@ -367,7 +367,7 @@ export default function Home() {
                                 </p>
                             </div>
                             <div className="flex items-center gap-1">
-                                <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</p>
+                                <p className="text-xs text-muted-foreground"><TimeAgo date={item.createdAt || 0} /></p>
                                 <span>•</span>
                                 <Badge variant={isAnnouncement ? 'default' : 'secondary'} className="text-xs">{isAnnouncement ? 'Announcement' : 'Product Listing'}</Badge>
                             </div>
@@ -472,7 +472,7 @@ export default function Home() {
                     <div>
                         <p className="font-semibold text-sm">{item.requester.name}</p>
                         <div className="text-xs text-muted-foreground flex items-center gap-1">
-                            <span>{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}</span>
+                            <span><TimeAgo date={item.createdAt} /></span>
                             <span>•</span>
                             <Badge variant="outline" className="text-xs">Request</Badge>
                         </div>

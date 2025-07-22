@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -6,8 +7,8 @@ import { useRequests } from '@/hooks/use-requests';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { formatDistanceToNow } from 'date-fns';
 import { Megaphone, MessageSquare, Tag, User, MapPin, Wallet, Calendar, Paperclip } from 'lucide-react';
+import { TimeAgo } from '@/components/shared/time-ago';
 
 export default function RequestsPage() {
   const { requests } = useRequests();
@@ -44,7 +45,7 @@ export default function RequestsPage() {
                           <div className="flex items-center justify-between">
                             <p className="font-semibold">{request.requester.name}</p>
                             <p className="text-xs text-muted-foreground">
-                              {formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })}
+                              <TimeAgo date={request.createdAt} />
                             </p>
                           </div>
                           <CardTitle className="font-headline mt-2">{request.title}</CardTitle>
