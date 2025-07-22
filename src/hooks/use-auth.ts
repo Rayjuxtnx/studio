@@ -168,6 +168,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             walletBalance: 0,
             virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
             loginAttempts: 0,
+            followedCategories: [],
         };
 
         performLogin(newUser, true);
@@ -222,7 +223,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             } else {
                 toast({
                     title: 'Login Failed',
-                    description: `Invalid password. You have ${3 - newAttempts} attempts remaining.`,
+                    description: `Invalid password. You have ${3 - newAttempts} remaining.`,
                     variant: 'destructive',
                 });
             }

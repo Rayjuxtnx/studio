@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2 } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -27,15 +27,23 @@ import { cn } from '@/lib/utils';
 
 type FeedItem = (Product & { type: 'product' }) | (PublicRequest & { type: 'request' });
 
+const categories = [
+    { name: 'Fashion & Apparel', icon: Shirt, value: 'Fashion' },
+    { name: 'Electronics', icon: Laptop, value: 'Electronics' },
+    { name: 'Home & Decor', icon: HomeIcon, value: 'Home Decor' },
+    { name: 'Services', icon: Hammer, value: 'Services' },
+    { name: 'Property', icon: Building, value: 'Property' },
+];
 
 export default function Home() {
   const { products } = useProducts();
   const { requests } = useRequests();
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const router = useRouter();
   const [activeProducts, setActiveProducts] = React.useState<Product[]>([]);
   const [allUsers, setAllUsers] = React.useState<User[]>([]);
   const [feed, setFeed] = React.useState<FeedItem[]>([]);
+  const { toast } = useToast();
 
   React.useEffect(() => {
     try {
@@ -49,28 +57,80 @@ export default function Home() {
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
 
         const combinedFeed = [...productFeedItems, ...requestFeedItems];
-        combinedFeed.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        
+        const followedCategories = user?.followedCategories || [];
+        if (user && followedCategories.length > 0) {
+            combinedFeed.sort((a, b) => {
+                const aIsFollowed = followedCategories.includes(a.category);
+                const bIsFollowed = followedCategories.includes(b.category);
+
+                if (aIsFollowed && !bIsFollowed) return -1;
+                if (!aIsFollowed && bIsFollowed) return 1;
+
+                return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+            });
+        } else {
+             combinedFeed.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        }
+
         setFeed(combinedFeed);
 
     } catch (e) {
         setActiveProducts(products.filter(p => p.status === 'Active'));
     }
-  }, [products, requests]);
+  }, [products, requests, user]);
 
   const suggestedSellers = allUsers.filter(u => u.role === 'seller' && u.status === 'active' && u.image).slice(0, 4);
   const trendingItems = [...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3);
+  
+  const handleFollowCategory = (categoryValue: string) => {
+    if (!user) {
+        toast({ title: "Please log in", description: "You need to be logged in to follow categories.", variant: "destructive" });
+        return;
+    }
+
+    const currentFollowed = user.followedCategories || [];
+    let newFollowed: string[];
+
+    if (currentFollowed.includes(categoryValue)) {
+        newFollowed = currentFollowed.filter(c => c !== categoryValue);
+        toast({ title: "Unfollowed!", description: `You will no longer see posts from ${categoryValue} prioritized.` });
+    } else {
+        newFollowed = [...currentFollowed, categoryValue];
+        toast({ title: "Followed!", description: `You'll now see more posts from ${categoryValue}.` });
+    }
+    
+    updateUser({ followedCategories: newFollowed });
+  };
+
 
   const LeftSidebar = () => (
     <aside className="w-full lg:w-1/4 xl:w-1/5 space-y-6">
         <Card>
             <CardHeader><CardTitle className="text-lg font-headline">Categories</CardTitle></CardHeader>
             <CardContent>
-                <ul className="space-y-2 text-sm">
-                    <li><Link href="#" className="flex items-center gap-2 hover:text-primary"><Shirt /> Fashion & Apparel</Link></li>
-                    <li><Link href="#" className="flex items-center gap-2 hover:text-primary"><Laptop /> Electronics</Link></li>
-                    <li><Link href="#" className="flex items-center gap-2 hover:text-primary"><HomeIcon /> Home & Decor</Link></li>
-                    <li><Link href="#" className="flex items-center gap-2 hover:text-primary"><Hammer /> Services</Link></li>
-                    <li><Link href="#" className="flex items-center gap-2 hover:text-primary"><Building /> Property</Link></li>
+                <ul className="space-y-1 text-sm">
+                    {categories.map(category => {
+                        const Icon = category.icon;
+                        const isFollowed = user?.followedCategories?.includes(category.value);
+                        return (
+                             <li key={category.value} className="flex items-center justify-between group">
+                                <Link href="#" className="flex items-center gap-3 py-1 flex-grow">
+                                    <Icon className="h-4 w-4 text-muted-foreground" /> 
+                                    <span className="group-hover:text-primary">{category.name}</span>
+                                </Link>
+                                <Button 
+                                    size="sm" 
+                                    variant={isFollowed ? 'secondary': 'ghost'} 
+                                    className="h-7"
+                                    onClick={() => handleFollowCategory(category.value)}
+                                >
+                                    <PlusCircle className={cn("h-3 w-3 mr-1 transition-transform", isFollowed && "rotate-45")}/>
+                                    {isFollowed ? 'Following' : 'Follow'}
+                                </Button>
+                            </li>
+                        )
+                    })}
                 </ul>
             </CardContent>
         </Card>
@@ -138,13 +198,11 @@ export default function Home() {
 };
 
   const ProductPost = ({ item }: { item: Product }) => {
-    const { toast } = useToast();
     const [isLiked, setIsLiked] = React.useState(false);
     const [likeCount, setLikeCount] = React.useState(Math.floor(Math.random() * 50));
     const [showComments, setShowComments] = React.useState(false);
     const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
-    const { user } = useAuth();
-
+    
     const handleLike = () => {
         setIsLiked(!isLiked);
         setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
@@ -232,12 +290,10 @@ export default function Home() {
   };
 
   const RequestPost = ({ item }: { item: PublicRequest }) => {
-    const { toast } = useToast();
     const [isLiked, setIsLiked] = React.useState(false);
     const [likeCount, setLikeCount] = React.useState(Math.floor(Math.random() * 10));
     const [showComments, setShowComments] = React.useState(false);
     const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
-    const { user } = useAuth();
     
     const handleLike = () => {
         setIsLiked(!isLiked);

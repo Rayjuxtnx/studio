@@ -131,6 +131,7 @@ export type User = {
   loginAttempts?: number;
   accountLockedUntil?: string;
   lastIpAddress?: string;
+  followedCategories?: string[];
 };
 
 // New type for services
