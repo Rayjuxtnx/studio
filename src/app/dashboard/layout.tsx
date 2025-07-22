@@ -110,6 +110,9 @@ export default function DashboardLayout({
     }, 500);
   };
 
+  const allRoles: UserRole[] = ['buyer', 'seller', 'affiliate', 'shylock', 'admin'];
+  const nonAffiliateRoles: UserRole[] = ['buyer', 'seller', 'shylock'];
+
   const accountMenuItems = [
     { href: '/', label: 'Back to Home', icon: Home, roles: allRoles },
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, roles: allRoles },
