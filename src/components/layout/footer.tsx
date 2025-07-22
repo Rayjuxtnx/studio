@@ -29,7 +29,7 @@ export function Footer() {
       { href: '/terms', label: 'Terms of Service' },
       { href: '/privacy', label: 'Privacy Policy' },
       { href: '#', label: 'Cookie Policy' },
-      { href: '#', label: 'Help Center' },
+      { href: '/help', label: 'Help Center' },
     ],
   };
 
