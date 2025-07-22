@@ -99,7 +99,7 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
     <div className="container mx-auto px-4 py-12">
       <header className="flex flex-col items-center text-center gap-4 mb-12">
         <Avatar className="h-32 w-32 border-4 border-primary/20 shadow-lg">
-          <AvatarImage src={seller.image} alt={seller.name} />
+          <AvatarImage src={seller.image || undefined} alt={seller.name} />
           <AvatarFallback>
             <UserIcon className="h-16 w-16" />
           </AvatarFallback>
@@ -111,12 +111,17 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
                     <ShieldX className="h-4 w-4" />
                     Suspended
                 </Badge>
-            ) : isFullyVerified && (
+            ) : isFullyVerified ? (
                 <Badge className="bg-green-100 text-green-800 text-sm py-1 px-3 gap-2">
                     <CheckCircle className="h-4 w-4" />
                     Verified
                 </Badge>
-            )}
+            ) : seller.kyc?.status === 'verified' ? (
+                 <Badge className="bg-green-100 text-green-800 text-sm py-1 px-3 gap-2">
+                    <CheckCircle className="h-4 w-4" />
+                    Identity Verified
+                </Badge>
+            ) : null }
         </div>
         {hasBusinessInfo && !isFrozen && (
             <div className="flex items-center gap-4 text-muted-foreground">
