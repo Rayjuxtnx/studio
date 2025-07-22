@@ -7,10 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
-import { FileUp, MessageSquare, Paperclip, Send, FileText, User, Search } from 'lucide-react';
+import { FileUp, MessageSquare, Paperclip, Send, FileText, User, Search, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { generateReply } from '@/ai/flows/generate-message-reply';
+import { useAuth } from '@/hooks/use-auth';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 const mockConversations = [
     {
@@ -57,12 +60,34 @@ const mockMessages = {
 export default function MessagesPage() {
     const [selectedConversation, setSelectedConversation] = React.useState(mockConversations[0]);
     const { toast } = useToast();
+    const { user } = useAuth();
+    const [message, setMessage] = React.useState('');
+    const [isGenerating, setIsGenerating] = React.useState(false);
     
-    const handleComingSoon = () => {
-        toast({
-            title: "Coming Soon!",
-            description: "This feature is currently under development."
-        });
+    const handleGenerateReply = async () => {
+        if (!selectedConversation || !user) return;
+        setIsGenerating(true);
+        try {
+            const conversationHistory = (mockMessages as any)[selectedConversation.id]
+                .map((msg: any) => `${msg.senderId === 'current_user' ? user.name : selectedConversation.participant.name}: ${msg.text}`)
+                .join('\n');
+
+            const result = await generateReply({
+                conversationHistory,
+                sellerName: user.name,
+            });
+
+            if (result.reply) {
+                setMessage(result.reply);
+                toast({ title: "Reply Generated!", description: "AI has drafted a response for you."});
+            } else {
+                 toast({ title: "Error", description: "Could not generate a reply.", variant: 'destructive'});
+            }
+        } catch (error) {
+            toast({ title: "Error", description: "An error occurred while generating the reply.", variant: 'destructive'});
+        } finally {
+            setIsGenerating(false);
+        }
     }
 
     return (
@@ -156,17 +181,18 @@ export default function MessagesPage() {
                             
                             <Separator />
 
-                            <div className="p-4 bg-background">
+                            <div className="p-4 bg-background space-y-2">
                                 <div className="relative">
-                                    <Input placeholder="Type your message..." className="pr-28" />
+                                    <Input 
+                                        placeholder="Type your message or generate one with AI..." 
+                                        className="pr-28"
+                                        value={message}
+                                        onChange={(e) => setMessage(e.target.value)} 
+                                    />
                                     <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center">
-                                         <Button type="button" variant="ghost" size="icon" onClick={handleComingSoon}>
+                                         <Button type="button" variant="ghost" size="icon">
                                             <Paperclip className="h-5 w-5" />
                                             <span className="sr-only">Attach File</span>
-                                        </Button>
-                                         <Button type="button" variant="ghost" size="icon" onClick={handleComingSoon}>
-                                            <FileText className="h-5 w-5" />
-                                            <span className="sr-only">Request Quote</span>
                                         </Button>
                                         <Button type="submit" size="sm" className="ml-2">
                                             <Send className="h-4 w-4 mr-2" />
@@ -174,6 +200,10 @@ export default function MessagesPage() {
                                         </Button>
                                     </div>
                                 </div>
+                                <Button variant="outline" size="sm" onClick={handleGenerateReply} disabled={isGenerating}>
+                                    {isGenerating ? <LoadingSpinner className="mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                    {isGenerating ? 'Generating...' : 'Generate Reply'}
+                                </Button>
                             </div>
                         </>
                     )}
