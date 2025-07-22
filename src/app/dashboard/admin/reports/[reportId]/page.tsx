@@ -51,8 +51,8 @@ type Report = {
 };
 
 
-export default function ReportDetailsPage({ params }: { params: { reportId: string } }) {
-    const { reportId } = params;
+export default function ReportDetailsPage({ params }: { params: Promise<{ reportId: string }> }) {
+    const { reportId } = React.use(params);
     const [report, setReport] = React.useState<Report | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
     const { toast } = useToast();
