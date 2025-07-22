@@ -8,17 +8,26 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { User as UserIcon, Building, MapPin, CheckCircle, Flame, Mail, Globe, Users, Megaphone } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
 
 
 export default function ShopZaProfilePage() {
     const { toast } = useToast();
+    const { user: currentUser, toggleFollow } = useAuth();
 
     const handleFollow = () => {
-        toast({
-            title: "Followed!",
-            description: "You are now following Shop Za Africa."
-        })
+        if (!currentUser) {
+            toast({
+                title: "Login Required",
+                description: "You need to be logged in to follow a profile.",
+                variant: "destructive"
+            });
+            return;
+        }
+        toggleFollow('shopza');
     }
+    
+    const isFollowing = currentUser?.following?.includes('shopza') ?? false;
 
   return (
     <div className="bg-muted/40 min-h-screen">
@@ -53,9 +62,9 @@ export default function ShopZaProfilePage() {
                         </div>
                     </div>
                     <div className="flex-shrink-0">
-                        <Button onClick={handleFollow}>
+                        <Button onClick={handleFollow} variant={isFollowing ? 'secondary' : 'default'}>
                             <Users className="mr-2 h-4 w-4" />
-                            Follow
+                            {isFollowing ? 'Following' : 'Follow'}
                         </Button>
                     </div>
                 </div>
