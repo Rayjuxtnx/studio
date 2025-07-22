@@ -104,21 +104,18 @@ export default function AdminPaymentsPage() {
             }
             
             if (newStatus === 'Failed' || action === 'Declined') { // Refund logic for failed or declined transactions
-                if (transaction.type === 'Transfer') { // Refund sender on failed transfer
-                    const senderIndex = users.findIndex(u => u.id === transaction.userId);
-                    if (senderIndex > -1) {
-                         const transferFee = transaction.amount * 0.04;
-                         const totalDeduction = transaction.amount + transferFee;
-                         users[senderIndex].walletBalance = (users[senderIndex].walletBalance || 0) + totalDeduction;
-                         toast({ title: 'Transfer Refunded', description: `Refunded KES ${totalDeduction} to ${users[senderIndex].name}.`});
-                    }
-                }
-                if (transaction.type === 'Withdrawal') { // Refund user on failed withdrawal
-                     const userIndex = users.findIndex(u => u.id === transaction.userId);
-                     if (userIndex > -1) {
+                 const userIndex = users.findIndex(u => u.id === transaction.userId);
+                 if (userIndex > -1) {
+                    if (transaction.type === 'Transfer') { // Refund sender on failed transfer
+                        const transferFee = transaction.amount * 0.04;
+                        const totalDeduction = transaction.amount + transferFee;
+                        users[userIndex].walletBalance = (users[userIndex].walletBalance || 0) + totalDeduction;
+                        toast({ title: 'Transfer Refunded', description: `Refunded KES ${totalDeduction} to ${users[userIndex].name}.`});
+                    } else if (transaction.type === 'Withdrawal') { // Refund user on failed withdrawal
                         users[userIndex].walletBalance = (users[userIndex].walletBalance || 0) + transaction.amount;
-                     }
-                }
+                        toast({ title: 'Withdrawal Refunded', description: `Refunded KES ${transaction.amount} to ${users[userIndex].name}.`});
+                    }
+                 }
             }
             
             localStorage.setItem('users', JSON.stringify(users));
@@ -247,7 +244,7 @@ export default function AdminPaymentsPage() {
                                     {transaction.type}
                                 </div>
                             </TableCell>
-                            <TableCell className={`font-semibold ${transaction.amount < 0 ? 'text-destructive' : 'text-green-600'}`}>
+                            <TableCell className={`font-semibold ${transaction.type === 'Top-up' ? 'text-green-600' : 'text-destructive'}`}>
                                 KES {Math.abs(transaction.amount).toLocaleString()}
                             </TableCell>
                             <TableCell>{transaction.method}</TableCell>
@@ -284,4 +281,3 @@ export default function AdminPaymentsPage() {
       </Card>
     </div>
   );
-}
