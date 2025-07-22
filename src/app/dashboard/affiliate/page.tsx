@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
@@ -400,12 +400,41 @@ export default function AffiliatePage() {
                 </div>
             </CardContent>
         </Card>
+        
+         <Card>
+            <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2"><Award className="h-5 w-5" /> Promotions & Campaigns</CardTitle>
+                <CardDescription>Boost your earnings by joining active campaigns.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="p-4 border rounded-lg flex items-center justify-between gap-4">
+                    <div>
+                        <Badge>Active</Badge>
+                        <h4 className="font-semibold mt-1">Weekend Bonus: 1.5x Commission</h4>
+                        <p className="text-sm text-muted-foreground">Earn 50% extra on all sales this weekend!</p>
+                    </div>
+                    <Button variant="secondary" disabled>Active</Button>
+                </div>
+                 <div className="p-4 border rounded-lg flex items-center justify-between gap-4">
+                    <div>
+                        <Badge variant="outline">Vendor Deal</Badge>
+                        <h4 className="font-semibold mt-1">Adjoa Creations: 20% Off All Scarves</h4>
+                        <p className="text-sm text-muted-foreground">Promote this special offer to your audience.</p>
+                    </div>
+                    <Button>Promote Deal</Button>
+                </div>
+                 <div className="p-4 border rounded-lg flex items-center justify-between gap-4">
+                    <div>
+                        <Badge variant="destructive">Invite Only</Badge>
+                        <h4 className="font-semibold mt-1">Exclusive Product Launch: "Savannah" Bag</h4>
+                        <p className="text-sm text-muted-foreground">High-ticket item with a 25% commission rate.</p>
+                    </div>
+                    <Button variant="outline">Apply to Promote</Button>
+                </div>
+            </CardContent>
+        </Card>
+
     </div>
   );
 
-    
-
-
-
-
-    
+}
