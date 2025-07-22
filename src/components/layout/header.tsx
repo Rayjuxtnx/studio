@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Flame, Briefcase, Home, Building, PenTool, Gem, Check, Megaphone } from 'lucide-react';
+import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Briefcase, Megaphone } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
@@ -32,6 +32,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { currencies } from '@/lib/currencies';
 import { mvpLanguages } from '@/lib/languages';
+import { categoryGroups, type CategoryInfo } from '@/lib/categories.tsx';
 
 
 const mockNotifications = [
@@ -43,7 +44,7 @@ const mockNotifications = [
   {
     title: "Price drop alert!",
     description: "An item in your wishlist is on sale.",
-    icon: Gem,
+    icon: ShoppingCart,
   }
 ];
 
@@ -68,50 +69,32 @@ function NavMenu({ isMobile = false }) {
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className={cn(menuButtonClass, isMobile && "text-left")}>
-                        Shop <ChevronDown className="h-4 w-4" />
+                        Categories <ChevronDown className="h-4 w-4" />
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                    <DropdownMenuItem asChild>
-                        <Link href="/#marketplace" className={dropdownItemClass}>
-                            <ShoppingCart /> Browse All Products
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                         <Link href="#" className={dropdownItemClass}>
-                            <Flame /> Hot Deals
-                        </Link>
-                    </DropdownMenuItem>
+                <DropdownMenuContent align="start" className="w-64">
+                    {Object.entries(categoryGroups).map(([groupName, groupCategories]) => (
+                        <DropdownMenuSub key={groupName}>
+                            <DropdownMenuSubTrigger>
+                                {groupName}
+                            </DropdownMenuSubTrigger>
+                            <DropdownMenuPortal>
+                                <DropdownMenuSubContent>
+                                    {groupCategories.map((category: CategoryInfo) => (
+                                        <DropdownMenuItem key={category.value} asChild>
+                                             <Link href="#" className={dropdownItemClass}>
+                                                <category.icon /> {category.name}
+                                            </Link>
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuSubContent>
+                            </DropdownMenuPortal>
+                        </DropdownMenuSub>
+                    ))}
                 </DropdownMenuContent>
             </DropdownMenu>
-
+            
             <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className={menuButtonClass}>
-                        Services <ChevronDown className="h-4 w-4" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                    <DropdownMenuItem asChild>
-                        <Link href="/services" className={dropdownItemClass}>
-                            <Briefcase /> Browse All Services
-                        </Link>
-                    </DropdownMenuItem>
-                     <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                        <Link href="/services" className={dropdownItemClass}>
-                            <Home /> Home & Repair
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href="/services" className={dropdownItemClass}>
-                            <PenTool /> Professional Services
-                        </Link>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className={menuButtonClass}>
                         Opportunities <ChevronDown className="h-4 w-4" />
@@ -126,11 +109,6 @@ function NavMenu({ isMobile = false }) {
                     <DropdownMenuItem asChild>
                         <Link href="/#jobs" onClick={handleComingSoon('Jobs & Freelancing')} className={dropdownItemClass}>
                             <Briefcase /> Jobs & Gigs
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href="/#property" onClick={handleComingSoon('Property Rentals')} className={dropdownItemClass}>
-                            <Building /> Property Rentals
                         </Link>
                     </DropdownMenuItem>
                 </DropdownMenuContent>
