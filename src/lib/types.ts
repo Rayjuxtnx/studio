@@ -98,6 +98,9 @@ export type User = {
   status: 'active' | 'frozen';
   image?: string;
   bio?: string;
+  businessName?: string;
+  contactEmail?: string;
+  website?: string;
   mobileNumber?: string;
   walletBalance?: number;
   virtualAccountNumber?: string;

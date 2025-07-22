@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2 } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -33,6 +34,9 @@ export default function SettingsPage() {
 
     const [name, setName] = React.useState(user?.name || '');
     const [bio, setBio] = React.useState(user?.bio || '');
+    const [businessName, setBusinessName] = React.useState(user?.businessName || '');
+    const [contactEmail, setContactEmail] = React.useState(user?.contactEmail || '');
+    const [website, setWebsite] = React.useState(user?.website || '');
     const [instructions, setInstructions] = React.useState('');
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
     const [mobileNumber, setMobileNumber] = React.useState('');
@@ -51,7 +55,6 @@ export default function SettingsPage() {
     const [idNumber, setIdNumber] = React.useState(user?.kyc?.idNumber || '');
     const [idDocumentPreview, setIdDocumentPreview] = React.useState<string | null>(null);
 
-    const [businessName, setBusinessName] = React.useState('');
     const [businessLocation, setBusinessLocation] = React.useState('');
     const [businessDetails, setBusinessDetails] = React.useState('');
 
@@ -67,6 +70,9 @@ export default function SettingsPage() {
 
             setName(user.name);
             setBio(user.bio || '');
+            setBusinessName(user.businessName || '');
+            setContactEmail(user.contactEmail || '');
+            setWebsite(user.website || '');
             setImagePreview(user.image || null);
             setMobileNumber(user.mobileNumber || '');
             
@@ -90,7 +96,6 @@ export default function SettingsPage() {
                 setIdType(user.kyc.idType || '');
                 setIdNumber(user.kyc.idNumber || '');
                 setIdDocumentPreview(user.kyc.documentUrl || null);
-                setBusinessName(user.kyc.businessName || '');
                 setBusinessLocation(user.kyc.businessLocation || '');
                 setBusinessDetails(user.kyc.businessDetails || '');
             }
@@ -135,7 +140,7 @@ export default function SettingsPage() {
 
     const handleSavePersonalInfo = () => {
         if (name.trim()) {
-            updateUser({ bio });
+            updateUser({ name, bio, businessName, contactEmail, website });
             toast({
                 title: 'Success!',
                 description: 'Your personal information has been updated.',
@@ -231,7 +236,7 @@ export default function SettingsPage() {
         updateUser({
             kyc: {
                 ...user?.kyc,
-                businessName,
+                businessName: businessName, // Using the state variable here
                 businessLocation,
                 businessDetails,
                 businessStatus: 'pending',
@@ -274,8 +279,8 @@ export default function SettingsPage() {
                     {/* Personal Information */}
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><User className="h-5 w-5" /> Personal Information</CardTitle>
-                            <CardDescription>Update your photo and business details here.</CardDescription>
+                            <CardTitle className="flex items-center gap-2"><User className="h-5 w-5" /> Public Profile</CardTitle>
+                            <CardDescription>This information will be visible on your public seller/provider page.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div className="flex items-start gap-6">
@@ -302,22 +307,30 @@ export default function SettingsPage() {
                                     </Button>
                                 </div>
                                 <div className="space-y-2 flex-1">
-                                    <p className="font-semibold text-lg">{user.name}</p>
-                                    <p className="text-sm text-muted-foreground">{user.email}</p>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="name">Owner Name</Label>
+                                            <Input 
+                                                id="name" 
+                                                value={name}
+                                                onChange={(e) => setName(e.target.value)}
+                                            />
+                                        </div>
+                                         <div className="space-y-2">
+                                            <Label htmlFor="businessName">Business Name</Label>
+                                            <Input 
+                                                id="businessName" 
+                                                value={businessName}
+                                                onChange={(e) => setBusinessName(e.target.value)}
+                                                placeholder="e.g., Juma's Fine Crafts"
+                                            />
+                                        </div>
+                                    </div>
                                     <p className="text-xs capitalize bg-muted px-2 py-1 rounded-full w-fit">{user.role}</p>
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="name">Full Name / Business Name</Label>
-                                <Input 
-                                    id="name" 
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    disabled
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="bio">Business Description</Label>
+                                <Label htmlFor="bio">Bio / Pitch</Label>
                                 <Textarea
                                     id="bio"
                                     placeholder="Tell everyone a little about your business, your mission, and the products you offer..."
@@ -325,36 +338,25 @@ export default function SettingsPage() {
                                     value={bio}
                                     onChange={(e) => setBio(e.target.value)}
                                 />
-                                <p className="text-xs text-muted-foreground">This will be displayed on your public seller profile.</p>
+                                <p className="text-xs text-muted-foreground">This will be displayed on your public profile.</p>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="userId">Unique ID</Label>
+                                    <Label htmlFor="contactEmail">Contact Email</Label>
                                     <div className="flex items-center gap-2">
-                                        <Fingerprint className="h-4 w-4 text-muted-foreground" />
-                                        <Input id="userId" disabled value={user?.id || ''} />
+                                        <Mail className="h-4 w-4 text-muted-foreground" />
+                                        <Input id="contactEmail" type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} placeholder="public-contact@example.com"/>
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="country">Country</Label>
-                                        <div className="flex items-center gap-2">
-                                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                                        <Select disabled>
-                                            <SelectTrigger id="country">
-                                                <SelectValue placeholder="Select your country" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {africanCountries.map((country) => (
-                                                    <SelectItem key={country.value} value={country.value}>
-                                                        {country.name}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                    <Label htmlFor="website">Website / Social Media</Label>
+                                     <div className="flex items-center gap-2">
+                                        <Globe className="h-4 w-4 text-muted-foreground" />
+                                        <Input id="website" value={website} onChange={e => setWebsite(e.target.value)} placeholder="https://"/>
                                     </div>
                                 </div>
                             </div>
-                            <Button onClick={handleSavePersonalInfo}>Save Info</Button>
+                            <Button onClick={handleSavePersonalInfo}>Save Public Profile</Button>
                         </CardContent>
                     </Card>
 
@@ -469,8 +471,8 @@ export default function SettingsPage() {
                             )}
                             <fieldset disabled={isBusinessKycSubmitted} className="space-y-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="businessName">Business Name</Label>
-                                    <Input id="businessName" placeholder="e.g., Juma's Fine Crafts" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+                                    <Label htmlFor="businessNameField">Business Name</Label>
+                                    <Input id="businessNameField" placeholder="e.g., Juma's Fine Crafts" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="businessLocation">Business Location / Address</Label>
