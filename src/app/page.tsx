@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone, Calendar, Paperclip, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -40,48 +40,84 @@ export default function Home() {
   const { requests } = useRequests();
   const { user, updateUser } = useAuth();
   const router = useRouter();
-  const [activeProducts, setActiveProducts] = React.useState<Product[]>([]);
+  
+  const [allFeedItems, setAllFeedItems] = React.useState<FeedItem[]>([]);
+  const [displayedFeed, setDisplayedFeed] = React.useState<FeedItem[]>([]);
+  const [newPostsCount, setNewPostsCount] = React.useState(0);
+
   const [allUsers, setAllUsers] = React.useState<User[]>([]);
-  const [feed, setFeed] = React.useState<FeedItem[]>([]);
   const { toast } = useToast();
+
+  const sortFeed = React.useCallback((feed: FeedItem[]) => {
+      const followedCategories = user?.followedCategories || [];
+      if (user && followedCategories.length > 0) {
+          feed.sort((a, b) => {
+              const aIsFollowed = followedCategories.includes(a.category);
+              const bIsFollowed = followedCategories.includes(b.category);
+              if (aIsFollowed && !bIsFollowed) return -1;
+              if (!aIsFollowed && bIsFollowed) return 1;
+              return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+          });
+      } else {
+           feed.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      }
+      return feed;
+  }, [user]);
+
 
   React.useEffect(() => {
     try {
         const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
         setAllUsers(users);
         const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
-        const allActiveProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
-        setActiveProducts(allActiveProducts);
+        
+        const activeProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
 
-        const productFeedItems: FeedItem[] = allActiveProducts.map(p => ({ ...p, type: 'product' }));
+        const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product' }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
 
         const combinedFeed = [...productFeedItems, ...requestFeedItems];
+        const sortedFeed = sortFeed(combinedFeed);
+
+        setAllFeedItems(sortedFeed);
         
-        const followedCategories = user?.followedCategories || [];
-        if (user && followedCategories.length > 0) {
-            combinedFeed.sort((a, b) => {
-                const aIsFollowed = followedCategories.includes(a.category);
-                const bIsFollowed = followedCategories.includes(b.category);
-
-                if (aIsFollowed && !bIsFollowed) return -1;
-                if (!aIsFollowed && bIsFollowed) return 1;
-
-                return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-            });
-        } else {
-             combinedFeed.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        // On initial load, display all items.
+        if (displayedFeed.length === 0) {
+            setDisplayedFeed(sortedFeed);
         }
 
-        setFeed(combinedFeed);
-
     } catch (e) {
-        setActiveProducts(products.filter(p => p.status === 'Active'));
+        // Fallback for safety
+        const productFeedItems: FeedItem[] = products.map(p => ({ ...p, type: 'product' }));
+        const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
+        const combined = sortFeed([...productFeedItems, ...requestFeedItems]);
+        setAllFeedItems(combined);
+        if (displayedFeed.length === 0) {
+             setDisplayedFeed(combined);
+        }
     }
-  }, [products, requests, user]);
+  }, [products, requests, user, sortFeed]);
+
+  // Effect for smart refreshing
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      const displayedIds = new Set(displayedFeed.map(item => item.id));
+      const newItems = allFeedItems.filter(item => !displayedIds.has(item.id));
+      setNewPostsCount(newItems.length);
+    }, 5000); // Check for new posts every 5 seconds
+
+    return () => clearInterval(interval);
+  }, [allFeedItems, displayedFeed]);
+
+  const loadNewPosts = () => {
+    setDisplayedFeed(allFeedItems);
+    setNewPostsCount(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
 
   const suggestedSellers = allUsers.filter(u => u.role === 'seller' && u.status === 'active' && u.image).slice(0, 4);
-  const trendingItems = [...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3);
+  const trendingItems = [...products.filter(p => p.status === 'Active')].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0)).slice(0, 3);
   
   const handleFollowCategory = (categoryValue: string) => {
     if (!user) {
@@ -396,8 +432,17 @@ export default function Home() {
             </CardContent>
         </Card>
 
+        {newPostsCount > 0 && (
+            <div className="text-center">
+                <Button variant="outline" onClick={loadNewPosts} className="shadow-md animate-in fade-in-50">
+                    <ArrowUp className="mr-2 h-4 w-4" />
+                    Show {newPostsCount} new post{newPostsCount > 1 ? 's' : ''}
+                </Button>
+            </div>
+        )}
+
         <div className="space-y-6">
-            {feed.map((item) => (
+            {displayedFeed.map((item) => (
                 item.type === 'product'
                     ? <ProductPost key={item.id} item={item} />
                     : <RequestPost key={item.id} item={item} />
