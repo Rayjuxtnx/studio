@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -35,6 +35,7 @@ export default function SettingsPage() {
     const [name, setName] = React.useState(user?.name || '');
     const [bio, setBio] = React.useState(user?.bio || '');
     const [businessName, setBusinessName] = React.useState(user?.businessName || '');
+    const [location, setLocation] = React.useState(user?.location || '');
     const [contactEmail, setContactEmail] = React.useState(user?.contactEmail || '');
     const [website, setWebsite] = React.useState(user?.website || '');
     const [instructions, setInstructions] = React.useState('');
@@ -55,6 +56,7 @@ export default function SettingsPage() {
     const [idNumber, setIdNumber] = React.useState(user?.kyc?.idNumber || '');
     const [idDocumentPreview, setIdDocumentPreview] = React.useState<string | null>(null);
 
+    const [businessKycName, setBusinessKycName] = React.useState('');
     const [businessLocation, setBusinessLocation] = React.useState('');
     const [businessDetails, setBusinessDetails] = React.useState('');
 
@@ -71,6 +73,7 @@ export default function SettingsPage() {
             setName(user.name);
             setBio(user.bio || '');
             setBusinessName(user.businessName || '');
+            setLocation(user.location || '');
             setContactEmail(user.contactEmail || '');
             setWebsite(user.website || '');
             setImagePreview(user.image || null);
@@ -96,6 +99,7 @@ export default function SettingsPage() {
                 setIdType(user.kyc.idType || '');
                 setIdNumber(user.kyc.idNumber || '');
                 setIdDocumentPreview(user.kyc.documentUrl || null);
+                setBusinessKycName(user.kyc.businessName || '');
                 setBusinessLocation(user.kyc.businessLocation || '');
                 setBusinessDetails(user.kyc.businessDetails || '');
             }
@@ -139,13 +143,11 @@ export default function SettingsPage() {
     };
 
     const handleSavePersonalInfo = () => {
-        if (name.trim()) {
-            updateUser({ name, bio, businessName, contactEmail, website });
-            toast({
-                title: 'Success!',
-                description: 'Your personal information has been updated.',
-            });
-        }
+        updateUser({ bio, businessName, contactEmail, website, location });
+        toast({
+            title: 'Success!',
+            description: 'Your public profile has been updated.',
+        });
     };
 
     const handleSaveInstructions = () => {
@@ -229,14 +231,14 @@ export default function SettingsPage() {
     };
 
     const handleSubmitBusinessKyc = () => {
-        if (!businessName || !businessLocation) {
+        if (!businessKycName || !businessLocation) {
             toast({ title: "Incomplete Information", description: "Business Name and Location are required.", variant: "destructive" });
             return;
         }
         updateUser({
             kyc: {
                 ...user?.kyc,
-                businessName: businessName, // Using the state variable here
+                businessName: businessKycName,
                 businessLocation,
                 businessDetails,
                 businessStatus: 'pending',
@@ -249,7 +251,7 @@ export default function SettingsPage() {
     const isKycFormComplete = idType && idNumber && idDocumentPreview;
     
     const isBusinessKycSubmitted = user?.kyc?.businessStatus && user.kyc.businessStatus !== 'unverified';
-    const isBusinessKycFormComplete = businessName && businessLocation;
+    const isBusinessKycFormComplete = businessKycName && businessLocation;
     const isSeller = user?.role === 'seller';
 
 
@@ -276,7 +278,7 @@ export default function SettingsPage() {
             <h1 className="text-3xl font-bold font-headline">My Profile & Settings</h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 <div className="lg:col-span-2 space-y-8">
-                    {/* Personal Information */}
+                    {/* Public Profile */}
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><User className="h-5 w-5" /> Public Profile</CardTitle>
@@ -307,27 +309,36 @@ export default function SettingsPage() {
                                     </Button>
                                 </div>
                                 <div className="space-y-2 flex-1">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="name">Owner Name</Label>
-                                            <Input 
-                                                id="name" 
-                                                value={name}
-                                                onChange={(e) => setName(e.target.value)}
-                                            />
-                                        </div>
-                                         <div className="space-y-2">
-                                            <Label htmlFor="businessName">Business Name</Label>
-                                            <Input 
-                                                id="businessName" 
-                                                value={businessName}
-                                                onChange={(e) => setBusinessName(e.target.value)}
-                                                placeholder="e.g., Juma's Fine Crafts"
-                                            />
-                                        </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="name">Owner Name</Label>
+                                        <Input 
+                                            id="name" 
+                                            value={name}
+                                            disabled
+                                        />
                                     </div>
                                     <p className="text-xs capitalize bg-muted px-2 py-1 rounded-full w-fit">{user.role}</p>
                                 </div>
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="businessName">Business Name</Label>
+                                <Input 
+                                    id="businessName" 
+                                    value={businessName}
+                                    onChange={(e) => setBusinessName(e.target.value)}
+                                    placeholder="e.g., Juma's Fine Crafts"
+                                    disabled={!!user.businessName}
+                                />
+                                {!!user.businessName && <FormDescription className="text-xs">Business name cannot be changed.</FormDescription>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="location">Location</Label>
+                                <Input 
+                                    id="location" 
+                                    value={location}
+                                    onChange={(e) => setLocation(e.target.value)}
+                                    placeholder="e.g., Nairobi, Kenya"
+                                />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="bio">Bio / Pitch</Label>
@@ -357,6 +368,24 @@ export default function SettingsPage() {
                                 </div>
                             </div>
                             <Button onClick={handleSavePersonalInfo}>Save Public Profile</Button>
+                        </CardContent>
+                    </Card>
+                    
+                    {/* Account Information */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5" /> Account Information</CardTitle>
+                            <CardDescription>This information is private and for your reference only.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <Label>User ID</Label>
+                                <Input value={user.id} readOnly disabled />
+                            </div>
+                             <div className="space-y-2">
+                                <Label>Login Email</Label>
+                                <Input value={user.email} readOnly disabled />
+                            </div>
                         </CardContent>
                     </Card>
 
@@ -472,7 +501,7 @@ export default function SettingsPage() {
                             <fieldset disabled={isBusinessKycSubmitted} className="space-y-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="businessNameField">Business Name</Label>
-                                    <Input id="businessNameField" placeholder="e.g., Juma's Fine Crafts" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+                                    <Input id="businessNameField" placeholder="e.g., Juma's Fine Crafts" value={businessKycName} onChange={(e) => setBusinessKycName(e.target.value)} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="businessLocation">Business Location / Address</Label>
@@ -521,7 +550,7 @@ export default function SettingsPage() {
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
-                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                             PayPal
                                         </TabsTrigger>
                                         <TabsTrigger value="bank">

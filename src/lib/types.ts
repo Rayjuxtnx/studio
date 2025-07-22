@@ -99,6 +99,7 @@ export type User = {
   image?: string;
   bio?: string;
   businessName?: string;
+  location?: string;
   contactEmail?: string;
   website?: string;
   mobileNumber?: string;

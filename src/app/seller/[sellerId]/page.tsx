@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users, MapPin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -100,7 +100,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   }
 
   const isFullyVerified = seller.kyc?.status === 'verified' && seller.kyc?.businessStatus === 'verified';
-  const hasBusinessInfo = seller.kyc?.businessName && seller.kyc?.businessLocation;
+  const hasBusinessInfo = seller.businessName;
   const isFrozen = seller.status === 'frozen';
 
 
@@ -114,7 +114,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
           </AvatarFallback>
         </Avatar>
         <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold font-headline">{seller.name}</h1>
+            <h1 className="text-4xl font-bold font-headline">{seller.businessName || seller.name}</h1>
             {isFrozen ? (
                 <Badge variant="destructive" className="text-sm py-1 px-3 gap-2">
                     <ShieldX className="h-4 w-4" />
@@ -135,13 +135,18 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         {hasBusinessInfo && !isFrozen && (
             <div className="flex items-center gap-4 text-muted-foreground">
                 <div className="flex items-center gap-2">
-                    <Building className="h-4 w-4" />
-                    <span>{seller.kyc?.businessName}</span>
+                    <UserIcon className="h-4 w-4" />
+                    <span>{seller.name}</span>
                 </div>
-                <span>•</span>
-                 <div className="flex items-center gap-2">
-                    <span>{seller.kyc?.businessLocation}</span>
-                </div>
+                 {seller.location && (
+                    <>
+                    <span>•</span>
+                    <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        <span>{seller.location}</span>
+                    </div>
+                    </>
+                )}
             </div>
         )}
         <p className="text-muted-foreground max-w-xl">
@@ -191,7 +196,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                 <p className="mt-1 text-muted-foreground">
                     {isFrozen 
                         ? "This seller's products are not available at this time."
-                        : `${seller.name} hasn't listed any active products yet.`
+                        : `${seller.businessName || seller.name} hasn't listed any active products yet.`
                     }
                 </p>
             </div>
