@@ -7,14 +7,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop, DownloadCloud, Award, QrCode, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { Bar, BarChart as RechartsBarChart, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 
 const mockReferrals = [
@@ -66,6 +68,12 @@ export default function AffiliatePage() {
     const [productUrl, setProductUrl] = React.useState('');
     const [generatedLink, setGeneratedLink] = React.useState('');
 
+    const [utmUrl, setUtmUrl] = React.useState(affiliateLink);
+    const [utmSource, setUtmSource] = React.useState('');
+    const [utmMedium, setUtmMedium] = React.useState('');
+    const [utmCampaign, setUtmCampaign] = React.useState('');
+    const [generatedUtmLink, setGeneratedUtmLink] = React.useState('');
+
     const handleCopy = (text: string) => {
         navigator.clipboard.writeText(text);
         toast({ title: 'Copied!', description: 'The link has been copied to your clipboard.' });
@@ -95,6 +103,35 @@ export default function AffiliatePage() {
             description: "Your request has been submitted for processing."
         })
     }
+
+    const handleGenerateUtmLink = () => {
+        if (!utmUrl) {
+            toast({ title: "Base URL required", variant: 'destructive' });
+            return;
+        }
+        const url = new URL(utmUrl);
+        if (utmSource) url.searchParams.set('utm_source', utmSource);
+        if (utmMedium) url.searchParams.set('utm_medium', utmMedium);
+        if (utmCampaign) url.searchParams.set('utm_campaign', utmCampaign);
+        setGeneratedUtmLink(url.toString());
+    }
+    
+    const shareOnSocials = (platform: 'whatsapp' | 'twitter' | 'facebook') => {
+        const text = encodeURIComponent(`Check out this amazing platform! ${affiliateLink}`);
+        let url = '';
+        switch(platform) {
+            case 'whatsapp':
+                url = `https://wa.me/?text=${text}`;
+                break;
+            case 'twitter':
+                url = `https://twitter.com/intent/tweet?text=${text}`;
+                break;
+            case 'facebook':
+                url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(affiliateLink)}`;
+                break;
+        }
+        window.open(url, '_blank');
+    };
 
   return (
     <div className="space-y-8">
@@ -198,6 +235,80 @@ export default function AffiliatePage() {
           </CardContent>
         </Card>
       </div>
+
+       <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Affiliate Tools</CardTitle>
+          <CardDescription>Advanced tools to track and optimize your campaigns.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="utm">
+            <TabsList>
+              <TabsTrigger value="utm">UTM Builder</TabsTrigger>
+              <TabsTrigger value="qr">QR Code</TabsTrigger>
+              <TabsTrigger value="social">Social Sharing</TabsTrigger>
+            </TabsList>
+            <TabsContent value="utm" className="pt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="space-y-2 lg:col-span-2">
+                  <Label htmlFor="utm-url">Base URL</Label>
+                  <Input id="utm-url" value={utmUrl} onChange={(e) => setUtmUrl(e.target.value)} />
+                </div>
+                 <div className="space-y-2">
+                  <Label htmlFor="utm-source">Source</Label>
+                  <Input id="utm-source" placeholder="e.g., facebook" value={utmSource} onChange={(e) => setUtmSource(e.target.value)} />
+                </div>
+                 <div className="space-y-2">
+                  <Label htmlFor="utm-medium">Medium</Label>
+                  <Input id="utm-medium" placeholder="e.g., social" value={utmMedium} onChange={(e) => setUtmMedium(e.target.value)} />
+                </div>
+                 <div className="space-y-2 lg:col-span-3">
+                  <Label htmlFor="utm-campaign">Campaign Name</Label>
+                  <Input id="utm-campaign" placeholder="e.g., summer_sale_2024" value={utmCampaign} onChange={(e) => setUtmCampaign(e.target.value)} />
+                </div>
+                <div className="flex items-end lg:col-span-1">
+                    <Button onClick={handleGenerateUtmLink} className="w-full">Generate Link</Button>
+                </div>
+              </div>
+              {generatedUtmLink && (
+                 <div className="mt-4 space-y-2">
+                    <Label>Your Campaign Link</Label>
+                    <div className="flex items-center space-x-2">
+                        <Input readOnly value={generatedUtmLink} className="bg-muted"/>
+                        <Button variant="outline" size="icon" onClick={() => handleCopy(generatedUtmLink)}>
+                            <Copy className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+              )}
+            </TabsContent>
+            <TabsContent value="qr" className="pt-4 text-center">
+               <div className="inline-flex flex-col items-center gap-4 p-6 border rounded-lg">
+                 <QrCode className="h-40 w-40" />
+                 <p className="text-sm text-muted-foreground">Scan to visit your referral link</p>
+                 <Button variant="secondary">
+                    <DownloadCloud className="mr-2 h-4 w-4" />
+                    Download QR Code
+                 </Button>
+               </div>
+            </TabsContent>
+             <TabsContent value="social" className="pt-4">
+                <p className="text-sm text-muted-foreground mb-4">Quickly share your referral link on your favorite platforms.</p>
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={() => shareOnSocials('whatsapp')} className={cn("bg-green-500 hover:bg-green-600 text-white")}>
+                       <Share2 className="mr-2 h-4 w-4" /> WhatsApp
+                    </Button>
+                     <Button onClick={() => shareOnSocials('facebook')} className={cn("bg-blue-600 hover:bg-blue-700 text-white")}>
+                       <Share2 className="mr-2 h-4 w-4" /> Facebook
+                    </Button>
+                     <Button onClick={() => shareOnSocials('twitter')} className={cn("bg-sky-500 hover:bg-sky-600 text-white")}>
+                       <Share2 className="mr-2 h-4 w-4" /> Twitter / X
+                    </Button>
+                </div>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
