@@ -250,7 +250,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch(error) {
         // Silently fail on localStorage access error
     }
-    router.push('/login');
+    router.push('/');
   };
   
   const updateUser = (newUserData: Partial<User>) => {
