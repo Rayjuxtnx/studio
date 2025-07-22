@@ -3,9 +3,9 @@
 
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User as UserIcon, Building, MapPin, CheckCircle, Flame, Mail, Globe, Users } from 'lucide-react';
+import { User as UserIcon, Building, MapPin, CheckCircle, Flame, Mail, Globe, Users, Megaphone } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useToast } from '@/hooks/use-toast';
 
@@ -61,19 +61,55 @@ export default function ShopZaProfilePage() {
                 </div>
             </header>
 
-             <main>
-                <h2 className="text-2xl font-bold font-headline mb-8">Official Announcements & Products</h2>
-                <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                    <Flame className="mx-auto h-16 w-16 text-muted-foreground" />
-                    <h3 className="mt-4 text-xl font-semibold">Content Coming Soon</h3>
-                    <p className="mt-1 text-muted-foreground">
-                        Official products and announcements from Shop Za Africa will appear here.
-                    </p>
+             <main className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="lg:col-span-2 space-y-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline flex items-center gap-2">
+                                <Megaphone className="h-5 w-5 text-primary" />
+                                Recent Announcements
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <div className="space-y-6">
+                                <div className="p-4 border-l-4 border-primary bg-muted/50 rounded-r-lg">
+                                    <h3 className="font-semibold">Major Platform Update v2.0</h3>
+                                    <p className="text-sm text-muted-foreground mt-1">We've rolled out new features including a unified public feed, seller alliances, and an enhanced affiliate program. Explore the Digital City!</p>
+                                    <p className="text-xs text-muted-foreground mt-2">Posted 1 day ago</p>
+                                </div>
+                                <div className="p-4 border-l-4 border-primary bg-muted/50 rounded-r-lg">
+                                    <h3 className="font-semibold">Seller Subscription Model</h3>
+                                    <p className="text-sm text-muted-foreground mt-1">To ensure a high-quality and secure marketplace, we've introduced a small monthly subscription for sellers. This helps us fight spam and provide better tools for you.</p>
+                                    <p className="text-xs text-muted-foreground mt-2">Posted 1 week ago</p>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="lg:col-span-1 space-y-8">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline">About Us</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 text-sm">
+                            <p>Shop Za Africa is more than a marketplace; it's a digital ecosystem designed to connect the entire African continent. We are building the tools for a new era of pan-African prosperity.</p>
+                            <div className="flex items-center gap-2">
+                                <Mail className="h-4 w-4 text-muted-foreground" />
+                                <a href="mailto:support@shopza.africa" className="hover:underline">support@shopza.africa</a>
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline">Our Mission</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <p className="text-sm italic text-muted-foreground">"To build a single, unified digital platform where commerce, services, opportunities, and finance converge, empowering every African to connect, transact, and prosper."</p>
+                        </CardContent>
+                    </Card>
                 </div>
             </main>
         </div>
     </div>
   );
 }
-
-    
