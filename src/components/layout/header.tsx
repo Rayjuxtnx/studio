@@ -204,11 +204,12 @@ export function Header() {
           </Sheet>
         </div>
 
-        <div className="hidden md:flex items-center gap-6">
-          <Link href="/">
-            <Logo />
-          </Link>
+        <div className="hidden md:flex items-center gap-2">
+            <Link href="/">
+                <Logo />
+            </Link>
         </div>
+
 
         <div className="hidden md:flex items-center gap-1 text-sm font-medium flex-1">
           <NavMenu />

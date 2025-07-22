@@ -13,6 +13,7 @@ import {
   SidebarInset,
   SidebarFooter,
   SidebarSeparator,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/shared/logo';
 import {
@@ -39,6 +40,7 @@ import {
   Clock,
   BarChart2,
   Home,
+  Bell,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -48,9 +50,32 @@ import { useLoading } from '@/hooks/use-loading';
 import { Header } from '@/components/layout/header';
 import AdminLayout from './admin/layout';
 import type { UserRole } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const allRoles: UserRole[] = ['buyer', 'seller', 'affiliate', 'shylock', 'admin'];
 const nonAffiliateRoles: UserRole[] = ['buyer', 'seller', 'shylock', 'admin'];
+
+function UserDashboardHeader() {
+  const { user } = useAuth();
+  return (
+    <header className="flex items-center justify-between p-4 border-b h-16 sticky top-0 bg-background/95 backdrop-blur-sm z-10">
+      <SidebarTrigger />
+      <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" className="relative">
+              <Bell className="h-5 w-5" />
+              <span className="sr-only">Notifications</span>
+          </Button>
+          <span className="text-sm capitalize hidden sm:inline">Welcome, {user?.name}!</span>
+          <Avatar className="h-8 w-8">
+              <AvatarImage src={user?.image} />
+              <AvatarFallback>
+                  {user?.name?.charAt(0) || <User className="h-4 w-4" />}
+              </AvatarFallback>
+          </Avatar>
+      </div>
+    </header>
+  )
+}
 
 export default function DashboardLayout({
   children,
@@ -188,7 +213,7 @@ export default function DashboardLayout({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <Header/>
+        <UserDashboardHeader />
         <div className="p-4 md:p-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
@@ -256,7 +281,7 @@ export default function DashboardLayout({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <Header/>
+        <UserDashboardHeader />
         <div className="p-4 md:p-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>

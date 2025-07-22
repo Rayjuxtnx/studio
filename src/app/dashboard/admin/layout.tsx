@@ -132,7 +132,7 @@ export default function AdminLayout({
             </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-            <header className="flex items-center justify-between p-4 border-b h-16">
+            <header className="flex items-center justify-between p-4 border-b h-16 sticky top-0 bg-background/95 backdrop-blur-sm z-10">
             <SidebarTrigger />
             <div className="flex items-center gap-4">
                 <span className="text-sm capitalize">Welcome, {user?.name}!</span>
