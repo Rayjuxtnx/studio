@@ -9,7 +9,7 @@ import { isAfter } from 'date-fns';
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: { email: string; password?: string; name?: string; role?: UserRole }, isNewUser?: boolean) => void;
+  login: (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string }, isNewUser?: boolean) => void;
   loginWithPasskey: (passkey: string) => void;
   logout: () => void;
   user: User | null;
@@ -135,11 +135,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const login = (userData: { email: string; password?: string; name?: string; role?: UserRole }, isNewUser: boolean = false) => {
+  const login = (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string }, isNewUser: boolean = false) => {
     const users = getUsersFromStorage();
-    let existingUser = users.find(u => u.email && u.email.toLowerCase() === userData.email.toLowerCase());
-
+    
     if (isNewUser) {
+        if (!userData.email) {
+            toast({ title: 'Sign Up Failed', description: 'Email is required for new users.', variant: 'destructive' });
+            return;
+        }
+        let existingUser = users.find(u => u.email && u.email.toLowerCase() === userData.email!.toLowerCase());
         if (existingUser) {
             toast({ title: 'Sign Up Failed', description: 'An account with this email already exists.', variant: 'destructive' });
             return;
@@ -169,8 +173,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         performLogin(newUser, true);
 
     } else { // Handle Login
+        const { identifier } = userData;
+        
+        // Find user by either email or national ID from KYC
+        let existingUser = users.find(u => 
+            (u.email && u.email.toLowerCase() === identifier.toLowerCase()) || 
+            (u.kyc?.idType === 'national_id' && u.kyc?.idNumber === identifier)
+        );
+
         if (!existingUser) {
-            toast({ title: 'Login Failed', description: 'Invalid email or password.', variant: 'destructive' });
+            toast({ title: 'Login Failed', description: 'Invalid credentials.', variant: 'destructive' });
             return;
         }
         

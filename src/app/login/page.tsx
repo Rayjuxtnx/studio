@@ -24,7 +24,7 @@ import {
 
 export default function LoginPage() {
   const { login, loginWithPasskey } = useAuth();
-  const [email, setEmail] = React.useState('');
+  const [identifier, setIdentifier] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const [adminPasskey, setAdminPasskey] = React.useState(new Array(6).fill(''));
@@ -41,7 +41,7 @@ export default function LoginPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    login({ email, password }, false);
+    login({ identifier, password }, false);
   };
   
   const handleAdminPasskeyLogin = () => {
@@ -92,14 +92,14 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-white/90">Email</Label>
+              <Label htmlFor="identifier" className="text-white/90">Email or National ID</Label>
               <Input 
-                id="email" 
-                type="email" 
-                placeholder="m@example.com" 
+                id="identifier" 
+                type="text" 
+                placeholder="Email or National ID" 
                 required 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"
               />
             </div>
