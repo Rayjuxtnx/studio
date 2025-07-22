@@ -2,8 +2,8 @@
 'use client';
 
 import * as React from 'react';
+import { type VariantProps } from 'class-variance-authority';
 
-// This function mimics the logic provided by the user for a robust time-ago calculation.
 function timeAgo(timestamp: string | number | Date): string {
     const now = new Date();
     const postTime = new Date(timestamp);
@@ -25,12 +25,12 @@ function timeAgo(timestamp: string | number | Date): string {
     if (monthsAgo < 12) return `${monthsAgo} ${monthsAgo === 1 ? 'month' : 'months'} ago`;
 
     const yearsAgo = Math.floor(monthsAgo / 12);
-    return `${yearsAgo} ${yearsAgo === 1 ? 'year' : 'years'} ago`;
+    return `about ${yearsAgo} ${yearsAgo === 1 ? 'year' : 'years'} ago`;
 }
 
 
 export function TimeAgo({ date }: { date: string | number | Date }) {
-    const [displayTime, setDisplayTime] = React.useState(() => timeAgo(date));
+    const [displayTime, setDisplayTime] = React.useState('');
 
     React.useEffect(() => {
         // Set the initial time on mount on the client side.
