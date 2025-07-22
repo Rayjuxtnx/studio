@@ -103,16 +103,21 @@ export default function AdminPaymentsPage() {
                 }
             }
             
-            if (newStatus === 'Failed' || action === 'Declined') { // Refund logic
-                if (transaction.type === 'Transfer') {
+            if (newStatus === 'Failed' || action === 'Declined') { // Refund logic for failed or declined transactions
+                if (transaction.type === 'Transfer') { // Refund sender on failed transfer
                     const senderIndex = users.findIndex(u => u.id === transaction.userId);
                     if (senderIndex > -1) {
-                        // Refund the full amount + fee
                          const transferFee = transaction.amount * 0.04;
                          const totalDeduction = transaction.amount + transferFee;
                          users[senderIndex].walletBalance = (users[senderIndex].walletBalance || 0) + totalDeduction;
                          toast({ title: 'Transfer Refunded', description: `Refunded KES ${totalDeduction} to ${users[senderIndex].name}.`});
                     }
+                }
+                if (transaction.type === 'Withdrawal') { // Refund user on failed withdrawal
+                     const userIndex = users.findIndex(u => u.id === transaction.userId);
+                     if (userIndex > -1) {
+                        users[userIndex].walletBalance = (users[userIndex].walletBalance || 0) + transaction.amount;
+                     }
                 }
             }
             
@@ -250,7 +255,7 @@ export default function AdminPaymentsPage() {
                                 <Badge variant={statusVariantMap[transaction.status] || 'default'}>{transaction.status}</Badge>
                             </TableCell>
                             <TableCell className="text-right">
-                               {transaction.status === 'Pending' && (transaction.type === 'Top-up' || transaction.type === 'Transfer') ? (
+                               {transaction.status === 'Pending' ? (
                                 <div className="flex gap-2 justify-end">
                                     <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleAction(transaction.id, 'Approved')}>
                                         <Check className="h-4 w-4" />

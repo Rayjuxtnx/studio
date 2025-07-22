@@ -29,6 +29,7 @@ import {
   Store,
   Shield,
   ShieldAlert,
+  Package,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -67,6 +68,7 @@ export default function AdminLayout({
   const adminMenuItems = [
       { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
       { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
+      { href: '/dashboard/admin/orders', label: 'Orders', icon: Package },
       { href: '/dashboard/admin/listings', label: 'Listings', icon: ShoppingBag },
       { href: '/dashboard/admin/marketplaces', label: 'Marketplaces', icon: Store },
       { href: '/dashboard/admin/alliances', label: 'Alliances', icon: Shield },
