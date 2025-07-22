@@ -133,7 +133,7 @@ export default function SellerProfilePage({ params }: { params: Promise<{ seller
         <p className="text-muted-foreground max-w-xl">
             {isFrozen 
                 ? "This seller's account is currently suspended." 
-                : "Explore all products from this seller. More details and reviews coming soon."
+                : seller.bio || "Explore all products from this seller."
             }
         </p>
          {currentUser && currentUser.id !== seller.id && !isFrozen && (

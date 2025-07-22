@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { User, Camera } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function ProfileSetupPage() {
     const { user, updateUser } = useAuth();
@@ -18,6 +19,7 @@ export default function ProfileSetupPage() {
     const { toast } = useToast();
     
     const [name, setName] = React.useState('');
+    const [bio, setBio] = React.useState('');
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -27,6 +29,7 @@ export default function ProfileSetupPage() {
             router.replace('/login');
         } else {
             setName(user.name);
+            setBio(user.bio || '');
             setImagePreview(user.image || null);
         }
     }, [user, router]);
@@ -52,7 +55,7 @@ export default function ProfileSetupPage() {
             return;
         }
 
-        updateUser({ name, image: imagePreview || undefined });
+        updateUser({ name, bio, image: imagePreview || undefined });
         
         toast({
             title: 'Profile Updated!',
@@ -109,6 +112,18 @@ export default function ProfileSetupPage() {
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Enter your full name"
                         />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="bio">Bio</Label>
+                        <Textarea
+                            id="bio"
+                            value={bio}
+                            onChange={(e) => setBio(e.target.value)}
+                            placeholder="Tell everyone a little about yourself or your business..."
+                            className="min-h-[100px]"
+                        />
+                        <p className="text-xs text-muted-foreground">This will be displayed on your public profile.</p>
                     </div>
                     
                     <Button onClick={handleContinue} className="w-full">

@@ -32,6 +32,7 @@ export default function SettingsPage() {
     const { isDataSaver, setIsDataSaver } = useDataSaver();
 
     const [name, setName] = React.useState(user?.name || '');
+    const [bio, setBio] = React.useState(user?.bio || '');
     const [instructions, setInstructions] = React.useState('');
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
     const [mobileNumber, setMobileNumber] = React.useState('');
@@ -65,6 +66,7 @@ export default function SettingsPage() {
             }
 
             setName(user.name);
+            setBio(user.bio || '');
             setImagePreview(user.image || null);
             setMobileNumber(user.mobileNumber || '');
             
@@ -133,7 +135,7 @@ export default function SettingsPage() {
 
     const handleSavePersonalInfo = () => {
         if (name.trim()) {
-            updateUser({ name });
+            updateUser({ name, bio });
             toast({
                 title: 'Success!',
                 description: 'Your personal information has been updated.',
@@ -276,7 +278,7 @@ export default function SettingsPage() {
                             <CardDescription>Update your photo and personal details here.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                            <div className="flex items-center gap-6">
+                            <div className="flex items-start gap-6">
                                 <div className="relative">
                                     <Avatar className="h-24 w-24">
                                         <AvatarImage src={imagePreview || ''} alt={user?.name} />
@@ -299,21 +301,32 @@ export default function SettingsPage() {
                                         <Camera className="h-4 w-4" />
                                     </Button>
                                 </div>
-                                <div className="space-y-2">
+                                <div className="space-y-2 flex-1">
                                     <p className="font-semibold text-lg">{user.name}</p>
                                     <p className="text-sm text-muted-foreground">{user.email}</p>
                                     <p className="text-xs capitalize bg-muted px-2 py-1 rounded-full w-fit">{user.role}</p>
                                 </div>
                             </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="name">Full Name</Label>
+                                <Input 
+                                    id="name" 
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="bio">Bio</Label>
+                                <Textarea
+                                    id="bio"
+                                    placeholder="Tell us about yourself..."
+                                    className="min-h-[100px]"
+                                    value={bio}
+                                    onChange={(e) => setBio(e.target.value)}
+                                />
+                                <p className="text-xs text-muted-foreground">Your bio will be displayed on your public profile page.</p>
+                            </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="name">Full Name</Label>
-                                    <Input 
-                                        id="name" 
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                    />
-                                </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="userId">Unique ID</Label>
                                     <div className="flex items-center gap-2">

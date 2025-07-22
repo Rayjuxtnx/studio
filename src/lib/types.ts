@@ -95,6 +95,7 @@ export type User = {
   role: UserRole;
   status: 'active' | 'frozen';
   image?: string;
+  bio?: string;
   mobileNumber?: string;
   walletBalance?: number;
   virtualAccountNumber?: string;
