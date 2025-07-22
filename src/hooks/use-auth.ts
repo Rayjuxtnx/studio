@@ -186,6 +186,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
+        // Check if account is frozen
+        if (existingUser.status === 'frozen') {
+            setUser(existingUser);
+            localStorage.setItem('currentUser', JSON.stringify(existingUser));
+            router.push('/account-frozen');
+            return;
+        }
+        
         // Check if account is locked
         if (existingUser.accountLockedUntil && isAfter(new Date(existingUser.accountLockedUntil), new Date())) {
             toast({
@@ -226,16 +234,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
         // --- End of Simulated Password Check ---
 
-
-        if (existingUser.status === 'frozen') {
-            toast({
-                title: 'Account Suspended',
-                description: 'Your account has been suspended by an administrator. Please contact support.',
-                variant: 'destructive',
-            });
-            return;
-        }
-        
         // On successful login, reset attempts and lock status
         const mockIp = `192.168.1.${Math.floor(Math.random() * 254) + 1}`;
         const finalUser = { ...existingUser, loginAttempts: 0, accountLockedUntil: undefined, lastIpAddress: mockIp };
