@@ -61,6 +61,18 @@ type Campaign = {
     clicks: number;
 }
 
+// Simple hash function to generate a consistent number from a string (product ID)
+const simpleHash = (str: string): number => {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = (hash << 5) - hash + char;
+        hash |= 0; // Convert to 32bit integer
+    }
+    return Math.abs(hash);
+};
+
+
 export default function AdvertisingPage() {
     const { toast } = useToast();
     const { user, updateUser } = useAuth();
@@ -73,11 +85,15 @@ export default function AdvertisingPage() {
         const sellerProducts = products.filter(p => p.sellerId === user.id);
         const isSubscribed = user.adSubscriptionEndDate && isAfter(new Date(user.adSubscriptionEndDate), new Date());
 
-        const generatedCampaigns = sellerProducts.map((product, index) => {
+        const generatedCampaigns = sellerProducts.map((product) => {
             const status = isSubscribed ? 'Active' : 'Expired';
             // Mock tier and expiry for display
-            const tier = ['Bronze', 'Silver', 'Gold'][index % 3] || 'Bronze';
-            const expires = isSubscribed ? `${Math.floor(Math.random() * 28) + 1} days remaining` : 'Expired';
+            const tier = ['Bronze', 'Silver', 'Gold'][simpleHash(product.id) % 3] || 'Bronze';
+            const expires = isSubscribed ? `${Math.floor(simpleHash(product.id) / 1000000) % 28 + 1} days remaining` : 'Expired';
+            
+             // Generate consistent views and clicks based on product ID
+            const baseViews = simpleHash(product.id.substring(5)) % 15000;
+            const baseClicks = Math.floor((simpleHash(product.name) % 50) / 100 * baseViews);
             
             return {
                 id: `ad-${product.id}`,
@@ -85,8 +101,8 @@ export default function AdvertisingPage() {
                 status: status,
                 tier: tier,
                 expires: expires,
-                views: Math.floor(Math.random() * 15000),
-                clicks: Math.floor(Math.random() * 400),
+                views: baseViews,
+                clicks: baseClicks,
             }
         });
         setCampaigns(generatedCampaigns);
