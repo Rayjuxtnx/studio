@@ -9,6 +9,7 @@ import { User as UserIcon, Building, MapPin, CheckCircle, Flame, Mail, Globe, Us
 import { Logo } from '@/components/shared/logo';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
+import { TimeAgo } from '@/components/shared/time-ago';
 
 
 export default function ShopZaProfilePage() {
@@ -28,6 +29,19 @@ export default function ShopZaProfilePage() {
     }
     
     const isFollowing = currentUser?.following?.includes('shopza') ?? false;
+    
+    const announcements = [
+        {
+            title: 'Major Platform Update v2.0',
+            description: "We've rolled out new features including a unified public feed, seller alliances, and an enhanced affiliate program. Explore the Digital City!",
+            date: new Date(Date.now() - 86400000).toISOString() // 1 day ago
+        },
+        {
+            title: 'Seller Subscription Model',
+            description: "To ensure a high-quality and secure marketplace, we've introduced a small monthly subscription for sellers. This helps us fight spam and provide better tools for you.",
+            date: new Date(Date.now() - 604800000).toISOString() // 1 week ago
+        }
+    ];
 
   return (
     <div className="bg-muted/40 min-h-screen">
@@ -72,28 +86,23 @@ export default function ShopZaProfilePage() {
 
              <main className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 <div className="lg:col-span-2 space-y-8">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="font-headline flex items-center gap-2">
-                                <Megaphone className="h-5 w-5 text-primary" />
-                                Recent Announcements
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             <div className="space-y-6">
-                                <div className="p-4 border-l-4 border-primary bg-muted/50 rounded-r-lg">
-                                    <h3 className="font-semibold">Major Platform Update v2.0</h3>
-                                    <p className="text-sm text-muted-foreground mt-1">We've rolled out new features including a unified public feed, seller alliances, and an enhanced affiliate program. Explore the Digital City!</p>
-                                    <p className="text-xs text-muted-foreground mt-2">Posted 1 day ago</p>
-                                </div>
-                                <div className="p-4 border-l-4 border-primary bg-muted/50 rounded-r-lg">
-                                    <h3 className="font-semibold">Seller Subscription Model</h3>
-                                    <p className="text-sm text-muted-foreground mt-1">To ensure a high-quality and secure marketplace, we've introduced a small monthly subscription for sellers. This helps us fight spam and provide better tools for you.</p>
-                                    <p className="text-xs text-muted-foreground mt-2">Posted 1 week ago</p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <h2 className="text-2xl font-bold font-headline flex items-center gap-2">
+                        <Megaphone className="h-6 w-6 text-primary" />
+                        Announcements
+                    </h2>
+                     {announcements.map((announcement, index) => (
+                        <Card key={index}>
+                            <CardHeader>
+                                <CardTitle>{announcement.title}</CardTitle>
+                                <CardDescription>
+                                    <TimeAgo date={announcement.date} />
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground">{announcement.description}</p>
+                            </CardContent>
+                        </Card>
+                    ))}
                 </div>
                 <div className="lg:col-span-1 space-y-8">
                      <Card>
