@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { formatDistanceToNow } from 'date-fns';
@@ -21,6 +21,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { categories } from '@/lib/categories.tsx';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 type FeedItem = (Product & { type: 'product' }) | (PublicRequest & { type: 'request' });
 
@@ -154,49 +155,88 @@ export default function Home() {
   };
 
 
-  const LeftSidebar = () => (
-    <aside className="w-full lg:w-1/4 xl:w-1/5 space-y-6">
-        <Card>
-            <CardHeader><CardTitle className="text-lg font-headline">Categories</CardTitle></CardHeader>
-            <CardContent>
-                <ul className="space-y-1 text-sm">
-                    {categories.map(category => {
-                        const Icon = category.icon;
-                        const isFollowed = user?.followedCategories?.includes(category.value);
-                        return (
-                             <li key={category.value} className="flex items-center justify-between group">
-                                <Link href="#" className="flex items-center gap-3 py-1 flex-grow">
-                                    <Icon className="h-4 w-4 text-muted-foreground" /> 
-                                    <span className="group-hover:text-primary">{category.name}</span>
-                                </Link>
-                                <Button 
-                                    size="sm" 
-                                    variant={isFollowed ? 'secondary': 'ghost'} 
-                                    className="h-7"
-                                    onClick={() => handleFollowCategory(category.value)}
-                                >
-                                    <PlusCircle className={cn("h-3 w-3 mr-1 transition-transform", isFollowed && "rotate-45")}/>
-                                    {isFollowed ? 'Following' : 'Follow'}
-                                </Button>
-                            </li>
-                        )
-                    })}
-                </ul>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader><CardTitle className="text-lg font-headline">My Shortcuts</CardTitle></CardHeader>
-            <CardContent>
-                 <ul className="space-y-2 text-sm">
-                    <li><Link href="/dashboard/wishlist" className="flex items-center gap-2 hover:text-primary"><HeartPulse /> My Wishlist</Link></li>
-                    <li><Link href="/requests" className="flex items-center gap-2 hover:text-primary"><Rss /> Public Feed</Link></li>
-                    <li><Link href="/dashboard/settings" className="flex items-center gap-2 hover:text-primary"><Settings /> Settings</Link></li>
-                    <li><Link href="/help" className="flex items-center gap-2 hover:text-primary"><HelpCircle /> Help & Support</Link></li>
-                </ul>
-            </CardContent>
-        </Card>
-    </aside>
-  );
+  const LeftSidebar = () => {
+    const [isCategoriesOpen, setIsCategoriesOpen] = React.useState(false);
+    const visibleCategories = categories.slice(0, 5);
+    const hiddenCategories = categories.slice(5);
+
+    return (
+        <aside className="w-full lg:w-1/4 xl:w-1/5 space-y-6">
+            <Card>
+                <CardHeader><CardTitle className="text-lg font-headline">Categories</CardTitle></CardHeader>
+                <CardContent>
+                    <ul className="space-y-1 text-sm">
+                        {visibleCategories.map(category => {
+                            const Icon = category.icon;
+                            const isFollowed = user?.followedCategories?.includes(category.value);
+                            return (
+                                <li key={category.value} className="flex items-center justify-between group">
+                                    <Link href="#" className="flex items-center gap-3 py-1 flex-grow">
+                                        <Icon className="h-4 w-4 text-muted-foreground" /> 
+                                        <span className="group-hover:text-primary">{category.name}</span>
+                                    </Link>
+                                    <Button 
+                                        size="sm" 
+                                        variant={isFollowed ? 'secondary': 'ghost'} 
+                                        className="h-7"
+                                        onClick={() => handleFollowCategory(category.value)}
+                                    >
+                                        <PlusCircle className={cn("h-3 w-3 mr-1 transition-transform", isFollowed && "rotate-45")}/>
+                                        {isFollowed ? 'Following' : 'Follow'}
+                                    </Button>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                    <Collapsible open={isCategoriesOpen} onOpenChange={setIsCategoriesOpen}>
+                        <CollapsibleContent>
+                            <ul className="space-y-1 text-sm mt-1">
+                                {hiddenCategories.map(category => {
+                                    const Icon = category.icon;
+                                    const isFollowed = user?.followedCategories?.includes(category.value);
+                                    return (
+                                        <li key={category.value} className="flex items-center justify-between group">
+                                            <Link href="#" className="flex items-center gap-3 py-1 flex-grow">
+                                                <Icon className="h-4 w-4 text-muted-foreground" /> 
+                                                <span className="group-hover:text-primary">{category.name}</span>
+                                            </Link>
+                                            <Button 
+                                                size="sm" 
+                                                variant={isFollowed ? 'secondary': 'ghost'} 
+                                                className="h-7"
+                                                onClick={() => handleFollowCategory(category.value)}
+                                            >
+                                                <PlusCircle className={cn("h-3 w-3 mr-1 transition-transform", isFollowed && "rotate-45")}/>
+                                                {isFollowed ? 'Following' : 'Follow'}
+                                            </Button>
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                        </CollapsibleContent>
+                        <CollapsibleTrigger asChild>
+                             <Button variant="ghost" className="w-full justify-center mt-2">
+                                {isCategoriesOpen ? 'Show Less' : 'Show More'}
+                                <ChevronDown className={cn("h-4 w-4 ml-2 transition-transform", isCategoriesOpen && "rotate-180")} />
+                            </Button>
+                        </CollapsibleTrigger>
+                    </Collapsible>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader><CardTitle className="text-lg font-headline">My Shortcuts</CardTitle></CardHeader>
+                <CardContent>
+                    <ul className="space-y-2 text-sm">
+                        <li><Link href="/dashboard/wishlist" className="flex items-center gap-2 hover:text-primary"><HeartPulse /> My Wishlist</Link></li>
+                        <li><Link href="/requests" className="flex items-center gap-2 hover:text-primary"><Rss /> Public Feed</Link></li>
+                        <li><Link href="/dashboard/settings" className="flex items-center gap-2 hover:text-primary"><Settings /> Settings</Link></li>
+                        <li><Link href="/help" className="flex items-center gap-2 hover:text-primary"><HelpCircle /> Help & Support</Link></li>
+                    </ul>
+                </CardContent>
+            </Card>
+        </aside>
+    );
+};
 
   const CommentSection = ({ comments, onCommentSubmit, user }: { comments: {text: string, userName: string, userImage?: string}[], onCommentSubmit: (comment: string) => void, user: User | null }) => {
     const [newComment, setNewComment] = React.useState('');
