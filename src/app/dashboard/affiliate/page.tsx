@@ -20,43 +20,12 @@ import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
-const mockReferrals = [
-    { id: 'ref_1', date: '2024-08-01', commission: 150, status: 'Paid', product: 'Handwoven Kente Scarf' },
-    { id: 'ref_2', date: '2024-08-03', commission: 250, status: 'Pending', product: 'Organic Coffee Beans' },
-    { id: 'ref_3', date: '2024-08-05', commission: 50, status: 'Approved', product: 'Recycled Glass Beads' },
-];
-
-const mockPayouts = [
-    { id: 'pay_1', date: '2024-07-25', amount: 1200, method: 'M-Pesa', status: 'Completed' },
-];
-
-const mockTopLinks = [
-    { product: 'Handwoven Kente Scarf', clicks: 152, conversions: 12 },
-    { product: 'Organic Coffee Beans', clicks: 98, conversions: 8 },
-    { product: 'Leather Messenger Bag', clicks: 75, conversions: 4 },
-];
-
-const mockBanners = [
-    { name: 'Square Banner (Social Media)', size: '1080x1080px', url: 'https://placehold.co/1080x1080.png', 'data-ai-hint': 'promotional banner' },
-    { name: 'Vertical Banner (Stories)', size: '1080x1920px', url: 'https://placehold.co/1080x1920.png', 'data-ai-hint': 'promotional story' },
-    { name: 'Horizontal Banner (Website)', size: '1200x628px', url: 'https://placehold.co/1200x628.png', 'data-ai-hint': 'website banner' },
-];
-
-const mockWeeklyClicks = [
-  { day: 'Mon', clicks: 45 },
-  { day: 'Tue', clicks: 62 },
-  { day: 'Wed', clicks: 58 },
-  { day: 'Thu', clicks: 71 },
-  { day: 'Fri', clicks: 85 },
-  { day: 'Sat', clicks: 92 },
-  { day: 'Sun', clicks: 78 },
-];
-
-const mockTeam = [
-    { name: 'Chinedu Okoro', status: 'Active', earnings: 1250 },
-    { name: 'Amina Diallo', status: 'Active', earnings: 980 },
-    { name: 'Juma Mwangi', status: 'Invited', earnings: 0 },
-];
+const mockReferrals: any[] = [];
+const mockPayouts: any[] = [];
+const mockTopLinks: any[] = [];
+const mockBanners: any[] = [];
+const mockWeeklyClicks: any[] = [];
+const mockTeam: any[] = [];
 
 const chartConfig = {
   clicks: { label: "Clicks", color: "hsl(var(--primary))" },
@@ -151,7 +120,7 @@ export default function AffiliatePage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 150.00</div>
+            <div className="text-2xl font-bold">KES 0.00</div>
             <p className="text-xs text-muted-foreground">Lifetime earnings</p>
           </CardContent>
         </Card>
@@ -161,8 +130,8 @@ export default function AffiliatePage() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 300.00</div>
-            <p className="text-xs text-muted-foreground">From 2 referrals</p>
+            <div className="text-2xl font-bold">KES 0.00</div>
+            <p className="text-xs text-muted-foreground">From 0 referrals</p>
           </CardContent>
         </Card>
         <Card>
@@ -171,7 +140,7 @@ export default function AffiliatePage() {
             <BarChart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">358</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">This month</p>
           </CardContent>
         </Card>
@@ -181,7 +150,7 @@ export default function AffiliatePage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3</div>
+            <div className="text-2xl font-bold">0</div>
             <p className="text-xs text-muted-foreground">All time conversions</p>
           </CardContent>
         </Card>
@@ -191,7 +160,7 @@ export default function AffiliatePage() {
             <Percent className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0.84%</div>
+            <div className="text-2xl font-bold">0.00%</div>
             <p className="text-xs text-muted-foreground">Clicks to conversions</p>
           </CardContent>
         </Card>
@@ -323,7 +292,7 @@ export default function AffiliatePage() {
             <CardDescription>Download banners and images to use in your promotions.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {mockBanners.map((banner) => (
+            {mockBanners.length > 0 ? mockBanners.map((banner) => (
                 <Card key={banner.name} className="overflow-hidden">
                      <div className="relative aspect-video bg-muted">
                        <Image src={banner.url} alt={banner.name} fill className="object-cover" data-ai-hint={banner['data-ai-hint']} />
@@ -337,7 +306,9 @@ export default function AffiliatePage() {
                         </Button>
                     </div>
                 </Card>
-            ))}
+            )) : (
+                <div className="col-span-full text-center py-10 text-muted-foreground">No marketing materials available yet.</div>
+            )}
         </CardContent>
       </Card>
 
@@ -349,23 +320,25 @@ export default function AffiliatePage() {
             <CardContent className="grid gap-8 lg:grid-cols-2">
                 <div>
                      <h3 className="font-semibold mb-2">Weekly Clicks</h3>
-                     <ChartContainer config={chartConfig} className="h-64 w-full">
-                        <RechartsBarChart data={mockWeeklyClicks} accessibilityLayer>
-                            <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false}/>
-                            <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                            <RechartsTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent />} />
-                            <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                        </RechartsBarChart>
-                    </ChartContainer>
+                    {mockWeeklyClicks.length > 0 ? (
+                        <ChartContainer config={chartConfig} className="h-64 w-full">
+                            <RechartsBarChart data={mockWeeklyClicks} accessibilityLayer>
+                                <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false}/>
+                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                                <RechartsTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent />} />
+                                <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                            </RechartsBarChart>
+                        </ChartContainer>
+                    ) : (
+                        <div className="h-64 flex items-center justify-center text-muted-foreground">No click data yet.</div>
+                    )}
                 </div>
                  <div className="space-y-6">
                     <div>
                         <h3 className="font-semibold mb-2">Traffic Source</h3>
                         <Table>
                             <TableBody>
-                                <TableRow><TableCell>Social Media</TableCell><TableCell className="text-right font-medium">65%</TableCell></TableRow>
-                                <TableRow><TableCell>Blog/Website</TableCell><TableCell className="text-right font-medium">25%</TableCell></TableRow>
-                                <TableRow><TableCell>Direct</TableCell><TableCell className="text-right font-medium">10%</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={2} className="h-24 text-center text-muted-foreground">No traffic source data.</TableCell></TableRow>
                             </TableBody>
                         </Table>
                     </div>
@@ -373,8 +346,7 @@ export default function AffiliatePage() {
                         <h3 className="font-semibold mb-2">Device Breakdown</h3>
                          <Table>
                             <TableBody>
-                                <TableRow><TableCell className="flex items-center gap-2"><Smartphone/>Mobile</TableCell><TableCell className="text-right font-medium">72%</TableCell></TableRow>
-                                <TableRow><TableCell className="flex items-center gap-2"><Laptop/>Desktop</TableCell><TableCell className="text-right font-medium">28%</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={2} className="h-24 text-center text-muted-foreground">No device data.</TableCell></TableRow>
                             </TableBody>
                         </Table>
                     </div>
@@ -382,9 +354,7 @@ export default function AffiliatePage() {
                         <h3 className="font-semibold mb-2">Top Countries</h3>
                          <Table>
                             <TableBody>
-                                <TableRow><TableCell className="flex items-center gap-2"><Globe/>Kenya</TableCell><TableCell className="text-right font-medium">40%</TableCell></TableRow>
-                                <TableRow><TableCell className="flex items-center gap-2"><Globe/>Nigeria</TableCell><TableCell className="text-right font-medium">30%</TableCell></TableRow>
-                                <TableRow><TableCell className="flex items-center gap-2"><Globe/>South Africa</TableCell><TableCell className="text-right font-medium">15%</TableCell></TableRow>
+                                <TableRow><TableCell colSpan={2} className="h-24 text-center text-muted-foreground">No country data.</TableCell></TableRow>
                             </TableBody>
                         </Table>
                     </div>
@@ -442,18 +412,20 @@ export default function AffiliatePage() {
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-4">
-                        {mockTopLinks.map(link => (
+                        {mockTopLinks.length > 0 ? mockTopLinks.map(link => (
                             <div key={link.product}>
                                 <p className="font-semibold text-sm truncate">{link.product}</p>
                                 <p className="text-xs text-muted-foreground">
                                     {link.clicks} Clicks • {link.conversions} Conversions
                                 </p>
                             </div>
-                        ))}
+                        )) : (
+                            <div className="text-center text-sm text-muted-foreground py-8">No link data yet.</div>
+                        )}
                     </div>
                 </CardContent>
                  <CardFooter>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full" disabled>
                         <ExternalLink className="mr-2 h-4 w-4" />
                         View All Link Stats
                     </Button>
@@ -470,11 +442,11 @@ export default function AffiliatePage() {
                 <div className="grid gap-6 md:grid-cols-2">
                     <div className="p-6 border rounded-lg space-y-4">
                         <p className="text-sm font-medium text-muted-foreground">Available for Payout</p>
-                        <p className="text-3xl font-bold">KES 50.00</p>
+                        <p className="text-3xl font-bold">KES 0.00</p>
                         <p className="text-xs text-muted-foreground">Based on approved commissions.</p>
                          <Dialog>
                             <DialogTrigger asChild>
-                                <Button>Request Payout</Button>
+                                <Button disabled>Request Payout</Button>
                             </DialogTrigger>
                             <DialogContent className="sm:max-w-md">
                                 <DialogHeader>
@@ -484,7 +456,7 @@ export default function AffiliatePage() {
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="py-4">
-                                     <Label htmlFor="amount">Available to withdraw: KES 50.00</Label>
+                                     <Label htmlFor="amount">Available to withdraw: KES 0.00</Label>
                                      <Input id="amount" type="number" placeholder="Enter amount..." />
                                 </div>
                                 <DialogFooter>
@@ -510,7 +482,9 @@ export default function AffiliatePage() {
                                         </TableCell>
                                     </TableRow>
                                 ))) : (
-                                    <p className="text-sm text-muted-foreground text-center py-4">No withdrawal history.</p>
+                                    <TableRow>
+                                        <TableCell colSpan={2} className="h-24 text-center text-muted-foreground">No withdrawal history.</TableCell>
+                                    </TableRow>
                                 )}
                             </TableBody>
                         </Table>
@@ -525,30 +499,7 @@ export default function AffiliatePage() {
                 <CardDescription>Boost your earnings by joining active campaigns.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="p-4 border rounded-lg flex items-center justify-between gap-4">
-                    <div>
-                        <Badge>Active</Badge>
-                        <h4 className="font-semibold mt-1">Weekend Bonus: 1.5x Commission</h4>
-                        <p className="text-sm text-muted-foreground">Earn 50% extra on all sales this weekend!</p>
-                    </div>
-                    <Button variant="secondary" disabled>Active</Button>
-                </div>
-                 <div className="p-4 border rounded-lg flex items-center justify-between gap-4">
-                    <div>
-                        <Badge variant="outline">Vendor Deal</Badge>
-                        <h4 className="font-semibold mt-1">Adjoa Creations: 20% Off All Scarves</h4>
-                        <p className="text-sm text-muted-foreground">Promote this special offer to your audience.</p>
-                    </div>
-                    <Button>Promote Deal</Button>
-                </div>
-                 <div className="p-4 border rounded-lg flex items-center justify-between gap-4">
-                    <div>
-                        <Badge variant="destructive">Invite Only</Badge>
-                        <h4 className="font-semibold mt-1">Exclusive Product Launch: "Savannah" Bag</h4>
-                        <p className="text-sm text-muted-foreground">High-ticket item with a 25% commission rate.</p>
-                    </div>
-                    <Button variant="outline">Apply to Promote</Button>
-                </div>
+                <div className="text-center text-muted-foreground py-10">No active campaigns right now. Check back soon!</div>
             </CardContent>
         </Card>
         
@@ -569,15 +520,9 @@ export default function AffiliatePage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {mockTeam.map((member, index) => (
-                                <TableRow key={index}>
-                                    <TableCell className="font-medium">{member.name}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={member.status === 'Active' ? 'default' : 'secondary'}>{member.status}</Badge>
-                                    </TableCell>
-                                    <TableCell className="text-right">KES {member.earnings.toLocaleString()}</TableCell>
-                                </TableRow>
-                            ))}
+                           <TableRow>
+                                <TableCell colSpan={3} className="h-24 text-center text-muted-foreground">You haven't invited anyone yet.</TableCell>
+                           </TableRow>
                         </TableBody>
                     </Table>
                 </div>
@@ -587,19 +532,7 @@ export default function AffiliatePage() {
                             <CardTitle className="text-lg">Team Leaderboard</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                             {mockTeam.filter(m => m.status === 'Active').sort((a,b) => b.earnings - a.earnings).map((member, index) => (
-                                <div key={index} className="flex items-center gap-4">
-                                    <span className="font-bold text-lg text-muted-foreground w-4">{index + 1}</span>
-                                    <Avatar className="h-8 w-8">
-                                        <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex-1">
-                                        <p className="font-semibold text-sm">{member.name}</p>
-                                        <p className="text-xs text-primary font-semibold">KES {member.earnings.toLocaleString()}</p>
-                                    </div>
-                                    {index === 0 && <Crown className="h-5 w-5 text-amber-400" />}
-                                </div>
-                             ))}
+                             <div className="text-center text-sm text-muted-foreground py-8">Your team leaderboard will appear here.</div>
                         </CardContent>
                     </Card>
                      <Button className="w-full">Invite New Member</Button>
