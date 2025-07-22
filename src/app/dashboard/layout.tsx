@@ -33,6 +33,11 @@ import {
   MessageSquare,
   Users as UsersIcon,
   Megaphone,
+  PlusCircle,
+  Users,
+  FileCheck2,
+  Clock,
+  BarChart2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -100,6 +105,18 @@ export default function DashboardLayout({
       { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
       { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
     ].filter(link => link.role === user?.role);
+
+  const shylockMenuItems = [
+    { href: '/dashboard/shylock', label: 'Overview', icon: LayoutDashboard },
+    { href: '/dashboard/shylock/create-package', label: 'Create Lending Package', icon: PlusCircle },
+    { href: '/dashboard/shylock/borrower-requests', label: 'Borrower Requests', icon: Users },
+    { href: '/dashboard/shylock/approved-loans', label: 'Approved Loans', icon: FileCheck2 },
+    { href: '/dashboard/shylock/repayment-tracking', label: 'Repayment Tracking', icon: Clock },
+    { href: '/dashboard/shylock/credit-scoring', label: 'Credit Scoring', icon: BarChart2 },
+    { href: '/dashboard/shylock/messages', label: 'Inbox', icon: MessageSquare },
+    { href: '/dashboard/shylock/reports', label: 'Reports & Earnings', icon: AreaChart },
+    { href: '/dashboard/shylock/settings', label: 'Settings', icon: Settings },
+  ]
     
   const isAdmin = user?.role === 'admin';
 
@@ -124,6 +141,50 @@ export default function DashboardLayout({
         {children}
       </AdminLayout>
     );
+  }
+  
+  if (user.role === 'shylock') {
+    return (
+      <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <Logo />
+        </SidebarHeader>
+        <SidebarContent>
+          <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Lending Panel</p>
+          <SidebarMenu>
+            {shylockMenuItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
+                  <SidebarMenuButton
+                    isActive={pathname === item.href || (item.href !== '/dashboard/shylock' && pathname.startsWith(item.href))}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </a>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter className="mt-auto">
+          <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Logout" onClick={handleLogout}>
+                    <LogOut />
+                    <span>Logout</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <Header/>
+        <div className="p-4 md:p-8">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
+    )
   }
 
   return (
