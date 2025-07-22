@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -299,10 +300,11 @@ export default function Home() {
                         <Textarea
                             value={newComment}
                             onChange={(e) => setNewComment(e.target.value)}
-                            placeholder="Write a comment..."
+                            placeholder={user ? "Write a comment..." : "Log in to comment"}
                             className="min-h-[40px]"
+                            disabled={!user}
                         />
-                        <Button type="submit" size="sm" className="mt-2">Post</Button>
+                        <Button type="submit" size="sm" className="mt-2" disabled={!user}>Post</Button>
                     </div>
                 </form>
              )}
@@ -317,11 +319,19 @@ export default function Home() {
     const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
     
     const handleLike = () => {
+        if (!user) {
+            toast({ title: "Login Required", description: "You must be logged in to like a post.", variant: "destructive" });
+            return;
+        }
         setIsLiked(!isLiked);
         setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
     };
 
     const handleCommentSubmit = (comment: string) => {
+        if (!user) {
+            toast({ title: "Login Required", description: "You must be logged in to comment.", variant: "destructive" });
+            return;
+        }
         const newComment = {
             text: comment,
             userName: user?.name || 'Guest',
@@ -340,8 +350,9 @@ export default function Home() {
                  <div className="flex items-center gap-3">
                     <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-3 w-fit">
                         {isAnnouncement ? (
-                            <div className="flex items-center gap-3">
+                             <div className="flex items-center gap-3">
                                 <Logo />
+                                <CheckCircle className="h-5 w-5 text-primary" />
                             </div>
                         ) : (
                             <Avatar className="h-10 w-10">
@@ -354,7 +365,6 @@ export default function Home() {
                                 <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
                                     {item.sellerName}
                                 </p>
-                                {isAnnouncement && <CheckCircle className="h-5 w-5 text-primary" />}
                             </div>
                             <div className="flex items-center gap-1">
                                 <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</p>
@@ -426,11 +436,19 @@ export default function Home() {
     }, []);
 
     const handleLike = () => {
+        if (!user) {
+            toast({ title: "Login Required", description: "You must be logged in to like a post.", variant: "destructive" });
+            return;
+        }
         setIsLiked(!isLiked);
         setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
     };
 
     const handleCommentSubmit = (comment: string) => {
+        if (!user) {
+            toast({ title: "Login Required", description: "You must be logged in to comment.", variant: "destructive" });
+            return;
+        }
         const newComment = {
             text: comment,
             userName: user?.name || 'Guest',

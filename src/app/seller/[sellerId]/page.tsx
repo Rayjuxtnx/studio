@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -14,9 +15,11 @@ import { useAuth } from '@/hooks/use-auth';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
+  const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
   const { sellerId } = React.use(params);
   const { products } = useProducts();
@@ -47,6 +50,10 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   }, [sellerId, products]);
 
   const handleMessageSeller = () => {
+    if (!currentUser) {
+        toast({ title: "Login Required", description: "You must be logged in to message a seller.", variant: "destructive" });
+        return;
+    }
     router.push('/dashboard/messages');
   };
 
@@ -155,6 +162,18 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                 </Button>
             </div>
         )}
+         {!currentUser && !isFrozen && (
+             <div className="flex items-center gap-2">
+                <Button onClick={() => toggleFollow(seller.id)} variant='default'>
+                    <Users className="mr-2 h-4 w-4" />
+                    Follow
+                </Button>
+                <Button onClick={handleMessageSeller}>
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    Message Seller
+                </Button>
+            </div>
+         )}
       </header>
 
       <main>
