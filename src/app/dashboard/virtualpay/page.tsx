@@ -35,7 +35,21 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import type { User } from '@/lib/types';
+import type { User, Order } from '@/lib/types';
+
+
+type Transaction = {
+  id: string;
+  userId: string;
+  userName: string;
+  amount: number;
+  type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
+  status: 'Pending' | 'Completed' | 'Failed';
+  method: string;
+  date: string;
+  recipientId?: string;
+  recipientName?: string;
+};
 
 
 export default function VirtualPayPage() {
@@ -49,6 +63,8 @@ export default function VirtualPayPage() {
     const [isConfirmingTransfer, setIsConfirmingTransfer] = React.useState(false);
     const [isAccountNumberVisible, setIsAccountNumberVisible] = React.useState(false);
 
+    const [transactions, setTransactions] = React.useState<Transaction[]>([]);
+
 
     const [topUpAmount, setTopUpAmount] = React.useState('');
     const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
@@ -57,6 +73,15 @@ export default function VirtualPayPage() {
         if (user && !user.virtualAccountNumber) {
             const newAccountNumber = Math.floor(100000000000 + Math.random() * 900000000000).toString();
             updateUser({ virtualAccountNumber: newAccountNumber });
+        }
+        if (user) {
+            try {
+                 const storedTransactions: Transaction[] = JSON.parse(localStorage.getItem('transactions') || '[]');
+                 const userTransactions = storedTransactions.filter(t => t.userId === user.id).sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                 setTransactions(userTransactions);
+            } catch (e) {
+                console.error("Failed to load user transactions", e);
+            }
         }
     }, [user, updateUser]);
 
@@ -207,7 +232,7 @@ export default function VirtualPayPage() {
         }
 
         try {
-            const newTransaction = {
+            const newTransaction: Transaction = {
                 id: `txn_${Date.now()}`,
                 userId: user.id,
                 userName: user.name,
@@ -219,8 +244,11 @@ export default function VirtualPayPage() {
             };
 
             const existingTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
-            localStorage.setItem('transactions', JSON.stringify([...existingTransactions, newTransaction]));
+            const updatedTransactions = [...existingTransactions, newTransaction];
+            localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
             
+            setTransactions(prev => [newTransaction, ...prev]);
+
             toast({
                 title: 'Top-up Request Submitted',
                 description: `Your request to top up KES ${amount.toLocaleString()} is now pending review. This may take up to 24 hours.`
@@ -504,7 +532,7 @@ export default function VirtualPayPage() {
                                                 </Label>
                                                 <Label className="flex flex-col items-center justify-center text-center space-y-2 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
                                                     <RadioGroupItem value="paypal" id="paypal_withdraw" className="sr-only" />
-                                                    <svg role="img" viewBox="0 0 24 24" className="h-6 w-6 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                                    <svg role="img" viewBox="0 0 24 24" className="h-6 w-6 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0 -.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                                     <span className="font-medium text-xs">PayPal</span>
                                                 </Label>
                                                 <Label className="flex flex-col items-center justify-center text-center space-y-2 rounded-md border p-3 cursor-pointer has-[:checked]:border-primary">
@@ -603,11 +631,32 @@ export default function VirtualPayPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                <TableRow>
-                                    <TableCell colSpan={3} className="h-24 text-center">
-                                        No transactions yet.
-                                    </TableCell>
-                                </TableRow>
+                                {transactions.length > 0 ? (
+                                    transactions.slice(0, 5).map(t => (
+                                        <TableRow key={t.id}>
+                                            <TableCell className="text-xs">{new Date(t.date).toLocaleDateString()}</TableCell>
+                                            <TableCell>
+                                                <p className="font-medium">{t.type}</p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {t.type === 'Transfer' ? `To: ${t.recipientName}` : `Via: ${t.method}`}
+                                                </p>
+                                            </TableCell>
+                                            <TableCell className={cn(
+                                                "text-right font-semibold",
+                                                t.type === 'Top-up' && 'text-green-600',
+                                                (t.type === 'Withdrawal' || t.type === 'Transfer') && 'text-destructive',
+                                            )}>
+                                                {t.type === 'Top-up' ? '+' : '-'} KES {t.amount.toLocaleString()}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="h-24 text-center">
+                                            No transactions yet.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </CardContent>
@@ -629,3 +678,5 @@ export default function VirtualPayPage() {
     </>
   );
 }
+
+    
