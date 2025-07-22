@@ -7,11 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon } from 'lucide-react';
+import { DollarSign, Link as LinkIcon, Users, Percent, Clock, Star, Copy, ExternalLink, BarChart, Download, Image as ImageIcon, TrendingUp, Globe, Smartphone, Laptop } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
+import { Bar, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+
 
 const mockReferrals = [
     { id: 'ref_1', date: '2024-08-01', commission: 150, status: 'Paid', product: 'Handwoven Kente Scarf' },
@@ -29,7 +32,21 @@ const mockBanners = [
     { name: 'Square Banner (Social Media)', size: '1080x1080px', url: 'https://placehold.co/1080x1080.png', 'data-ai-hint': 'promotional banner' },
     { name: 'Vertical Banner (Stories)', size: '1080x1920px', url: 'https://placehold.co/1080x1920.png', 'data-ai-hint': 'promotional story' },
     { name: 'Horizontal Banner (Website)', size: '1200x628px', url: 'https://placehold.co/1200x628.png', 'data-ai-hint': 'website banner' },
-]
+];
+
+const mockWeeklyClicks = [
+  { day: 'Mon', clicks: 45 },
+  { day: 'Tue', clicks: 62 },
+  { day: 'Wed', clicks: 58 },
+  { day: 'Thu', clicks: 71 },
+  { day: 'Fri', clicks: 85 },
+  { day: 'Sat', clicks: 92 },
+  { day: 'Sun', clicks: 78 },
+];
+
+const chartConfig = {
+  clicks: { label: "Clicks", color: "hsl(var(--primary))" },
+};
 
 export default function AffiliatePage() {
     const { user } = useAuth();
@@ -187,6 +204,59 @@ export default function AffiliatePage() {
             ))}
         </CardContent>
       </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Performance Analytics</CardTitle>
+                <CardDescription>Track your traffic and conversion statistics.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-8 lg:grid-cols-2">
+                <div>
+                     <h3 className="font-semibold mb-2">Weekly Clicks</h3>
+                     <ChartContainer config={chartConfig} className="h-64 w-full">
+                        <ResponsiveContainer>
+                            <BarChart data={mockWeeklyClicks}>
+                                <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false}/>
+                                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                                <RechartsTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent />} />
+                                <Bar dataKey="clicks" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </ChartContainer>
+                </div>
+                 <div className="space-y-6">
+                    <div>
+                        <h3 className="font-semibold mb-2">Traffic Source</h3>
+                        <Table>
+                            <TableBody>
+                                <TableRow><TableCell>Social Media</TableCell><TableCell className="text-right font-medium">65%</TableCell></TableRow>
+                                <TableRow><TableCell>Blog/Website</TableCell><TableCell className="text-right font-medium">25%</TableCell></TableRow>
+                                <TableRow><TableCell>Direct</TableCell><TableCell className="text-right font-medium">10%</TableCell></TableRow>
+                            </TableBody>
+                        </Table>
+                    </div>
+                    <div>
+                        <h3 className="font-semibold mb-2">Device Breakdown</h3>
+                         <Table>
+                            <TableBody>
+                                <TableRow><TableCell className="flex items-center gap-2"><Smartphone/>Mobile</TableCell><TableCell className="text-right font-medium">72%</TableCell></TableRow>
+                                <TableRow><TableCell className="flex items-center gap-2"><Laptop/>Desktop</TableCell><TableCell className="text-right font-medium">28%</TableCell></TableRow>
+                            </TableBody>
+                        </Table>
+                    </div>
+                     <div>
+                        <h3 className="font-semibold mb-2">Top Countries</h3>
+                         <Table>
+                            <TableBody>
+                                <TableRow><TableCell className="flex items-center gap-2"><Globe/>Kenya</TableCell><TableCell className="text-right font-medium">40%</TableCell></TableRow>
+                                <TableRow><TableCell className="flex items-center gap-2"><Globe/>Nigeria</TableCell><TableCell className="text-right font-medium">30%</TableCell></TableRow>
+                                <TableRow><TableCell className="flex items-center gap-2"><Globe/>South Africa</TableCell><TableCell className="text-right font-medium">15%</TableCell></TableRow>
+                            </TableBody>
+                        </Table>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
       
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <Card className="lg:col-span-2">
@@ -258,4 +328,5 @@ export default function AffiliatePage() {
         </div>
     </div>
   );
-}
+
+    
