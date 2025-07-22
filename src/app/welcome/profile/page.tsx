@@ -19,6 +19,7 @@ export default function ProfileSetupPage() {
     const { toast } = useToast();
     
     const [name, setName] = React.useState('');
+    const [businessName, setBusinessName] = React.useState('');
     const [bio, setBio] = React.useState('');
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -29,6 +30,7 @@ export default function ProfileSetupPage() {
             router.replace('/login');
         } else {
             setName(user.name);
+            setBusinessName(user.businessName || '');
             setBio(user.bio || '');
             setImagePreview(user.image || null);
         }
@@ -55,7 +57,7 @@ export default function ProfileSetupPage() {
             return;
         }
 
-        updateUser({ name, bio, image: imagePreview || undefined });
+        updateUser({ name, bio, businessName, image: imagePreview || undefined });
         
         toast({
             title: 'Profile Updated!',
@@ -105,17 +107,27 @@ export default function ProfileSetupPage() {
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="name">Full Name / Business Name</Label>
+                        <Label htmlFor="owner-name">Owner Name</Label>
                         <Input 
-                            id="name" 
+                            id="owner-name" 
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="Enter your name or your business name"
+                            placeholder="Enter your full name"
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="bio">Business Description</Label>
+                        <Label htmlFor="business-name">Business Name (Optional)</Label>
+                        <Input 
+                            id="business-name" 
+                            value={businessName}
+                            onChange={(e) => setBusinessName(e.target.value)}
+                            placeholder="Enter your business name"
+                        />
+                    </div>
+                    
+                    <div className="space-y-2">
+                        <Label htmlFor="bio">Bio / Pitch</Label>
                         <Textarea
                             id="bio"
                             value={bio}
