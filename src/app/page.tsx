@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { formatDistanceToNow } from 'date-fns';
@@ -22,8 +22,9 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { categories } from '@/lib/categories.tsx';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Logo } from '@/components/shared/logo';
 
-type FeedItem = (Product & { type: 'product' }) | (PublicRequest & { type: 'request' });
+type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' });
 
 export default function Home() {
   const { products } = useProducts();
@@ -46,11 +47,15 @@ export default function Home() {
       // Role-based filtering
       let filteredFeed = feed;
       if (userRole === 'buyer') {
-          filteredFeed = feed.filter(item => item.type === 'product');
+          filteredFeed = feed.filter(item => item.type === 'product' || item.type === 'announcement');
       }
 
       // Sorting logic
       filteredFeed.sort((a, b) => {
+          // Keep announcements at the top
+          if (a.type === 'announcement' && b.type !== 'announcement') return -1;
+          if (a.type !== 'announcement' && b.type === 'announcement') return 1;
+
           // Role-based sorting for sellers
           if (userRole === 'seller') {
               const aIsRequest = a.type === 'request';
@@ -83,10 +88,24 @@ export default function Home() {
         
         const activeProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
 
+        const announcementPost: FeedItem = {
+            id: 'shopza-ad-1',
+            type: 'announcement',
+            name: 'Welcome to the Digital City!',
+            description: "Welcome to Shop Za Africa, the unified platform for continental commerce. Here, you can buy and sell goods, book services, find talent, and much more. We're building the digital infrastructure for a new era of pan-African prosperity. Join us!",
+            price: 0,
+            category: "Platform News",
+            image: "https://placehold.co/1200x630.png",
+            'data-ai-hint': 'modern africa city',
+            sellerId: 'shopza',
+            sellerName: 'Shop Za Africa',
+            createdAt: new Date().toISOString(),
+        }
+
         const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product' }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
 
-        const combinedFeed = [...productFeedItems, ...requestFeedItems];
+        const combinedFeed = [announcementPost, ...productFeedItems, ...requestFeedItems];
         const sortedFeed = sortFeed(combinedFeed);
 
         setAllFeedItems(sortedFeed);
@@ -238,7 +257,7 @@ export default function Home() {
     );
 };
 
-  const CommentSection = ({ comments, onCommentSubmit, user }: { comments: {text: string, userName: string, userImage?: string}[], onCommentSubmit: (comment: string) => void, user: User | null }) => {
+  const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: { comments: {text: string, userName: string, userImage?: string}[], onCommentSubmit: (comment: string) => void, user: User | null, isClosed?: boolean }) => {
     const [newComment, setNewComment] = React.useState('');
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -268,35 +287,35 @@ export default function Home() {
                     </div>
                 ))}
             </div>
-            <form onSubmit={handleSubmit} className="flex items-start gap-2.5 mt-4">
-                 <Avatar className="w-8 h-8">
-                    <AvatarImage src={user?.image} />
-                    <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                    <Textarea
-                        value={newComment}
-                        onChange={(e) => setNewComment(e.target.value)}
-                        placeholder="Write a comment..."
-                        className="min-h-[40px]"
-                    />
-                    <Button type="submit" size="sm" className="mt-2">Post</Button>
-                </div>
-            </form>
+             {isClosed ? (
+                <div className="text-center text-sm text-muted-foreground pt-4">Comments are closed on this post.</div>
+             ) : (
+                <form onSubmit={handleSubmit} className="flex items-start gap-2.5 mt-4">
+                    <Avatar className="w-8 h-8">
+                        <AvatarImage src={user?.image} />
+                        <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                        <Textarea
+                            value={newComment}
+                            onChange={(e) => setNewComment(e.target.value)}
+                            placeholder="Write a comment..."
+                            className="min-h-[40px]"
+                        />
+                        <Button type="submit" size="sm" className="mt-2">Post</Button>
+                    </div>
+                </form>
+             )}
         </div>
     );
 };
 
-  const ProductPost = ({ item }: { item: Product }) => {
+  const ProductPost = ({ item, isAnnouncement = false }: { item: Product, isAnnouncement?: boolean }) => {
     const [isLiked, setIsLiked] = React.useState(false);
-    const [likeCount, setLikeCount] = React.useState(0);
+    const [likeCount, setLikeCount] = React.useState(isAnnouncement ? 1000000 : Math.floor(Math.random() * 50));
     const [showComments, setShowComments] = React.useState(false);
     const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
     
-    React.useEffect(() => {
-        setLikeCount(Math.floor(Math.random() * 50));
-    }, []);
-
     const handleLike = () => {
         setIsLiked(!isLiked);
         setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
@@ -319,10 +338,12 @@ export default function Home() {
         <Card className="w-full overflow-hidden flex flex-col transition-all group">
             <CardHeader className="p-4">
                 <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-2 w-fit">
-                    <Avatar className="h-10 w-10">
-                        <AvatarImage src={item.sellerImage} />
-                        <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
-                    </Avatar>
+                    {isAnnouncement ? <Logo className="h-10 w-10"/> : (
+                        <Avatar className="h-10 w-10">
+                            <AvatarImage src={item.sellerImage} />
+                            <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
+                        </Avatar>
+                    )}
                     <div>
                         <div className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
                             {item.sellerName}
@@ -330,7 +351,7 @@ export default function Home() {
                         <div className="flex items-center gap-1">
                             <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</p>
                             <span>•</span>
-                            <Badge variant="secondary" className="text-xs">Product Listing</Badge>
+                            <Badge variant={isAnnouncement ? 'default' : 'secondary'} className="text-xs">{isAnnouncement ? 'Announcement' : 'Product Listing'}</Badge>
                         </div>
                     </div>
                 </Link>
@@ -340,7 +361,7 @@ export default function Home() {
             <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
             </CardContent>
             <div className="aspect-video bg-muted relative">
-                <Link href={`/products/${item.id}`} className="block w-full h-full">
+                <Link href={isAnnouncement ? `/seller/shopza` : `/products/${item.id}`} className="block w-full h-full">
                     <Image
                         src={item.image}
                         alt={item.name}
@@ -351,17 +372,19 @@ export default function Home() {
                 </Link>
             </div>
             <CardFooter className="p-2 flex flex-col items-start">
-                <div className="p-2 w-full flex justify-between items-center">
-                    <p className="text-lg font-bold font-headline text-foreground">
-                        KES {item.price.toLocaleString()}
-                    </p>
-                    <Button asChild>
-                        <Link href={`/products/${item.id}`}>View Item</Link>
-                    </Button>
-                </div>
+                {!isAnnouncement && (
+                    <div className="p-2 w-full flex justify-between items-center">
+                        <p className="text-lg font-bold font-headline text-foreground">
+                            KES {item.price.toLocaleString()}
+                        </p>
+                        <Button asChild>
+                            <Link href={`/products/${item.id}`}>View Item</Link>
+                        </Button>
+                    </div>
+                )}
                  {(isLiked || comments.length > 0) && (
                     <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
-                        <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
+                        <span>{likeCount > 0 ? `${likeCount > 999999 ? '1M' : likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
                         <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
                     </div>
                 )}
@@ -377,7 +400,7 @@ export default function Home() {
                         <Share2 className="mr-2" /> Share
                     </Button>
                 </div>
-                {showComments && <CommentSection comments={comments} onCommentSubmit={handleCommentSubmit} user={user} />}
+                {showComments && <CommentSection comments={comments} onCommentSubmit={handleCommentSubmit} user={user} isClosed={isAnnouncement} />}
             </CardFooter>
         </Card>
     );
@@ -504,11 +527,18 @@ export default function Home() {
         )}
 
         <div className="space-y-6">
-            {displayedFeed.map((item) => (
-                item.type === 'product'
-                    ? <ProductPost key={item.id} item={item} />
-                    : <RequestPost key={item.id} item={item} />
-            ))}
+            {displayedFeed.map((item) => {
+                switch(item.type) {
+                    case 'product':
+                        return <ProductPost key={item.id} item={item} />;
+                    case 'announcement':
+                        return <ProductPost key={item.id} item={item} isAnnouncement={true} />;
+                    case 'request':
+                        return <RequestPost key={item.id} item={item} />;
+                    default:
+                        return null;
+                }
+            })}
         </div>
     </main>
   );
@@ -568,3 +598,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
