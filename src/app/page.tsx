@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { formatDistanceToNow } from 'date-fns';
@@ -337,17 +337,24 @@ export default function Home() {
     return (
         <Card className="w-full overflow-hidden flex flex-col transition-all group">
             <CardHeader className="p-4">
-                <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-2 w-fit">
-                    {isAnnouncement ? <Logo className="h-10 w-10"/> : (
+                 <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-3 w-fit">
+                    {isAnnouncement ? (
+                        <div className="flex items-center gap-3">
+                            <Logo />
+                            <CheckCircle className="h-5 w-5 text-primary" />
+                        </div>
+                    ) : (
                         <Avatar className="h-10 w-10">
                             <AvatarImage src={item.sellerImage} />
                             <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
                         </Avatar>
                     )}
                     <div>
-                        <div className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
-                            {item.sellerName}
-                        </div>
+                        {!isAnnouncement && (
+                             <div className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                                {item.sellerName}
+                            </div>
+                        )}
                         <div className="flex items-center gap-1">
                             <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</p>
                             <span>•</span>
@@ -598,5 +605,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
