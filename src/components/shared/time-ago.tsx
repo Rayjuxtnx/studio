@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -10,29 +9,23 @@ function timeAgo(timestamp: string | number | Date): string {
     const postTime = new Date(timestamp);
     const secondsAgo = Math.floor((now.getTime() - postTime.getTime()) / 1000);
 
-    if (secondsAgo < 60) {
-        if (secondsAgo < 5) return 'just now';
-        return `${secondsAgo} seconds ago`;
-    }
-    if (secondsAgo < 3600) {
-        const minutes = Math.floor(secondsAgo / 60);
-        return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
-    }
-    if (secondsAgo < 86400) {
-        const hours = Math.floor(secondsAgo / 3600);
-        return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
-    }
-    if (secondsAgo < 2592000) { // approx 30 days
-        const days = Math.floor(secondsAgo / 86400);
-        return `${days} ${days === 1 ? 'day' : 'days'} ago`;
-    }
-    if (secondsAgo < 31536000) { // approx 12 months
-        const months = Math.floor(secondsAgo / 2592000);
-        return `${months} ${months === 1 ? 'month' : 'months'} ago`;
-    }
+    if (secondsAgo < 5) return 'just now';
+    if (secondsAgo < 60) return `${secondsAgo} seconds ago`;
     
-    const years = Math.floor(secondsAgo / 31536000);
-    return `${years} ${years === 1 ? 'year' : 'years'} ago`;
+    const minutesAgo = Math.floor(secondsAgo / 60);
+    if (minutesAgo < 60) return `${minutesAgo} ${minutesAgo === 1 ? 'minute' : 'minutes'} ago`;
+    
+    const hoursAgo = Math.floor(minutesAgo / 60);
+    if (hoursAgo < 24) return `${hoursAgo} ${hoursAgo === 1 ? 'hour' : 'hours'} ago`;
+    
+    const daysAgo = Math.floor(hoursAgo / 24);
+    if (daysAgo < 30) return `${daysAgo} ${daysAgo === 1 ? 'day' : 'days'} ago`;
+
+    const monthsAgo = Math.floor(daysAgo / 30);
+    if (monthsAgo < 12) return `${monthsAgo} ${monthsAgo === 1 ? 'month' : 'months'} ago`;
+
+    const yearsAgo = Math.floor(monthsAgo / 12);
+    return `${yearsAgo} ${yearsAgo === 1 ? 'year' : 'years'} ago`;
 }
 
 
