@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 
 const mockReferrals: any[] = [];
@@ -40,6 +41,7 @@ const commissionStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'ou
 
 export default function AffiliatePage() {
     const { user } = useAuth();
+    const router = useRouter();
     const { toast } = useToast();
     const affiliateLink = `https://shopza.africa/ref/${user?.id || 'your-id'}`;
     const [productUrl, setProductUrl] = React.useState('');
@@ -565,7 +567,7 @@ export default function AffiliatePage() {
                         </div>
                     </Link>
                 </Button>
-                 <Button variant="outline" className="justify-start h-auto p-4 gap-3">
+                 <Button variant="outline" className="justify-start h-auto p-4 gap-3" onClick={() => router.push('/dashboard/messages')}>
                     <LifeBuoy className="h-8 w-8 text-green-500" />
                     <div>
                         <p className="font-semibold">Contact Manager</p>
