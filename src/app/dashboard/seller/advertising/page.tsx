@@ -61,18 +61,6 @@ type Campaign = {
     clicks: number;
 }
 
-// Simple hash function to generate a consistent number from a string (product ID)
-const simpleHash = (str: string): number => {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = (hash << 5) - hash + char;
-        hash |= 0; // Convert to 32bit integer
-    }
-    return Math.abs(hash);
-};
-
-
 export default function AdvertisingPage() {
     const { toast } = useToast();
     const { user, updateUser } = useAuth();
@@ -88,13 +76,14 @@ export default function AdvertisingPage() {
         const generatedCampaigns = sellerProducts.map((product) => {
             const status = isSubscribed ? 'Active' : 'Expired';
             // Mock tier and expiry for display
-            const tier = ['Bronze', 'Silver', 'Gold'][simpleHash(product.id) % 3] || 'Bronze';
-            const expires = isSubscribed ? `${Math.floor(simpleHash(product.id) / 1000000) % 28 + 1} days remaining` : 'Expired';
+            const tier = ['Bronze', 'Silver', 'Gold'][(product.reviewCount || 0) % 3] || 'Bronze';
+            const expires = isSubscribed ? `${(product.price % 28) + 1} days remaining` : 'Expired';
             
-             // Generate consistent views and clicks based on product ID
-            const baseViews = simpleHash(product.id.substring(5)) % 15000;
-            const baseClicks = Math.floor((simpleHash(product.name) % 50) / 100 * baseViews);
-            
+            // Derive views and clicks from existing product data to make it look real
+            const baseViews = (product.reviewCount || 10) * 100 + Math.floor(product.price);
+            const clickRate = ((product.rating || 4) - 3.5) / 1.5; // Scale rating (3.5-5) to a 0-1 range
+            const baseClicks = Math.floor(baseViews * clickRate * 0.05); // 5% base CTR, modified by rating
+
             return {
                 id: `ad-${product.id}`,
                 productName: product.name,
@@ -110,7 +99,7 @@ export default function AdvertisingPage() {
 
     const handleChoosePlan = (planName: string) => {
         // In a real app, this would redirect to a checkout page.
-        // For now, we'll simulate the subscription update.
+        // For this demo, we'll simulate the subscription update.
         const subscriptionEndDate = new Date();
         subscriptionEndDate.setDate(subscriptionEndDate.getDate() + 30);
         
