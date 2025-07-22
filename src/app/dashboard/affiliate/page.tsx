@@ -574,12 +574,14 @@ export default function AffiliatePage() {
                         <p className="text-xs text-muted-foreground text-left">Get direct help from our team.</p>
                     </div>
                 </Button>
-                 <Button variant="outline" className="justify-start h-auto p-4 gap-3">
-                    <Gavel className="h-8 w-8 text-orange-500" />
-                    <div>
-                        <p className="font-semibold">Promotion Rules</p>
-                        <p className="text-xs text-muted-foreground text-left">Understand our terms and ethics.</p>
-                    </div>
+                 <Button variant="outline" className="justify-start h-auto p-4 gap-3" asChild>
+                    <Link href="/terms#promotion-rules">
+                        <Gavel className="h-8 w-8 text-orange-500" />
+                        <div>
+                            <p className="font-semibold">Promotion Rules</p>
+                            <p className="text-xs text-muted-foreground text-left">Understand our terms and ethics.</p>
+                        </div>
+                    </Link>
                 </Button>
             </CardContent>
         </Card>

@@ -65,6 +65,38 @@ export default function TermsPage() {
                             </div>
                         </CardContent>
                     </Card>
+
+                    <Card id="promotion-rules" className="mt-8">
+                        <CardHeader>
+                            <CardTitle className="text-2xl font-semibold text-foreground font-headline">9. Affiliate Program Promotion Rules</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 text-muted-foreground">
+                             <p>As an affiliate partner of Shop Za Africa, you agree to adhere to the following rules to ensure a fair and ethical promotion of our platform. Violation of these rules may result in the termination of your affiliate account and forfeiture of any pending commissions.</p>
+                            
+                            <div className="space-y-2">
+                                <h3 className="text-xl font-semibold text-foreground font-headline">Ethical Promotion</h3>
+                                <ul className="list-disc pl-5 space-y-1">
+                                    <li>You must not make false or misleading claims about Shop Za Africa's products, services, or the affiliate program itself.</li>
+                                    <li>Clearly disclose your affiliate relationship when promoting your links. A simple statement like "As an affiliate, I earn from qualifying purchases" is sufficient.</li>
+                                    <li>Do not impersonate Shop Za Africa or any of its employees on any platform.</li>
+                                </ul>
+                            </div>
+                            
+                            <div className="space-y-2">
+                                <h3 className="text-xl font-semibold text-foreground font-headline">Prohibited Activities</h3>
+                                 <ul className="list-disc pl-5 space-y-1">
+                                    <li>Do not engage in spamming of any kind. This includes unsolicited emails, mass social media messaging, or irrelevant forum posts.</li>
+                                    <li>You are not permitted to use your own affiliate link to make purchases for yourself.</li>
+                                    <li>Do not bid on branded keywords (e.g., "Shop Za Africa", "ShopZa") in any paid search advertising (e.g., Google Ads).</li>
+                                     <li>Do not post your affiliate links on coupon or deal sites without prior written permission.</li>
+                                </ul>
+                            </div>
+                             <div className="space-y-2">
+                                <h3 className="text-xl font-semibold text-foreground font-headline">Consequences</h3>
+                                <p>Violation of these rules will be reviewed on a case-by-case basis. Actions may include a formal warning, suspension of commissions, or permanent termination of your affiliate account. We reserve the right to reverse commissions earned through fraudulent or unethical means.</p>
+                            </div>
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
         </div>
