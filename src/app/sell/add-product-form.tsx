@@ -18,6 +18,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import type { Product } from '@/lib/types';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 const productFormSchema = z.object({
   productName: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -48,6 +49,8 @@ export function AddProductForm() {
 
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [isGenerating, startTransition] = React.useTransition();
+
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
@@ -71,7 +74,7 @@ export function AddProductForm() {
 
   const [state, formAction] = React.useActionState(generateDescriptionAction, initialState);
 
-  const handleGenerateDescription = async () => {
+  const handleGenerateDescription = () => {
     const values = form.getValues();
     const formData = new FormData();
     Object.entries(values).forEach(([key, value]) => {
@@ -79,7 +82,9 @@ export function AddProductForm() {
         formData.append(key, value.toString());
       }
     });
-    formAction(formData);
+     startTransition(() => {
+        formAction(formData);
+    });
   };
   
   React.useEffect(() => {
@@ -246,9 +251,9 @@ export function AddProductForm() {
                 </FormItem>
             )}
             />
-             <Button type="button" variant="outline" onClick={handleGenerateDescription} disabled={isSubmitting} className="bg-accent/20 border-accent/50 text-accent-foreground hover:bg-accent/30">
-                <Sparkles className="mr-2 h-4 w-4" />
-                Generate with AI
+             <Button type="button" variant="outline" onClick={handleGenerateDescription} disabled={isSubmitting || isGenerating} className="bg-accent/20 border-accent/50 text-accent-foreground hover:bg-accent/30">
+                {isGenerating ? <LoadingSpinner className="mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                {isGenerating ? 'Generating...' : 'Generate with AI'}
             </Button>
         </div>
         
