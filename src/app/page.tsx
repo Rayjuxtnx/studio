@@ -23,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 type FeedItem = (Product & { type: 'product' }) | (PublicRequest & { type: 'request' });
 
@@ -87,93 +88,226 @@ export default function Home() {
     </aside>
   );
 
-  const ProductPost = ({ item }: { item: Product }) => (
-    <Card className="w-full overflow-hidden flex flex-col transition-all group">
-        <CardHeader className="p-4">
-             <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-2 w-fit">
-                <Avatar className="h-10 w-10">
-                    <AvatarImage src={item.sellerImage} />
+  const CommentSection = ({ comments, onCommentSubmit, user }: { comments: {text: string, userName: string, userImage?: string}[], onCommentSubmit: (comment: string) => void, user: User | null }) => {
+    const [newComment, setNewComment] = React.useState('');
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (newComment.trim()) {
+            onCommentSubmit(newComment);
+            setNewComment('');
+        }
+    };
+
+    return (
+        <div className="p-4 pt-2">
+            <Separator className="mb-4" />
+             <div className="space-y-4">
+                {comments.map((comment, index) => (
+                    <div key={index} className="flex items-start gap-2.5">
+                        <Avatar className="w-8 h-8">
+                            <AvatarImage src={comment.userImage} />
+                            <AvatarFallback>{comment.userName.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                            <div className="bg-muted p-3 rounded-lg">
+                                <p className="text-sm font-semibold">{comment.userName}</p>
+                                <p className="text-sm text-muted-foreground">{comment.text}</p>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <form onSubmit={handleSubmit} className="flex items-start gap-2.5 mt-4">
+                 <Avatar className="w-8 h-8">
+                    <AvatarImage src={user?.image} />
                     <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
                 </Avatar>
-                <div>
-                    <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
-                        {item.sellerName}
+                <div className="flex-1">
+                    <Textarea
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        placeholder="Write a comment..."
+                        className="min-h-[40px]"
+                    />
+                    <Button type="submit" size="sm" className="mt-2">Post</Button>
+                </div>
+            </form>
+        </div>
+    );
+};
+
+  const ProductPost = ({ item }: { item: Product }) => {
+    const { toast } = useToast();
+    const [isLiked, setIsLiked] = React.useState(false);
+    const [likeCount, setLikeCount] = React.useState(Math.floor(Math.random() * 50));
+    const [showComments, setShowComments] = React.useState(false);
+    const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
+    const { user } = useAuth();
+
+    const handleLike = () => {
+        setIsLiked(!isLiked);
+        setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
+    };
+
+    const handleCommentSubmit = (comment: string) => {
+        const newComment = {
+            text: comment,
+            userName: user?.name || 'Guest',
+            userImage: user?.image
+        };
+        setComments(prev => [...prev, newComment]);
+    };
+
+    const handleShare = () => {
+        toast({ title: "Shared!", description: "This post has been shared." });
+    };
+
+    return (
+        <Card className="w-full overflow-hidden flex flex-col transition-all group">
+            <CardHeader className="p-4">
+                <Link href={`/seller/${item.sellerId}`} className="group/seller flex items-center gap-2 w-fit">
+                    <Avatar className="h-10 w-10">
+                        <AvatarImage src={item.sellerImage} />
+                        <AvatarFallback><UserIcon className="h-4 w-4" /></AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                            {item.sellerName}
+                        </p>
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                            <span>{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</span>
+                            <span>•</span>
+                            <Badge variant="secondary" className="text-xs">Product Listing</Badge>
+                        </div>
+                    </div>
+                </Link>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+            <p className="font-semibold text-lg mb-2">{item.name}</p>
+            <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
+            </CardContent>
+            <div className="aspect-video bg-muted relative">
+                <Link href={`/products/${item.id}`} className="block w-full h-full">
+                    <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        data-ai-hint={item['data-ai-hint']}
+                    />
+                </Link>
+            </div>
+            <CardFooter className="p-2 flex flex-col items-start">
+                <div className="p-2 w-full flex justify-between items-center">
+                    <p className="text-lg font-bold font-headline text-foreground">
+                        KES {item.price.toLocaleString()}
                     </p>
-                    <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <span>{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</span>
-                        <span>•</span>
-                        <Badge variant="secondary" className="text-xs">Product Listing</Badge>
+                    <Button asChild>
+                        <Link href={`/products/${item.id}`}>View Item</Link>
+                    </Button>
+                </div>
+                 {(isLiked || comments.length > 0) && (
+                    <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
+                        <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
+                        <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
+                    </div>
+                )}
+                <Separator className="my-1" />
+                <div className="w-full grid grid-cols-3">
+                    <Button variant="ghost" className={cn("text-muted-foreground", isLiked && "text-primary")} onClick={handleLike}>
+                        <ThumbsUp className={cn("mr-2", isLiked && "fill-primary")} /> Like
+                    </Button>
+                    <Button variant="ghost" className="text-muted-foreground" onClick={() => setShowComments(!showComments)}>
+                        <MessageCircle className="mr-2" /> Comment
+                    </Button>
+                    <Button variant="ghost" className="text-muted-foreground" onClick={handleShare}>
+                        <Share2 className="mr-2" /> Share
+                    </Button>
+                </div>
+                {showComments && <CommentSection comments={comments} onCommentSubmit={handleCommentSubmit} user={user} />}
+            </CardFooter>
+        </Card>
+    );
+  };
+
+  const RequestPost = ({ item }: { item: PublicRequest }) => {
+    const { toast } = useToast();
+    const [isLiked, setIsLiked] = React.useState(false);
+    const [likeCount, setLikeCount] = React.useState(Math.floor(Math.random() * 10));
+    const [showComments, setShowComments] = React.useState(false);
+    const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
+    const { user } = useAuth();
+    
+    const handleLike = () => {
+        setIsLiked(!isLiked);
+        setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
+    };
+
+    const handleCommentSubmit = (comment: string) => {
+        const newComment = {
+            text: comment,
+            userName: user?.name || 'Guest',
+            userImage: user?.image
+        };
+        setComments(prev => [...prev, newComment]);
+    };
+
+    const handleShare = () => {
+        toast({ title: "Shared!", description: "This request has been shared." });
+    };
+
+    return (
+        <Card>
+            <CardHeader className="p-4">
+                <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                        <AvatarImage src={item.requester.image} />
+                        <AvatarFallback><UserIcon /></AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <p className="font-semibold text-sm">{item.requester.name}</p>
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                            <span>{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}</span>
+                            <span>•</span>
+                            <Badge variant="outline" className="text-xs">Request</Badge>
+                        </div>
                     </div>
                 </div>
-            </Link>
-        </CardHeader>
-        <CardContent className="p-4 pt-0">
-           <p className="font-semibold text-lg mb-2">{item.name}</p>
-           <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
-        </CardContent>
-        <div className="aspect-video bg-muted relative">
-            <Link href={`/products/${item.id}`} className="block w-full h-full">
-                <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    data-ai-hint={item['data-ai-hint']}
-                />
-            </Link>
-        </div>
-         <CardFooter className="p-2 flex flex-col items-start">
-            <div className="p-2 w-full flex justify-between items-center">
-                <p className="text-lg font-bold font-headline text-foreground">
-                    KES {item.price.toLocaleString()}
-                </p>
-                 <Button asChild>
-                    <Link href={`/products/${item.id}`}>View Item</Link>
-                </Button>
-            </div>
-            <Separator className="my-1" />
-            <div className="w-full grid grid-cols-3">
-                 <Button variant="ghost" className="text-muted-foreground"><ThumbsUp className="mr-2" /> Like</Button>
-                 <Button variant="ghost" className="text-muted-foreground"><MessageCircle className="mr-2" /> Comment</Button>
-                 <Button variant="ghost" className="text-muted-foreground"><Share2 className="mr-2" /> Share</Button>
-            </div>
-        </CardFooter>
-    </Card>
-  );
-
-  const RequestPost = ({ item }: { item: PublicRequest }) => (
-    <Card>
-        <CardHeader className="p-4">
-             <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10">
-                    <AvatarImage src={item.requester.image} />
-                    <AvatarFallback><UserIcon /></AvatarFallback>
-                </Avatar>
-                <div>
-                    <p className="font-semibold text-sm">{item.requester.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })} • <Badge variant="outline" className="text-xs">Request</Badge></p>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+                <h3 className="text-lg font-bold font-headline mb-2">{item.title}</h3>
+                <p className="text-foreground/90 whitespace-pre-wrap line-clamp-4">{item.description}</p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground mt-4">
+                    <div className="flex items-center gap-1.5"><Tag className="h-4 w-4" /><span>{item.category}</span></div>
+                    <div className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /><span>{item.location}</span></div>
+                    {item.budget && <div className="flex items-center gap-1.5"><Wallet className="h-4 w-4" /><span>Budget: KES {item.budget.toLocaleString()}</span></div>}
                 </div>
-            </div>
-        </CardHeader>
-        <CardContent className="p-4 pt-0">
-             <h3 className="text-lg font-bold font-headline mb-2">{item.title}</h3>
-            <p className="text-foreground/90 whitespace-pre-wrap line-clamp-4">{item.description}</p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground mt-4">
-                <div className="flex items-center gap-1.5"><Tag className="h-4 w-4" /><span>{item.category}</span></div>
-                <div className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /><span>{item.location}</span></div>
-                {item.budget && <div className="flex items-center gap-1.5"><Wallet className="h-4 w-4" /><span>Budget: KES {item.budget.toLocaleString()}</span></div>}
-            </div>
-        </CardContent>
-       <CardFooter className="p-2 flex flex-col items-start">
-            <Separator className="my-1" />
-            <div className="w-full grid grid-cols-3">
-                 <Button variant="ghost" className="text-muted-foreground"><ThumbsUp className="mr-2" /> Like</Button>
-                 <Button variant="ghost" className="text-muted-foreground"><MessageCircle className="mr-2" /> Respond</Button>
-                 <Button variant="ghost" className="text-muted-foreground"><Share2 className="mr-2" /> Share</Button>
-            </div>
-        </CardFooter>
-    </Card>
-  );
+            </CardContent>
+            <CardFooter className="p-2 flex flex-col items-start">
+                 {(isLiked || comments.length > 0) && (
+                    <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
+                        <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
+                        <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
+                    </div>
+                )}
+                <Separator className="my-1" />
+                <div className="w-full grid grid-cols-3">
+                    <Button variant="ghost" className={cn("text-muted-foreground", isLiked && "text-primary")} onClick={handleLike}>
+                        <ThumbsUp className={cn("mr-2", isLiked && "fill-primary")} /> Like
+                    </Button>
+                    <Button variant="ghost" className="text-muted-foreground" onClick={() => setShowComments(!showComments)}>
+                        <MessageCircle className="mr-2" /> Respond
+                    </Button>
+                    <Button variant="ghost" className="text-muted-foreground" onClick={handleShare}>
+                        <Share2 className="mr-2" /> Share
+                    </Button>
+                </div>
+                 {showComments && <CommentSection comments={comments} onCommentSubmit={handleCommentSubmit} user={user} />}
+            </CardFooter>
+        </Card>
+    );
+  };
 
   const MainFeed = () => (
     <main className="w-full lg:w-1/2 xl:w-3/5 space-y-6">
