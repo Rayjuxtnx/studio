@@ -47,13 +47,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLoading } from '@/hooks/use-loading';
-import { Header } from '@/components/layout/header';
 import AdminLayout from './admin/layout';
 import type { UserRole } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-
-const allRoles: UserRole[] = ['buyer', 'seller', 'affiliate', 'shylock', 'admin'];
-const nonAffiliateRoles: UserRole[] = ['buyer', 'seller', 'shylock', 'admin'];
+import { Button } from '@/components/ui/button';
 
 function UserDashboardHeader() {
   const { user } = useAuth();
