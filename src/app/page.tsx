@@ -227,95 +227,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="post-request" className="py-16 bg-card">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-10">
-            <h2 className="font-headline text-3xl font-bold">Looking for something specific?</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto mt-2">Post a public request and let sellers, service providers, and agents come to you.</p>
-          </div>
-          <Card className="p-6 max-w-4xl mx-auto shadow-lg">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2 space-y-2">
-                    <Label htmlFor="request-title">Request Title</Label>
-                    <Input 
-                        id="request-title" 
-                        placeholder="e.g., A size 12 blue dress for a wedding" 
-                        value={requestTitle}
-                        onChange={(e) => setRequestTitle(e.target.value)}
-                    />
-                </div>
-                 <div className="md:col-span-2 space-y-2">
-                    <Label htmlFor="request-description">Description</Label>
-                    <Textarea 
-                        id="request-description" 
-                        placeholder="Provide more details, like color, material, specific features, or what problem you need solved..."
-                        value={requestDescription}
-                        onChange={(e) => setRequestDescription(e.target.value)}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="request-category">Category</Label>
-                    <Select value={requestCategory} onValueChange={setRequestCategory}>
-                        <SelectTrigger id="request-category">
-                            <SelectValue placeholder="Select Category" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="Product">Product</SelectItem>
-                            <SelectItem value="Service">Service</SelectItem>
-                            <SelectItem value="Accommodation">Accommodation</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="request-location">Location</Label>
-                    <Input 
-                        id="request-location" 
-                        placeholder="e.g., Accra, Ghana" 
-                        value={requestLocation}
-                        onChange={(e) => setRequestLocation(e.target.value)}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="request-timeline">Preferred Timeline</Label>
-                    <Input 
-                        id="request-timeline" 
-                        placeholder="e.g., Within 1 week, ASAP" 
-                        value={requestTimeline}
-                        onChange={(e) => setRequestTimeline(e.target.value)}
-                    />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="request-budget">Budget (KES, Optional)</Label>
-                    <Input 
-                        id="request-budget" 
-                        type="number" 
-                        placeholder="e.g., 5000" 
-                        value={requestBudget}
-                        onChange={(e) => setRequestBudget(e.target.value)}
-                    />
-                </div>
-                 <div className="md:col-span-2 space-y-2">
-                    <Label htmlFor="request-attachments">Attachments (Optional)</Label>
-                    <Button variant="outline" className="w-full justify-start gap-2" asChild>
-                        <div>
-                            <Paperclip className="h-4 w-4" />
-                            <span>Add Photos or Documents</span>
-                            <input type="file" className="hidden" />
-                        </div>
-                    </Button>
-                </div>
-                <div className="md:col-span-2">
-                     <Button size="lg" className="w-full" onClick={handlePostRequest}>
-                        <Megaphone className="mr-2 h-5 w-5" />
-                        Post Your Request
-                    </Button>
-                </div>
-            </div>
-          </Card>
-        </div>
-      </section>
-
-      <section id="services" className="py-16">
+      <section id="services" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Find &amp; Book Trusted Services</h2>
@@ -352,7 +264,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="property" className="py-16 bg-card">
+      <section id="property" className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Find Your Next Space</h2>
@@ -414,7 +326,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="jobs" className="py-16">
+      <section id="jobs" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Find Your Next Opportunity</h2>
@@ -468,7 +380,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="wallet" className="py-16 bg-card">
+      <section id="wallet" className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Your Digital Wallet, Reimagined</h2>
@@ -518,7 +430,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="marketplace" className="py-16">
+      <section id="marketplace" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Top on The Market</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -529,7 +441,7 @@ export default function Home() {
         </div>
       </section>
       
-      <section id="new-arrivals" className="py-16 bg-card">
+      <section id="new-arrivals" className="py-16">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">New Arrivals</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -540,7 +452,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16">
+      <section className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <h2 className="font-headline text-3xl font-bold text-center mb-10">Art &amp; Home Decor</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -551,7 +463,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-20 bg-card">
+      <section className="py-20">
         <div className="container mx-auto px-4">
             <div className="text-center mb-12">
                 <h2 className="font-headline text-3xl font-bold">Why Shop Za Africa is Your Digital City</h2>
@@ -606,7 +518,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="blog" className="py-16">
+      <section id="blog" className="py-16 bg-card">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-headline text-3xl font-bold">Insights & Stories</h2>

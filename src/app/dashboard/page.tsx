@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, Wallet, ShoppingCart, Clock, ArrowUpFromLine, ArrowDownToLine } from 'lucide-react';
+import { DollarSign, Wallet, ShoppingCart, Clock, ArrowUpFromLine, ArrowDownToLine, Megaphone } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -126,13 +126,19 @@ export default function DashboardOverviewPage() {
           <Card>
             <CardHeader>
                 <CardTitle className="font-headline">Quick Actions</CardTitle>
-                <CardDescription>Manage your account.</CardDescription>
+                <CardDescription>Manage your account and post your needs.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-4">
                 <Button asChild>
                     <Link href="/dashboard/orders">View My Orders</Link>
                 </Button>
                 <Button variant="secondary" asChild>
+                    <Link href="/dashboard/requests/post">
+                        <Megaphone className="mr-2 h-4 w-4" />
+                        Post a Request
+                    </Link>
+                </Button>
+                 <Button variant="outline" asChild>
                     <Link href="/dashboard/settings">Account Settings</Link>
                 </Button>
             </CardContent>
