@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Flame, Briefcase, Home, Building, PenTool, Gem, Check } from 'lucide-react';
+import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Flame, Briefcase, Home, Building, PenTool, Gem, Check, Megaphone } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
@@ -118,6 +118,11 @@ function NavMenu({ isMobile = false }) {
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
+                    <DropdownMenuItem asChild>
+                        <Link href="/requests" className={dropdownItemClass}>
+                            <Megaphone /> Public Requests
+                        </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                         <Link href="/#jobs" onClick={handleComingSoon('Jobs & Freelancing')} className={dropdownItemClass}>
                             <Briefcase /> Jobs & Gigs

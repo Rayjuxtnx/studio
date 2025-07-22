@@ -30,6 +30,9 @@ export function AppInitializer() {
             if (localStorage.getItem('reports') === null) {
                 localStorage.setItem('reports', JSON.stringify([]));
             }
+            if (localStorage.getItem('requests') === null) {
+                localStorage.setItem('requests', JSON.stringify([]));
+            }
         } catch (error) {
             // Silently fail on localStorage access error (e.g., in private browsing)
         }

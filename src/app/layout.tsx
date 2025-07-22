@@ -17,6 +17,7 @@ import { LoadingOverlay } from '@/components/shared/loading-overlay';
 import { AppInitializer } from '@/components/app-initializer';
 import { OrdersProvider } from '@/hooks/use-orders';
 import { DataSaverProvider } from '@/hooks/use-data-saver';
+import { RequestsProvider } from '@/hooks/use-requests';
 
 // export const metadata: Metadata = {
 //   title: 'Shop Za Africa - The African Digital City',
@@ -54,24 +55,26 @@ export default function RootLayout({
         >
           <LoadingProvider>
             <AuthProvider>
-              <ProductsProvider>
-                <OrdersProvider>
-                  <DataSaverProvider>
-                    <CartProvider>
-                      <WishlistProvider>
-                        <AppInitializer />
-                        <div className="min-h-screen flex flex-col">
-                          {!isDashboard && !isAuthPage && <Header />}
-                          <main className="flex-grow">{children}</main>
-                          {!isDashboard && !isAuthPage && <Footer />}
-                        </div>
-                        <Toaster />
-                        <LoadingOverlay />
-                      </WishlistProvider>
-                    </CartProvider>
-                  </DataSaverProvider>
-                </OrdersProvider>
-              </ProductsProvider>
+                <RequestsProvider>
+                  <ProductsProvider>
+                    <OrdersProvider>
+                      <DataSaverProvider>
+                        <CartProvider>
+                          <WishlistProvider>
+                            <AppInitializer />
+                            <div className="min-h-screen flex flex-col">
+                              {!isDashboard && !isAuthPage && <Header />}
+                              <main className="flex-grow">{children}</main>
+                              {!isDashboard && !isAuthPage && <Footer />}
+                            </div>
+                            <Toaster />
+                            <LoadingOverlay />
+                          </WishlistProvider>
+                        </CartProvider>
+                      </DataSaverProvider>
+                    </OrdersProvider>
+                  </ProductsProvider>
+                </RequestsProvider>
             </AuthProvider>
           </LoadingProvider>
         </ThemeProvider>

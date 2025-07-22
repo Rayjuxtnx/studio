@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User } from '@/lib/types';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper } from 'lucide-react';
+import { Briefcase, Gem, Truck, CreditCard, Shirt, Laptop, Carrot, Paintbrush, Home as HomeIcon, Hammer, HeartPulse, MapPin, Search, PenTool, Building2, Send, Wallet, ShoppingCart as ShoppingCartIcon, Repeat, Download, FileText, Globe, LayoutGrid, ShieldCheck, Newspaper, Megaphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -16,12 +16,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import Image from 'next/image';
 import { BlogPostCard } from '@/components/blog-post-card';
 import { differenceInDays, parseISO } from 'date-fns';
+import { useRequests } from '@/hooks/use-requests';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
   const { products } = useProducts();
   const { toast } = useToast();
+  const { addRequest } = useRequests();
+  const { user } = useAuth();
+  const router = useRouter();
+
   const [isClient, setIsClient] = React.useState(false);
   const [activeProducts, setActiveProducts] = React.useState<Product[]>([]);
+  
+  const [requestDescription, setRequestDescription] = React.useState('');
+  const [requestCategory, setRequestCategory] = React.useState('');
+  const [requestLocation, setRequestLocation] = React.useState('');
+  const [requestBudget, setRequestBudget] = React.useState('');
 
   React.useEffect(() => {
     setIsClient(true);
@@ -115,6 +127,37 @@ export default function Home() {
     });
   }
 
+  const handlePostRequest = () => {
+    if (!user) {
+        toast({ title: "Login Required", description: "You must be logged in to post a request.", variant: "destructive"});
+        router.push('/login');
+        return;
+    }
+    if (!requestDescription || !requestCategory || !requestLocation) {
+        toast({ title: "Missing Information", description: "Please fill in all required fields to post a request.", variant: "destructive"});
+        return;
+    }
+
+    addRequest({
+        description: requestDescription,
+        category: requestCategory as any,
+        location: requestLocation,
+        budget: requestBudget ? parseFloat(requestBudget) : undefined,
+    });
+    
+    toast({
+        title: "Request Posted!",
+        description: "Your request is now live on the public feed."
+    });
+
+    // Reset form and navigate to the requests page
+    setRequestDescription('');
+    setRequestCategory('');
+    setRequestLocation('');
+    setRequestBudget('');
+    router.push('/requests');
+  };
+
   return (
     <>
       <section className="bg-card py-20 md:py-32">
@@ -187,20 +230,26 @@ export default function Home() {
                 <div className="lg:col-span-4 space-y-2">
                     <Label htmlFor="request-description">What do you need?</Label>
                     <div className="relative">
-                        <FileText className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input id="request-description" placeholder="e.g., A size 12 blue dress, a plumber for a leaky sink..." className="pl-10" />
+                        <Megaphone className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input 
+                          id="request-description" 
+                          placeholder="e.g., A size 12 blue dress, a plumber for a leaky sink..." 
+                          className="pl-10" 
+                          value={requestDescription}
+                          onChange={(e) => setRequestDescription(e.target.value)}
+                        />
                     </div>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="request-category">Category</Label>
-                    <Select>
+                    <Select value={requestCategory} onValueChange={setRequestCategory}>
                         <SelectTrigger id="request-category">
                             <SelectValue placeholder="Select Category" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="product">Product</SelectItem>
-                            <SelectItem value="service">Service</SelectItem>
-                            <SelectItem value="accommodation">Accommodation</SelectItem>
+                            <SelectItem value="Product">Product</SelectItem>
+                            <SelectItem value="Service">Service</SelectItem>
+                            <SelectItem value="Accommodation">Accommodation</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
@@ -208,17 +257,30 @@ export default function Home() {
                     <Label htmlFor="request-location">Location</Label>
                     <div className="relative">
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input id="request-location" placeholder="e.g., Accra, Ghana" className="pl-10" />
+                        <Input 
+                          id="request-location" 
+                          placeholder="e.g., Accra, Ghana" 
+                          className="pl-10" 
+                          value={requestLocation}
+                          onChange={(e) => setRequestLocation(e.target.value)}
+                        />
                     </div>
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="request-budget">Budget (KES)</Label>
+                    <Label htmlFor="request-budget">Budget (KES, Optional)</Label>
                     <div className="relative">
                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">KES</span>
-                        <Input id="request-budget" type="number" placeholder="e.g., 5000" className="pl-10" />
+                        <Input 
+                          id="request-budget" 
+                          type="number" 
+                          placeholder="e.g., 5000" 
+                          className="pl-10" 
+                          value={requestBudget}
+                          onChange={(e) => setRequestBudget(e.target.value)}
+                        />
                     </div>
                 </div>
-                <Button size="lg" className="w-full" onClick={handleComingSoon('Posting a Request')}>
+                <Button size="lg" className="w-full" onClick={handlePostRequest}>
                     Post Your Request
                 </Button>
             </div>

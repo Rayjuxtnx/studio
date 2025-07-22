@@ -170,3 +170,14 @@ export type Report = {
   reporter?: User;
   reportedUser?: User;
 };
+
+// New type for public requests
+export type PublicRequest = {
+  id: string;
+  requester: Pick<User, 'id' | 'name' | 'image'>;
+  description: string;
+  category: 'Product' | 'Service' | 'Accommodation';
+  location: string;
+  budget?: number;
+  createdAt: string;
+};
