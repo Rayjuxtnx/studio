@@ -99,7 +99,11 @@ export default function Home() {
                     <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
                         {item.sellerName}
                     </p>
-                    <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })} • <Badge variant="secondary" className="text-xs">Product Listing</Badge></p>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <span>{formatDistanceToNow(new Date(item.createdAt || 0), { addSuffix: true })}</span>
+                        <span>•</span>
+                        <Badge variant="secondary" className="text-xs">Product Listing</Badge>
+                    </div>
                 </div>
             </Link>
         </CardHeader>
