@@ -10,6 +10,7 @@ import { Logo } from '@/components/shared/logo';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { TimeAgo } from '@/components/shared/time-ago';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 export default function ShopZaProfilePage() {
@@ -47,7 +48,7 @@ export default function ShopZaProfilePage() {
     <div className="bg-muted/40 min-h-screen">
         <div className="h-48 bg-gradient-to-r from-primary to-accent" />
         <div className="container mx-auto px-4 -mt-24 pb-12">
-           <header className="relative bg-card rounded-lg shadow-lg p-8 mb-12">
+           <header className="relative bg-card rounded-lg shadow-lg p-8 mb-8">
                 <div className="flex flex-col md:flex-row items-center gap-8">
                     <div className="-mt-20 md:-mt-24 flex-shrink-0">
                          <div className="h-32 w-32 rounded-full bg-card flex items-center justify-center p-2 shadow-md">
@@ -84,48 +85,44 @@ export default function ShopZaProfilePage() {
                 </div>
             </header>
 
-             <main className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                <div className="lg:col-span-2 space-y-8">
-                    <h2 className="text-2xl font-bold font-headline flex items-center gap-2">
-                        <Megaphone className="h-6 w-6 text-primary" />
-                        Announcements
-                    </h2>
-                     {announcements.map((announcement, index) => (
-                        <Card key={index}>
-                            <CardHeader>
-                                <CardTitle>{announcement.title}</CardTitle>
-                                <CardDescription>
-                                    <TimeAgo date={announcement.date} />
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-muted-foreground">{announcement.description}</p>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-                <div className="lg:col-span-1 space-y-8">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle className="font-headline">About Us</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4 text-sm">
-                            <p>Shop Za Africa is more than a marketplace; it's a digital ecosystem designed to connect the entire African continent. We are building the tools for a new era of pan-African prosperity.</p>
-                            <div className="flex items-center gap-2">
-                                <Mail className="h-4 w-4 text-muted-foreground" />
-                                <a href="mailto:support@shopza.africa" className="hover:underline">support@shopza.africa</a>
+            <main>
+                <Card>
+                    <CardContent className="p-0">
+                        <Tabs defaultValue="about">
+                            <div className="border-b">
+                                <TabsList className="p-4">
+                                    <TabsTrigger value="about">About</TabsTrigger>
+                                    <TabsTrigger value="announcements">Announcements</TabsTrigger>
+                                </TabsList>
                             </div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="font-headline">Our Mission</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             <p className="text-sm italic text-muted-foreground">"To build a single, unified digital platform where commerce, services, opportunities, and finance converge, empowering every African to connect, transact, and prosper."</p>
-                        </CardContent>
-                    </Card>
-                </div>
+                            <TabsContent value="about" className="p-6 space-y-6">
+                                <div>
+                                    <h3 className="font-headline text-xl font-bold mb-2">Our Mission</h3>
+                                    <p className="text-sm italic text-muted-foreground">"To build a single, unified digital platform where commerce, services, opportunities, and finance converge, empowering every African to connect, transact, and prosper."</p>
+                                </div>
+                                <div>
+                                    <h3 className="font-headline text-xl font-bold mb-2">About Us</h3>
+                                    <p className="text-sm text-muted-foreground">Shop Za Africa is more than a marketplace; it's a digital ecosystem designed to connect the entire African continent. We are building the tools for a new era of pan-African prosperity.</p>
+                                    <div className="flex items-center gap-2 mt-2">
+                                        <Mail className="h-4 w-4 text-muted-foreground" />
+                                        <a href="mailto:support@shopza.africa" className="text-sm hover:underline">support@shopza.africa</a>
+                                    </div>
+                                </div>
+                            </TabsContent>
+                            <TabsContent value="announcements" className="p-6 space-y-6">
+                                {announcements.map((announcement, index) => (
+                                    <div key={index} className="pb-4 border-b last:border-b-0">
+                                        <h4 className="font-semibold text-lg">{announcement.title}</h4>
+                                        <p className="text-xs text-muted-foreground mb-2">
+                                            <TimeAgo date={announcement.date} />
+                                        </p>
+                                        <p className="text-sm text-muted-foreground">{announcement.description}</p>
+                                    </div>
+                                ))}
+                            </TabsContent>
+                        </Tabs>
+                    </CardContent>
+                </Card>
             </main>
         </div>
     </div>
