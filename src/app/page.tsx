@@ -96,7 +96,7 @@ export default function Home() {
              setDisplayedFeed(combined);
         }
     }
-  }, [products, requests, user, sortFeed]);
+  }, [products, requests, user, sortFeed, displayedFeed.length]);
 
   // Effect for smart refreshing
   React.useEffect(() => {
@@ -235,10 +235,14 @@ export default function Home() {
 
   const ProductPost = ({ item }: { item: Product }) => {
     const [isLiked, setIsLiked] = React.useState(false);
-    const [likeCount, setLikeCount] = React.useState(Math.floor(Math.random() * 50));
+    const [likeCount, setLikeCount] = React.useState(0);
     const [showComments, setShowComments] = React.useState(false);
     const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
     
+    React.useEffect(() => {
+        setLikeCount(Math.floor(Math.random() * 50));
+    }, []);
+
     const handleLike = () => {
         setIsLiked(!isLiked);
         setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
@@ -327,10 +331,14 @@ export default function Home() {
 
   const RequestPost = ({ item }: { item: PublicRequest }) => {
     const [isLiked, setIsLiked] = React.useState(false);
-    const [likeCount, setLikeCount] = React.useState(Math.floor(Math.random() * 10));
+    const [likeCount, setLikeCount] = React.useState(0);
     const [showComments, setShowComments] = React.useState(false);
     const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
     
+    React.useEffect(() => {
+        setLikeCount(Math.floor(Math.random() * 10));
+    }, []);
+
     const handleLike = () => {
         setIsLiked(!isLiked);
         setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
