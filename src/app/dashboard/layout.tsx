@@ -38,6 +38,7 @@ import {
   FileCheck2,
   Clock,
   BarChart2,
+  Home,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -84,6 +85,7 @@ export default function DashboardLayout({
   };
 
   const accountMenuItems = [
+    { href: '/', label: 'Back to Home', icon: Home },
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
     { href: '/dashboard/orders', label: 'My Orders', icon: Package },
@@ -108,6 +110,7 @@ export default function DashboardLayout({
     ].filter(link => link.role === user?.role);
 
   const shylockMenuItems = [
+    { href: '/', label: 'Back to Home', icon: Home },
     { href: '/dashboard/shylock', label: 'Overview', icon: LayoutDashboard },
     { href: '/dashboard/shylock/create-package', label: 'Create Lending Package', icon: PlusCircle },
     { href: '/dashboard/shylock/borrower-requests', label: 'Borrower Requests', icon: Users },
@@ -158,7 +161,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.href}>
                 <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href || (item.href !== '/dashboard/shylock' && pathname.startsWith(item.href))}
+                    isActive={pathname === item.href || (item.href !== '/dashboard/shylock' && item.href !== '/' && pathname.startsWith(item.href))}
                     tooltip={item.label}
                   >
                     <item.icon />
@@ -201,7 +204,7 @@ export default function DashboardLayout({
               <SidebarMenuItem key={item.href}>
                 <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))}
+                    isActive={pathname === item.href || (item.href !== '/dashboard' && item.href !== '/' && pathname.startsWith(item.href))}
                     tooltip={item.label}
                   >
                     <item.icon />

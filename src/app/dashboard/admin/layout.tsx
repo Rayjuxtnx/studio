@@ -31,6 +31,7 @@ import {
   ShieldAlert,
   Package,
   Megaphone,
+  Home,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -67,6 +68,7 @@ export default function AdminLayout({
   };
     
   const adminMenuItems = [
+      { href: '/', label: 'Back to Home', icon: Home },
       { href: '/dashboard/admin/overview', label: 'Overview', icon: LayoutDashboard },
       { href: '/dashboard/admin/users', label: 'Users', icon: UsersIcon },
       { href: '/dashboard/admin/orders', label: 'Orders', icon: Package },
@@ -107,7 +109,7 @@ export default function AdminLayout({
                     <SidebarMenuItem key={item.href}>
                     <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                         <SidebarMenuButton
-                        isActive={pathname.startsWith(item.href)}
+                        isActive={pathname.startsWith(item.href) && item.href !== '/'}
                         tooltip={item.label}
                         >
                         <item.icon />
