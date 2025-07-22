@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -52,7 +53,7 @@ const prompt = ai.definePrompt({
   name: 'generateProductDescriptionPrompt',
   input: {schema: GenerateProductDescriptionInputSchema},
   output: {schema: GenerateProductDescriptionOutputSchema},
-  prompt: `You are an expert copywriter specializing in e-commerce product descriptions.  Your goal is to create compelling and informative descriptions that will attract buyers and improve sales. Make it less than 200 words.
+  prompt: `You are an expert copywriter specializing in e-commerce product descriptions. Your goal is to create compelling and informative descriptions that will attract buyers and improve sales. Make it less than 200 words.
 
   Instructions:
   - Use the provided product features to highlight the benefits of the product.
@@ -66,7 +67,7 @@ const prompt = ai.definePrompt({
   Keywords: {{{keywords}}}
   Tone: {{{tone}}}
 
-  Description:`, // No function calls, no asynchronous operations.
+  Description:`,
 });
 
 const generateProductDescriptionFlow = ai.defineFlow(
