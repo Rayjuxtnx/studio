@@ -21,41 +21,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-
-const mockReferrals = [
-    { id: 'ref_1', product: 'Handwoven Kente Scarf', date: '2024-08-05', commission: 350, status: 'Paid'},
-    { id: 'ref_2', product: 'Recycled Glass Beads Necklace', date: '2024-08-03', commission: 250, status: 'Approved'},
-    { id: 'ref_3', product: 'Organic Yirgacheffe Coffee Beans', date: '2024-07-30', commission: 180, status: 'Pending'},
-];
-const mockPayouts = [
-    { id: 'pay_1', amount: 5000, date: '2024-07-15', method: 'M-Pesa', status: 'Completed'},
-    { id: 'pay_2', amount: 2500, date: '2024-06-12', method: 'PayPal', status: 'Completed'},
-];
-const mockTopLinks = [
-    { product: 'Handwoven Kente Scarf', clicks: 1502, conversions: 42 },
-    { product: 'Organic Yirgacheffe Coffee Beans', clicks: 890, conversions: 21 },
-    { product: 'Recycled Glass Beads Necklace', clicks: 650, conversions: 18 },
-];
-const mockBanners = [
-    { name: 'Summer Sale Banner', size: '728x90', url: 'https://placehold.co/728x90.png', 'data-ai-hint': 'sale banner'},
-    { name: 'New Arrivals Ad', size: '300x250', url: 'https://placehold.co/300x250.png', 'data-ai-hint': 'new fashion'},
-    { name: 'Free Shipping Promo', size: '1080x1080', url: 'https://placehold.co/1080x1080.png', 'data-ai-hint': 'shipping box'},
-];
-const mockWeeklyClicks = [
-  { day: 'Mon', clicks: 120 },
-  { day: 'Tue', clicks: 150 },
-  { day: 'Wed', clicks: 180 },
-  { day: 'Thu', clicks: 130 },
-  { day: 'Fri', clicks: 210 },
-  { day: 'Sat', clicks: 250 },
-  { day: 'Sun', clicks: 230 },
-];
-const mockTeam = [
-    { id: 'team_1', name: 'Juma Mwangi', status: 'Active', earnings: 1250 },
-    { id: 'team_2', name: 'Amina Diallo', status: 'Active', earnings: 980 },
-    { id: 'team_3', name: 'Folake Adebayo', status: 'Invited', earnings: 0 },
-];
-
 const chartConfig = {
   clicks: { label: "Clicks", color: "hsl(var(--primary))" },
 };
@@ -70,6 +35,15 @@ export default function AffiliatePage() {
     const { user } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
+
+    // State for real data
+    const [referrals, setReferrals] = React.useState<any[]>([]);
+    const [payouts, setPayouts] = React.useState<any[]>([]);
+    const [topLinks, setTopLinks] = React.useState<any[]>([]);
+    const [banners, setBanners] = React.useState<any[]>([]);
+    const [weeklyClicks, setWeeklyClicks] = React.useState<any[]>([]);
+    const [team, setTeam] = React.useState<any[]>([]);
+
     const affiliateLink = `https://shopza.africa/ref/${user?.id || 'your-id'}`;
     const [productUrl, setProductUrl] = React.useState('');
     const [generatedLink, setGeneratedLink] = React.useState('');
@@ -79,6 +53,14 @@ export default function AffiliatePage() {
     const [utmMedium, setUtmMedium] = React.useState('');
     const [utmCampaign, setUtmCampaign] = React.useState('');
     const [generatedUtmLink, setGeneratedUtmLink] = React.useState('');
+
+    // --- Calculated Stats ---
+    const totalEarnings = referrals.filter(r => r.status === 'Paid').reduce((sum, r) => sum + r.commission, 0);
+    const pendingCommissions = referrals.filter(r => r.status !== 'Paid').reduce((sum, r) => sum + r.commission, 0);
+    const totalReferrals = referrals.length;
+    const totalClicks = weeklyClicks.reduce((sum, day) => sum + day.clicks, 0);
+    const conversionRate = totalClicks > 0 ? (totalReferrals / totalClicks) * 100 : 0;
+    const availableForPayout = payouts.filter(p => p.status === 'Completed').reduce((sum, p) => sum + p.amount, 0); // Simplified logic
 
     const handleCopy = (text: string) => {
         navigator.clipboard.writeText(text);
@@ -159,7 +141,7 @@ export default function AffiliatePage() {
                     <DollarSign className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 12,450</div>
+                    <div className="text-2xl font-bold">KES {totalEarnings.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground">Lifetime earnings</p>
                 </CardContent>
                 </Card>
@@ -169,8 +151,8 @@ export default function AffiliatePage() {
                     <Clock className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">KES 430.00</div>
-                    <p className="text-xs text-muted-foreground">From 2 referrals</p>
+                    <div className="text-2xl font-bold">KES {pendingCommissions.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground">From {referrals.filter(r => r.status !== 'Paid').length} referrals</p>
                 </CardContent>
                 </Card>
                 <Card>
@@ -179,7 +161,7 @@ export default function AffiliatePage() {
                     <BarChart className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">3,402</div>
+                    <div className="text-2xl font-bold">{totalClicks.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground">This month</p>
                 </CardContent>
                 </Card>
@@ -189,7 +171,7 @@ export default function AffiliatePage() {
                     <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">83</div>
+                    <div className="text-2xl font-bold">{totalReferrals}</div>
                     <p className="text-xs text-muted-foreground">All time conversions</p>
                 </CardContent>
                 </Card>
@@ -199,7 +181,7 @@ export default function AffiliatePage() {
                     <Percent className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">2.44%</div>
+                    <div className="text-2xl font-bold">{conversionRate.toFixed(2)}%</div>
                     <p className="text-xs text-muted-foreground">Clicks to conversions</p>
                 </CardContent>
                 </Card>
@@ -225,9 +207,9 @@ export default function AffiliatePage() {
                         <CardDescription>Your traffic for the last 7 days.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                         {mockWeeklyClicks.length > 0 ? (
+                         {weeklyClicks.length > 0 ? (
                             <ChartContainer config={chartConfig} className="h-40 w-full">
-                                <RechartsBarChart data={mockWeeklyClicks} accessibilityLayer>
+                                <RechartsBarChart data={weeklyClicks} accessibilityLayer>
                                     <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false}/>
                                     <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                                     <RechartsTooltip cursor={{ fill: 'hsl(var(--muted))' }} content={<ChartTooltipContent />} />
@@ -256,8 +238,8 @@ export default function AffiliatePage() {
                     </TableRow>
                     </TableHeader>
                     <TableBody>
-                    {mockReferrals.length > 0 ? (
-                        mockReferrals.map((item) => (
+                    {referrals.length > 0 ? (
+                        referrals.map((item) => (
                             <TableRow key={item.id}>
                                 <TableCell className="font-medium">{item.product}</TableCell>
                                 <TableCell>{item.date}</TableCell>
@@ -387,7 +369,7 @@ export default function AffiliatePage() {
                     <CardDescription>Download banners and images to use in your promotions.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {mockBanners.length > 0 ? mockBanners.map((banner: any) => (
+                    {banners.length > 0 ? banners.map((banner: any) => (
                         <Card key={banner.name} className="overflow-hidden">
                             <div className="relative aspect-video bg-muted">
                             <Image src={banner.url} alt={banner.name} fill className="object-cover" data-ai-hint={banner['data-ai-hint']} />
@@ -447,7 +429,7 @@ export default function AffiliatePage() {
                                 Top Converting Links
                             </h3>
                             <div className="space-y-4">
-                                {mockTopLinks.length > 0 ? mockTopLinks.map((link: any) => (
+                                {topLinks.length > 0 ? topLinks.map((link: any) => (
                                     <div key={link.product}>
                                         <p className="font-semibold text-sm truncate">{link.product}</p>
                                         <p className="text-xs text-muted-foreground">
@@ -478,8 +460,8 @@ export default function AffiliatePage() {
                     </TableRow>
                     </TableHeader>
                     <TableBody>
-                    {mockReferrals.length > 0 ? (
-                        mockReferrals.map((item) => (
+                    {referrals.length > 0 ? (
+                        referrals.map((item) => (
                             <TableRow key={item.id}>
                                 <TableCell className="font-medium">{item.product}</TableCell>
                                 <TableCell>{item.date}</TableCell>
@@ -519,8 +501,8 @@ export default function AffiliatePage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                            {mockTeam.length > 0 ? (
-                                mockTeam.map((member) => (
+                            {team.length > 0 ? (
+                                team.map((member) => (
                                 <TableRow key={member.id}>
                                     <TableCell>{member.name}</TableCell>
                                     <TableCell><Badge variant={member.status === 'Active' ? 'default' : 'secondary'}>{member.status}</Badge></TableCell>
@@ -541,13 +523,16 @@ export default function AffiliatePage() {
                                 <CardTitle className="text-lg">Team Leaderboard</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3">
-                                {mockTeam.filter(m => m.status === 'Active').sort((a,b) => b.earnings - a.earnings).map((member, index) => (
+                                {team.filter(m => m.status === 'Active').sort((a,b) => b.earnings - a.earnings).map((member, index) => (
                                     <div key={member.id} className="flex items-center gap-4">
                                         <div className="text-lg font-bold">{index + 1}</div>
                                         <p>{member.name}</p>
                                         <p className="ml-auto font-semibold">KES {member.earnings.toLocaleString()}</p>
                                     </div>
                                 ))}
+                                {team.length === 0 && (
+                                    <p className="text-sm text-center text-muted-foreground py-4">Your team leaderboard will appear here.</p>
+                                )}
                             </CardContent>
                         </Card>
                         <Button className="w-full">Invite New Member</Button>
@@ -574,11 +559,11 @@ export default function AffiliatePage() {
                     <div className="grid gap-6 md:grid-cols-2">
                         <div className="p-6 border rounded-lg space-y-4">
                             <p className="text-sm font-medium text-muted-foreground">Available for Payout</p>
-                            <p className="text-3xl font-bold">KES 7,500.00</p>
+                            <p className="text-3xl font-bold">KES {availableForPayout.toLocaleString()}</p>
                             <p className="text-xs text-muted-foreground">Based on approved commissions.</p>
                             <Dialog>
                                 <DialogTrigger asChild>
-                                    <Button>Request Payout</Button>
+                                    <Button disabled={availableForPayout <= 0}>Request Payout</Button>
                                 </DialogTrigger>
                                 <DialogContent className="sm:max-w-md">
                                     <DialogHeader>
@@ -588,7 +573,7 @@ export default function AffiliatePage() {
                                         </DialogDescription>
                                     </DialogHeader>
                                     <div className="py-4">
-                                        <Label htmlFor="amount">Available to withdraw: KES 7,500.00</Label>
+                                        <Label htmlFor="amount">Available to withdraw: KES {availableForPayout.toLocaleString()}</Label>
                                         <Input id="amount" type="number" placeholder="Enter amount..." />
                                     </div>
                                     <DialogFooter>
@@ -602,8 +587,8 @@ export default function AffiliatePage() {
                             <h4 className="font-semibold mb-2">Withdrawal History</h4>
                             <Table>
                                 <TableBody>
-                                    {mockPayouts.length > 0 ? (
-                                        mockPayouts.map((item) => (
+                                    {payouts.length > 0 ? (
+                                        payouts.map((item) => (
                                         <TableRow key={item.id}>
                                             <TableCell>
                                                 <p className="font-medium">KES {item.amount.toLocaleString()}</p>
