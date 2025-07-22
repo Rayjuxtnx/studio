@@ -14,10 +14,10 @@ import { useAuth } from '@/hooks/use-auth';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
+export default function SellerProfilePage({ params }: { params: Promise<{ sellerId: string }> }) {
   const router = useRouter();
   const { user: currentUser } = useAuth();
-  const sellerId = params.sellerId;
+  const { sellerId } = React.use(params);
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
