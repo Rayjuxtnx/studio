@@ -578,20 +578,20 @@ export default function Home() {
     return (
         <Card>
             <CardHeader className="p-4">
-                <div className="flex items-center gap-3">
+                 <Link href={`/seller/${item.requester.id}`} className="group/seller flex items-center gap-3 w-fit">
                     <Avatar className="h-10 w-10">
                         <AvatarImage src={item.requester.image} />
                         <AvatarFallback><UserIcon /></AvatarFallback>
                     </Avatar>
                     <div>
-                        <p className="font-semibold text-sm">{item.requester.name}</p>
+                        <p className="font-semibold text-sm group-hover/seller:text-primary">{item.requester.name}</p>
                         <div className="text-xs text-muted-foreground flex items-center gap-1">
                             <span><TimeAgo date={item.createdAt} /></span>
                             <span>•</span>
                             <Badge variant="outline" className="text-xs">Request</Badge>
                         </div>
                     </div>
-                </div>
+                </Link>
             </CardHeader>
             <CardContent className="p-4 pt-0">
                 <h3 className="text-lg font-bold font-headline mb-2">{item.title}</h3>
