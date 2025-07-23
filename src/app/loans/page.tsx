@@ -11,20 +11,34 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoansMarketplacePage() {
-    const [allLenders, setAllLenders] = React.useState<User[]>([]);
+    const [allPackages, setAllPackages] = React.useState<LendingPackage[]>([]);
     const { toast } = useToast();
 
-    React.useEffect(() => {
+    const loadLendersAndPackages = React.useCallback(() => {
         try {
             const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
             const shylocks = allUsers.filter(u => u.role === 'shylock' && u.kyc?.shylockStatus === 'verified' && u.lendingPackages && u.lendingPackages.length > 0);
-            setAllLenders(shylocks);
+            const packages = shylocks.flatMap(lender => lender.lendingPackages?.map(pkg => ({...pkg, lenderImage: lender.image, lenderName: lender.businessName || lender.name })) || []);
+            setAllPackages(packages);
         } catch (error) {
             console.error("Failed to load lenders", error);
         }
     }, []);
 
-    const allPackages = allLenders.flatMap(lender => lender.lendingPackages?.map(pkg => ({...pkg, lenderImage: lender.image})) || []);
+    React.useEffect(() => {
+        loadLendersAndPackages();
+        
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === 'users') {
+                loadLendersAndPackages();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, [loadLendersAndPackages]);
 
     const handleApply = (pkg: LendingPackage) => {
         toast({
