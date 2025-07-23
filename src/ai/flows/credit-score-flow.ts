@@ -11,6 +11,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { geminiPro } from '@genkit-ai/googleai';
 
 const CreditRiskInputSchema = z.object({
   userId: z.string().describe("The user's unique identifier."),
@@ -52,6 +53,7 @@ const prompt = ai.definePrompt({
   name: 'creditRiskPrompt',
   input: { schema: CreditRiskInputSchema },
   output: { schema: CreditRiskOutputSchema },
+  model: 'googleai/gemini-2.0-flash',
   prompt: `You are a credit risk analyst for an African e-commerce and services marketplace called Shop Za Africa.
   
   Your task is to assess the creditworthiness of a user based on the data provided. Provide a risk score from 0 (very low risk) to 100 (very high risk) and a brief justification.

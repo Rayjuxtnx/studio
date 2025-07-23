@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, X, MoreHorizontal, User, Eye, BarChart2 } from 'lucide-react';
+import { Check, X, MoreHorizontal, User, Eye, BarChart2, CheckCircle, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
-import type { LoanRequest, User as AppUser, UserLoan } from '@/lib/types';
+import type { LoanRequest, User as AppUser, Order, UserLoan } from '@/lib/types';
 import { addDays, formatDistanceToNow, differenceInMonths } from 'date-fns';
 import { assessCreditRisk, type CreditRiskInput, type CreditRiskOutput } from '@/ai/flows/credit-score-flow';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
@@ -25,6 +25,17 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
+
+type AssessmentData = CreditRiskOutput & {
+  raw: {
+    kycStatus: string;
+    timeOnPlatform: number;
+    orderCount: number;
+    paidLoanCount: number;
+    totalLoanCount: number;
+  }
+};
 
 
 export default function BorrowerRequestsPage() {
@@ -32,7 +43,7 @@ export default function BorrowerRequestsPage() {
     const { user: lenderUser, updateUser: updateLender } = useAuth();
     const [requests, setRequests] = React.useState<LoanRequest[]>([]);
     const [selectedRequest, setSelectedRequest] = React.useState<LoanRequest | null>(null);
-    const [assessment, setAssessment] = React.useState<CreditRiskOutput | null>(null);
+    const [assessment, setAssessment] = React.useState<AssessmentData | null>(null);
     const [isAssessing, setIsAssessing] = React.useState(false);
 
 
@@ -148,28 +159,41 @@ export default function BorrowerRequestsPage() {
                 return;
             }
 
-            const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const allOrders: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
             const userOrders = allOrders.filter((o: any) => o.buyerId === borrower.id);
             const transactionHistory = userOrders.length > 0
-                ? `User has completed ${userOrders.length} orders. Last order was on ${new Date(userOrders[0].date).toLocaleDateString()}.`
+                ? `User has completed ${userOrders.length} orders. Last order was on ${new Date(userOrders[0]?.date || new Date()).toLocaleDateString()}.`
                 : 'No transaction history found.';
 
-            const loanHistory = borrower.loans && borrower.loans.length > 0
-                ? `User has ${borrower.loans.length} loans. ${borrower.loans.filter(l => l.status === 'paid').length} are fully paid.`
+            const paidLoanCount = borrower.loans?.filter(l => l.status === 'paid').length || 0;
+            const totalLoanCount = borrower.loans?.length || 0;
+
+            const loanHistory = totalLoanCount > 0
+                ? `User has ${totalLoanCount} loans. ${paidLoanCount} are fully paid.`
                 : 'No loan history found.';
 
             const timeOnPlatform = differenceInMonths(new Date(), new Date(new Date().setMonth(new Date().getMonth() - (Math.floor(Math.random()*12) + 1)) ));
+            const kycStatus = borrower.kyc?.status || 'unverified';
 
             const input: CreditRiskInput = {
                 userId: borrower.id,
-                kycStatus: borrower.kyc?.status || 'unverified',
+                kycStatus,
                 timeOnPlatformInMonths: timeOnPlatform,
                 transactionHistory,
                 loanHistory,
             };
 
             const result = await assessCreditRisk(input);
-            setAssessment(result);
+            setAssessment({
+                ...result,
+                raw: {
+                    kycStatus,
+                    timeOnPlatform,
+                    orderCount: userOrders.length,
+                    paidLoanCount,
+                    totalLoanCount
+                }
+            });
 
         } catch (error) {
              toast({ title: 'Assessment Failed', description: 'Could not generate risk assessment.', variant: 'destructive' });
@@ -194,6 +218,14 @@ export default function BorrowerRequestsPage() {
                 </div>
             ) : assessment && (
                 <div className="space-y-4 py-4">
+                    <div className="space-y-2 text-sm p-4 bg-muted/50 rounded-lg">
+                        <h4 className="font-semibold mb-2">Real-Time Data</h4>
+                         <div className="flex justify-between"><span>KYC Status:</span> <span className="font-medium capitalize">{assessment.raw.kycStatus}</span></div>
+                         <div className="flex justify-between"><span>On Platform For:</span> <span className="font-medium">{assessment.raw.timeOnPlatform} months</span></div>
+                         <div className="flex justify-between"><span>Completed Orders:</span> <span className="font-medium">{assessment.raw.orderCount}</span></div>
+                         <div className="flex justify-between"><span>Loan History:</span> <span className="font-medium">{assessment.raw.paidLoanCount} / {assessment.raw.totalLoanCount} paid</span></div>
+                    </div>
+                     <Separator />
                      <div className="grid grid-cols-2 gap-4 text-center">
                         <div className="space-y-1">
                             <Label>Risk Score</Label>
