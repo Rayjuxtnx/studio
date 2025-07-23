@@ -26,9 +26,9 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    if (sellerId) {
+  
+  const loadData = React.useCallback(() => {
+     if (sellerId) {
       try {
         const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
         const foundSeller = users.find(u => u.id === sellerId);
@@ -47,7 +47,23 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         setIsLoading(false);
       }
     }
-  }, [sellerId, products, currentUser]); // Re-run effect if currentUser changes, to update follow status
+  }, [sellerId, products]);
+
+  React.useEffect(() => {
+    loadData();
+
+    // Listen for changes in localStorage to update profile in real-time
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'users') {
+        loadData();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [loadData]);
+
 
   const handleMessageSeller = () => {
     if (!currentUser) {
@@ -66,6 +82,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   }
 
   const isFollowing = currentUser?.following?.includes(sellerId) ?? false;
+  const isOwnProfile = currentUser?.id === sellerId;
 
   if (isLoading) {
     return (
@@ -110,7 +127,6 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   const isFullyVerified = seller.kyc?.status === 'verified' && seller.kyc?.businessStatus === 'verified';
   const hasBusinessInfo = seller.businessName;
   const isFrozen = seller.status === 'frozen';
-  const isOwnProfile = currentUser?.id === seller.id;
 
 
   return (
