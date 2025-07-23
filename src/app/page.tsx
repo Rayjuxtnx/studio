@@ -3,13 +3,12 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { ProductCard } from '@/components/product-card';
 import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
-import type { Product, User, PublicRequest, LenderPost } from '@/lib/types';
+import type { Product, User, PublicRequest, Post } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { useRequests } from '@/hooks/use-requests';
@@ -26,9 +25,11 @@ import { Logo } from '@/components/shared/logo';
 import { TimeAgo } from '@/components/shared/time-ago';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 
-type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' }) | (LenderPost & { type: 'lender_post', requester: {id: string, name: string, image?: string}});
+type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' }) | (Post & { type: 'post' });
 
 export default function Home() {
   const { products } = useProducts();
@@ -51,7 +52,7 @@ export default function Home() {
       // Role-based filtering
       let filteredFeed = feed;
       if (userRole === 'buyer') {
-          filteredFeed = feed.filter(item => item.type === 'product' || item.type === 'announcement' || item.type === 'lender_post');
+          filteredFeed = feed.filter(item => item.type === 'product' || item.type === 'announcement' || item.type === 'post');
       }
 
       // Sorting logic
@@ -69,7 +70,7 @@ export default function Home() {
           }
 
           // Category preference sorting
-          if (a.type !== 'lender_post' && a.type !== 'request' && b.type !== 'lender_post' && b.type !== 'request' && followedCategories.length > 0) {
+          if (a.type === 'product' && b.type === 'product' && followedCategories.length > 0) {
               const aIsFollowed = followedCategories.includes(a.category);
               const bIsFollowed = b.category ? followedCategories.includes(b.category) : false;
               if (aIsFollowed && !bIsFollowed) return -1;
@@ -96,15 +97,10 @@ export default function Home() {
             const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product', createdAt: p.createdAt || new Date().toISOString() }));
             const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
 
-            const lenderPosts: FeedItem[] = users
-                .filter(u => u.role === 'shylock' && u.posts && u.posts.length > 0)
-                .flatMap(lender => lender.posts!.map(post => ({
-                    ...post,
-                    type: 'lender_post' as const,
-                    requester: { id: lender.id, name: lender.businessName || lender.name, image: lender.image },
-                })));
+            const allPosts: FeedItem[] = users
+                .flatMap(u => u.posts?.map(post => ({...post, type: 'post' as const})) || []);
 
-            const combinedFeed = [...productFeedItems, ...requestFeedItems, ...lenderPosts];
+            const combinedFeed = [...productFeedItems, ...requestFeedItems, ...allPosts];
             const sortedFeed = sortFeed(combinedFeed);
 
             setAllFeedItems(sortedFeed);
@@ -319,6 +315,103 @@ export default function Home() {
     );
 };
 
+  const GenericPost = ({ item }: { item: Post }) => {
+    const [isLiked, setIsLiked] = React.useState(false);
+    const [likeCount, setLikeCount] = React.useState(item.likes);
+    const [showComments, setShowComments] = React.useState(false);
+    const [comments, setComments] = React.useState(item.comments);
+
+    const handleLike = () => {
+        if (!user) {
+            toast({ title: "Login Required", description: "You must be logged in to like a post.", variant: "destructive" });
+            return;
+        }
+        setIsLiked(!isLiked);
+        setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
+    };
+
+    const handleCommentSubmit = (commentText: string) => {
+        if (!user) {
+            toast({ title: "Login Required", description: "You must be logged in to comment.", variant: "destructive" });
+            return;
+        }
+        const newComment = {
+            userId: user.id,
+            userName: user.name,
+            userImage: user.image,
+            text: commentText,
+            createdAt: new Date().toISOString(),
+        };
+        setComments(prev => [...prev, newComment]);
+    };
+
+    const handleShare = () => {
+        toast({ title: "Shared!", description: "This post has been shared." });
+    };
+
+    return (
+        <Card className="w-full overflow-hidden flex flex-col transition-all group">
+            <CardHeader className="p-4">
+                 <div className="flex items-center gap-3">
+                    <Link href={`/seller/${item.authorId}`} className="group/seller flex items-center gap-3 w-fit">
+                        <Avatar className="h-10 w-10">
+                            <AvatarImage src={item.authorImage} />
+                            <AvatarFallback><UserIcon /></AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                                {item.authorName}
+                            </p>
+                            <div className="flex items-center gap-1">
+                                <p className="text-xs text-muted-foreground"><TimeAgo date={item.createdAt} /></p>
+                            </div>
+                        </div>
+                    </Link>
+                </div>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+                <p className="text-foreground/90 whitespace-pre-wrap">{item.text}</p>
+            </CardContent>
+            {item.imageUrl && (
+                <div className="aspect-video bg-muted relative">
+                    <Image src={item.imageUrl} alt="Post image" fill className="object-cover" />
+                </div>
+            )}
+            {item.videoUrl && (
+                 <div className="aspect-video bg-muted relative">
+                     <Link href={item.videoUrl} className="block w-full h-full" target="_blank">
+                        <Image src={'https://placehold.co/1200x630.png'} alt="Video post" fill className="object-cover" data-ai-hint="video announcement"/>
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                            <Video className="h-16 w-16 text-white/80" />
+                        </div>
+                    </Link>
+                </div>
+            )}
+            <CardFooter className="p-2 flex flex-col items-start">
+                 {(isLiked || comments.length > 0) && (
+                    <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
+                        <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
+                        <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
+                    </div>
+                )}
+                <Separator className="my-1" />
+                <div className="w-full grid grid-cols-3">
+                    <Button variant="ghost" className={cn("text-muted-foreground", isLiked && "text-primary")} onClick={handleLike}>
+                        <ThumbsUp className={cn("mr-2", isLiked && "fill-primary")} /> Like
+                    </Button>
+                    <Button variant="ghost" className="text-muted-foreground" onClick={() => setShowComments(!showComments)}>
+                        <MessageCircle className="mr-2" /> Comment
+                    </Button>
+                    <Button variant="ghost" className="text-muted-foreground" onClick={handleShare}>
+                        <Share2 className="mr-2" /> Share
+                    </Button>
+                </div>
+                {showComments && <CommentSection comments={comments} onCommentSubmit={handleCommentSubmit} user={user} />}
+            </CardFooter>
+        </Card>
+    );
+};
+
   const ProductPost = ({ item, isAnnouncement = false }: { item: Product, isAnnouncement?: boolean }) => {
     const [isLiked, setIsLiked] = React.useState(false);
     const [likeCount, setLikeCount] = React.useState(isAnnouncement ? 1000000 : Math.floor(Math.random() * 50));
@@ -446,41 +539,6 @@ export default function Home() {
     );
   };
 
-  const LenderPostCard = ({ item }: { item: FeedItem & { type: 'lender_post' } }) => {
-    return (
-        <Card>
-            <CardHeader className="p-4">
-                <div className="flex items-center gap-3">
-                    <Link href={`/seller/${item.requester.id}`} className="group/seller flex items-center gap-3 w-fit">
-                        <Avatar className="h-10 w-10">
-                            <AvatarImage src={item.requester.image} />
-                            <AvatarFallback><UserIcon /></AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
-                                {item.requester.name}
-                            </p>
-                            <div className="flex items-center gap-1">
-                                <p className="text-xs text-muted-foreground"><TimeAgo date={item.createdAt} /></p>
-                                <span>•</span>
-                                <Badge variant="destructive" className="text-xs">Lender Post</Badge>
-                            </div>
-                        </div>
-                    </Link>
-                </div>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-                <p className="text-foreground/90 whitespace-pre-wrap">{item.text}</p>
-            </CardContent>
-            <CardFooter>
-                 <Button variant="outline" asChild>
-                    <Link href={`/seller/${item.requester.id}`}>View Lender Profile</Link>
-                </Button>
-            </CardFooter>
-        </Card>
-    );
-};
-
   const RequestPost = ({ item }: { item: PublicRequest }) => {
     const [isLiked, setIsLiked] = React.useState(false);
     const [likeCount, setLikeCount] = React.useState(0);
@@ -569,64 +627,127 @@ export default function Home() {
     );
   };
 
-  const MainFeed = () => (
-    <main className="w-full lg:w-1/2 xl:w-3/5 space-y-6">
-        <Card>
-            <CardContent className="p-4 space-y-4">
-                <div className="flex items-start gap-4">
-                    <Avatar>
-                        <AvatarImage src={user?.image} />
-                        <AvatarFallback><UserIcon /></AvatarFallback>
-                    </Avatar>
-                     <Textarea 
-                        placeholder={`What's on your mind, ${user?.name || 'guest'}?`}
-                        className="flex-1 bg-muted border-none focus-visible:ring-0 focus-visible:ring-offset-0"
-                        rows={2}
-                    />
-                </div>
-                <div className="flex justify-around items-center pt-4 border-t">
-                    <Button variant="ghost" className="w-full text-green-500 hover:text-green-600" onClick={() => router.push('/sell')}>
-                        <Package className="mr-2"/>List Item
-                    </Button>
-                     <Separator orientation="vertical" className="h-6" />
-                    <Button variant="ghost" className="w-full text-blue-500 hover:text-blue-600" onClick={() => router.push('/dashboard/requests/post')}>
-                        <Megaphone className="mr-2"/>Post Request
-                    </Button>
-                     <Separator orientation="vertical" className="h-6" />
-                     <Button variant="ghost" className="w-full text-orange-500 hover:text-orange-600">
-                        <Paperclip className="mr-2"/>Attachment
-                    </Button>
-                </div>
-            </CardContent>
-        </Card>
+  const MainFeed = () => {
+    const [postContent, setPostContent] = React.useState('');
+    const [postImage, setPostImage] = React.useState<string | null>(null);
+    const [postVideoUrl, setPostVideoUrl] = React.useState('');
+    const imageInputRef = React.useRef<HTMLInputElement>(null);
 
-        {newPostsCount > 0 && (
-            <div className="text-center">
-                <Button variant="outline" onClick={loadNewPosts} className="shadow-md animate-in fade-in-50">
-                    <ArrowUp className="mr-2 h-4 w-4" />
-                    Show {newPostsCount} new post{newPostsCount > 1 ? 's' : ''}
-                </Button>
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPostImage(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    
+    const handleCreatePost = () => {
+        if (!user) {
+            toast({title: "Login Required", variant: "destructive"});
+            return;
+        }
+        if (!postContent && !postImage && !postVideoUrl) {
+            toast({title: "Post cannot be empty", variant: "destructive"});
+            return;
+        }
+
+        const newPost: Post = {
+            id: `post_${Date.now()}`,
+            authorId: user.id,
+            authorName: user.businessName || user.name,
+            authorImage: user.image,
+            text: postContent,
+            imageUrl: postImage || undefined,
+            videoUrl: postVideoUrl || undefined,
+            createdAt: new Date().toISOString(),
+            likes: 0,
+            comments: [],
+        };
+        
+        updateUser({ posts: [...(user.posts || []), newPost] });
+        
+        toast({ title: "Post Published!", description: "Your post is now live on the feed." });
+        setPostContent('');
+        setPostImage(null);
+        setPostVideoUrl('');
+    };
+
+    return (
+        <main className="w-full lg:w-1/2 xl:w-3/5 space-y-6">
+            <Card>
+                <CardContent className="p-4 space-y-4">
+                    <div className="flex items-start gap-4">
+                        <Avatar>
+                            <AvatarImage src={user?.image} />
+                            <AvatarFallback><UserIcon /></AvatarFallback>
+                        </Avatar>
+                        <Textarea 
+                            placeholder={`What's on your mind, ${user?.name || 'guest'}?`}
+                            className="flex-1 bg-muted border-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                            rows={2}
+                            value={postContent}
+                            onChange={(e) => setPostContent(e.target.value)}
+                        />
+                    </div>
+                    {postImage && (
+                        <div className="relative w-full max-w-sm aspect-video">
+                            <Image src={postImage} alt="Post preview" layout="fill" className="rounded-md object-cover" />
+                        </div>
+                    )}
+                    {postVideoUrl && (
+                        <div className="text-xs text-muted-foreground p-2 bg-muted rounded-md">Video URL: {postVideoUrl}</div>
+                    )}
+                    <div className="flex justify-between items-center pt-4 border-t">
+                        <div className="flex gap-1">
+                            <input type="file" ref={imageInputRef} className="hidden" accept="image/*" onChange={handleImageChange} />
+                            <Button variant="ghost" size="icon" onClick={() => imageInputRef.current?.click()}><ImageIcon className="text-green-500" /></Button>
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button variant="ghost" size="icon"><Video className="text-blue-500" /></Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <Label htmlFor="video-url">Video URL</Label>
+                                    <Input id="video-url" placeholder="e.g. https://youtube.com/watch?v=..." value={postVideoUrl} onChange={e => setPostVideoUrl(e.target.value)} />
+                                </DialogContent>
+                            </Dialog>
+                            <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard/requests/post')}><Megaphone className="text-orange-500"/></Button>
+                        </div>
+                        <Button onClick={handleCreatePost}>Post</Button>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {newPostsCount > 0 && (
+                <div className="text-center">
+                    <Button variant="outline" onClick={loadNewPosts} className="shadow-md animate-in fade-in-50">
+                        <ArrowUp className="mr-2 h-4 w-4" />
+                        Show {newPostsCount} new post{newPostsCount > 1 ? 's' : ''}
+                    </Button>
+                </div>
+            )}
+
+            <div className="space-y-6">
+                {displayedFeed.map((item) => {
+                    switch(item.type) {
+                        case 'product':
+                            return <ProductPost key={item.id} item={item} />;
+                        case 'announcement':
+                            return <ProductPost key={item.id} item={item} isAnnouncement={true} />;
+                        case 'request':
+                            return <RequestPost key={item.id} item={item as PublicRequest} />;
+                        case 'post':
+                            return <GenericPost key={item.id} item={item as Post} />;
+                        default:
+                            return null;
+                    }
+                })}
             </div>
-        )}
-
-        <div className="space-y-6">
-            {displayedFeed.map((item) => {
-                switch(item.type) {
-                    case 'product':
-                        return <ProductPost key={item.id} item={item} />;
-                    case 'announcement':
-                        return <ProductPost key={item.id} item={item} isAnnouncement={true} />;
-                    case 'request':
-                        return <RequestPost key={item.id} item={item as PublicRequest} />;
-                    case 'lender_post':
-                        return <LenderPostCard key={item.id} item={item as FeedItem & { type: 'lender_post' }} />;
-                    default:
-                        return null;
-                }
-            })}
-        </div>
-    </main>
-  );
+        </main>
+    )
+  };
 
   const RightSidebar = () => {
     const [userSearchTerm, setUserSearchTerm] = React.useState('');

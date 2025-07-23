@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Banknote, Percent, TrendingUp, HandCoins, Users, Clock, AlertTriangle, Wallet, ArrowUpFromLine, ArrowDownToLine, Smartphone, CreditCard, Bitcoin, QrCode, ShieldCheck, Info, Send } from 'lucide-react';
+import { Banknote, Percent, TrendingUp, HandCoins, Users, Clock, AlertTriangle, Wallet, ArrowUpFromLine, ArrowDownToLine, Smartphone, CreditCard, Bitcoin, QrCode, ShieldCheck, Info, Send, Image as ImageIcon } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -39,12 +39,19 @@ export default function ShylockPage() {
     const [posts, setPosts] = React.useState<Post[]>([]);
     const [shylockStatus, setShylockStatus] = React.useState('unverified');
 
-    React.useEffect(() => {
+    const loadData = React.useCallback(() => {
         if (user) {
             setShylockStatus(user.kyc?.shylockStatus || 'unverified');
             setPosts(user.posts || []);
         }
     }, [user]);
+
+    React.useEffect(() => {
+        loadData();
+        window.addEventListener('storage', loadData);
+        return () => window.removeEventListener('storage', loadData);
+    }, [loadData]);
+
 
     const MINIMUM_TOPUP_AMOUNT = 100;
     const MINIMUM_WITHDRAWAL_AMOUNT = 50;
