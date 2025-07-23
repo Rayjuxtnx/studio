@@ -53,10 +53,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const checkUser = () => {
         try {
             const storedAuth = localStorage.getItem('isLoggedIn');
-            const storedUser = localStorage.getItem('currentUser');
+            let storedUser = localStorage.getItem('currentUser');
+            
             if (storedAuth === 'true' && storedUser) {
-                const userObject = JSON.parse(storedUser);
-                 if (userObject.role) { // A simple check to see if it's a user object
+                let userObject = JSON.parse(storedUser);
+
+                // **FIX**: If the master user list has been updated, refresh the current user's data from it.
+                // This ensures admin changes (like verification) are reflected.
+                const allUsers = getUsersFromStorage();
+                const updatedUserFromList = allUsers.find(u => u.id === userObject.id);
+                if (updatedUserFromList) {
+                    userObject = updatedUserFromList;
+                    // Re-sync the currentUser in localStorage to stay up-to-date.
+                    localStorage.setItem('currentUser', JSON.stringify(userObject));
+                }
+                
+                if (userObject.role) { // A simple check to see if it's a user object
                     setIsLoggedIn(true);
                     setUser(userObject);
                 }
