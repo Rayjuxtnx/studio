@@ -7,13 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Banknote, Percent, TrendingUp, HandCoins, Users, Clock, AlertTriangle, Wallet, ArrowUpFromLine, ArrowDownToLine, Smartphone, CreditCard, Bitcoin, QrCode } from 'lucide-react';
+import { Banknote, Percent, TrendingUp, HandCoins, Users, Clock, AlertTriangle, Wallet, ArrowUpFromLine, ArrowDownToLine, Smartphone, CreditCard, Bitcoin, QrCode, ShieldCheck, Info } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Transaction, User } from '@/lib/types';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 export default function ShylockPage() {
@@ -34,6 +35,7 @@ export default function ShylockPage() {
 
     const MINIMUM_TOPUP_AMOUNT = 100;
     const MINIMUM_WITHDRAWAL_AMOUNT = 50;
+    const shylockStatus = user?.kyc?.shylockStatus || 'unverified';
     
      const handleTopUp = () => {
         const amount = parseFloat(topUpAmount);
@@ -125,6 +127,14 @@ export default function ShylockPage() {
 
     const handleCreateLoan = (e: React.FormEvent) => {
         e.preventDefault();
+        if (shylockStatus !== 'verified') {
+             toast({
+                title: 'Verification Required',
+                description: `Please verify your Shylock account in Settings to issue loans.`,
+                variant: 'destructive'
+            });
+            return;
+        }
         toast({
             title: 'Loan Created!',
             description: 'The loan offer has been sent to the borrower for review.'
@@ -138,6 +148,23 @@ export default function ShylockPage() {
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Lending Dashboard</h1>
+       {shylockStatus !== 'verified' && (
+             <Alert variant={shylockStatus === 'rejected' ? 'destructive' : 'default'}>
+                {shylockStatus === 'unverified' && <AlertTriangle className="h-4 w-4" />}
+                {shylockStatus === 'pending' && <Info className="h-4 w-4" />}
+                {shylockStatus === 'rejected' && <AlertTriangle className="h-4 w-4" />}
+                <AlertTitle>
+                    {shylockStatus === 'unverified' && 'Your Shylock Account is Unverified'}
+                    {shylockStatus === 'pending' && 'Your Application is Under Review'}
+                    {shylockStatus === 'rejected' && 'Your Application Was Not Approved'}
+                </AlertTitle>
+                <AlertDescription>
+                    {shylockStatus === 'unverified' && 'Please submit your profile for verification in Settings to enable all features.'}
+                    {shylockStatus === 'pending' && 'We are currently reviewing your Shylock application. We will notify you once the process is complete.'}
+                    {shylockStatus === 'rejected' && 'Unfortunately, we could not approve your application at this time. Please contact support for more information.'}
+                </AlertDescription>
+            </Alert>
+        )}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

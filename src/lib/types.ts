@@ -132,6 +132,7 @@ export type User = {
     businessDetails?: string;
     businessStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
     affiliateStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+    shylockStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
   };
   messages?: Conversation[];
   alliances?: Alliance[];

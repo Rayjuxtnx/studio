@@ -90,6 +90,14 @@ export default function AffiliatePage() {
     }
     
     const handleRequestPayout = () => {
+        if (affiliateStatus !== 'verified') {
+            toast({
+                title: 'Verification Required',
+                description: 'Please verify your affiliate account to request payouts.',
+                variant: 'destructive',
+            });
+            return;
+        }
         toast({
             title: "Payout Requested",
             description: "Your request has been submitted for processing."
@@ -601,7 +609,7 @@ export default function AffiliatePage() {
                             <p className="text-xs text-muted-foreground">Based on approved commissions.</p>
                             <Dialog>
                                 <DialogTrigger asChild>
-                                    <Button disabled={availableForPayout <= 0}>Request Payout</Button>
+                                    <Button disabled={availableForPayout <= 0 || affiliateStatus !== 'verified'}>Request Payout</Button>
                                 </DialogTrigger>
                                 <DialogContent className="sm:max-w-md">
                                     <DialogHeader>
