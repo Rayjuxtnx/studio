@@ -25,7 +25,7 @@ import { Logo } from '@/components/shared/logo';
 import { TimeAgo } from '@/components/shared/time-ago';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
 
@@ -319,7 +319,7 @@ export default function Home() {
     const [isLiked, setIsLiked] = React.useState(false);
     const [likeCount, setLikeCount] = React.useState(item.likes);
     const [showComments, setShowComments] = React.useState(false);
-    const [comments, setComments] = React.useState(item.comments);
+    const [comments, setComments] = React.useState(item.comments || []);
 
     const handleLike = () => {
         if (!user) {
@@ -388,10 +388,10 @@ export default function Home() {
                 </div>
             )}
             <CardFooter className="p-2 flex flex-col items-start">
-                 {(isLiked || comments.length > 0) && (
+                 {(isLiked || (comments && comments.length > 0)) && (
                     <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
                         <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
-                        <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
+                        <span>{comments && comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
                     </div>
                 )}
                 <Separator className="my-1" />
@@ -709,8 +709,16 @@ export default function Home() {
                                     <Button variant="ghost" size="icon"><Video className="text-blue-500" /></Button>
                                 </DialogTrigger>
                                 <DialogContent>
-                                    <Label htmlFor="video-url">Video URL</Label>
-                                    <Input id="video-url" placeholder="e.g. https://youtube.com/watch?v=..." value={postVideoUrl} onChange={e => setPostVideoUrl(e.target.value)} />
+                                    <DialogHeader>
+                                        <DialogTitle>Embed Video</DialogTitle>
+                                    </DialogHeader>
+                                    <div className="py-4">
+                                        <Label htmlFor="video-url">Video URL</Label>
+                                        <Input id="video-url" placeholder="e.g. https://youtube.com/watch?v=..." value={postVideoUrl} onChange={e => setPostVideoUrl(e.target.value)} />
+                                    </div>
+                                    <DialogFooter>
+                                        <Button onClick={() => setPostVideoUrl(postVideoUrl)}>Add Video</Button>
+                                    </DialogFooter>
                                 </DialogContent>
                             </Dialog>
                             <Button variant="ghost" size="icon" onClick={() => router.push('/dashboard/requests/post')}><Megaphone className="text-orange-500"/></Button>
