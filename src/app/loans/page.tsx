@@ -6,13 +6,21 @@ import type { User, LendingPackage } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Banknote, HandCoins, Percent, Calendar, FileText, CheckCircle } from 'lucide-react';
+import { Banknote, HandCoins, Percent, Calendar, FileText, CheckCircle, Info } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function LoansMarketplacePage() {
     const [allPackages, setAllPackages] = React.useState<LendingPackage[]>([]);
+    const { user } = useAuth();
     const { toast } = useToast();
+    const [applyingPackageId, setApplyingPackageId] = React.useState<string | null>(null);
+    const [appliedPackageIds, setAppliedPackageIds] = React.useState<Set<string>>(new Set());
 
     const loadLendersAndPackages = React.useCallback(() => {
         try {
@@ -41,10 +49,21 @@ export default function LoansMarketplacePage() {
     }, [loadLendersAndPackages]);
 
     const handleApply = (pkg: LendingPackage) => {
-        toast({
-            title: "Application Sent!",
-            description: `Your request for the "${pkg.packageName}" has been sent to ${pkg.lenderName}.`,
-        });
+        if (!user) {
+            toast({ title: 'Please log in', description: 'You must be logged in to apply for a loan.', variant: 'destructive'});
+            return;
+        }
+
+        setApplyingPackageId(null); // Close the dialog
+        setAppliedPackageIds(prev => new Set(prev).add(pkg.id));
+
+        // Simulate API call
+        setTimeout(() => {
+            toast({
+                title: "Application Sent!",
+                description: `Your request for the "${pkg.packageName}" has been sent to ${pkg.lenderName}.`,
+            });
+        }, 500);
     };
 
     return (
@@ -65,7 +84,9 @@ export default function LoansMarketplacePage() {
                 <div className="container mx-auto px-4">
                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {allPackages.length > 0 ? (
-                            allPackages.map((pkg) => (
+                            allPackages.map((pkg) => {
+                                const isApplied = appliedPackageIds.has(pkg.id);
+                                return (
                                 <Card key={pkg.id} className="flex flex-col">
                                     <CardHeader>
                                         <div className="flex items-center gap-3 mb-2">
@@ -115,10 +136,50 @@ export default function LoansMarketplacePage() {
                                         )}
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full" onClick={() => handleApply(pkg)}>Apply Now</Button>
+                                        <Dialog onOpenChange={(isOpen) => !isOpen && setApplyingPackageId(null)}>
+                                            <DialogTrigger asChild>
+                                                <Button 
+                                                    className="w-full" 
+                                                    disabled={isApplied}
+                                                    onClick={() => setApplyingPackageId(pkg.id)}
+                                                >
+                                                    {isApplied ? 'Application Sent' : 'Apply Now'}
+                                                </Button>
+                                            </DialogTrigger>
+                                            {applyingPackageId === pkg.id && (
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Loan Application Agreement</DialogTitle>
+                                                        <DialogDescription>
+                                                            Please read and agree to the terms before applying for this loan.
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <div className="py-4 space-y-4">
+                                                        <Alert>
+                                                            <Info className="h-4 w-4" />
+                                                            <AlertTitle>Loan Details</AlertTitle>
+                                                            <AlertDescription>
+                                                                You are applying for the <strong>{pkg.packageName}</strong> from <strong>{pkg.lenderName}</strong>.
+                                                            </AlertDescription>
+                                                        </Alert>
+                                                        <div className="max-h-48 overflow-y-auto p-4 border rounded-md text-sm space-y-2">
+                                                            <h4 className="font-semibold">Key Terms:</h4>
+                                                            <p>By clicking "Agree & Submit", you acknowledge and agree to the interest rate of <strong>{pkg.interestRate}%</strong> and a repayment period of <strong>{pkg.repaymentPeriodDays} days</strong> upon approval.</p>
+                                                            <p>Failure to repay the loan by the due date may result in late fees and a negative impact on your platform credit score.</p>
+                                                            <p>All transactions are final. For full details, please review our <Link href="/terms#lending-policy" className="underline">full Lending & Borrowing Policy</Link>.</p>
+                                                        </div>
+                                                    </div>
+                                                    <DialogFooter>
+                                                        <Button variant="ghost" onClick={() => setApplyingPackageId(null)}>Cancel</Button>
+                                                        <Button onClick={() => handleApply(pkg)}>Agree & Submit Application</Button>
+                                                    </DialogFooter>
+                                                </DialogContent>
+                                            )}
+                                        </Dialog>
                                     </CardFooter>
                                 </Card>
-                            ))
+                                )
+                            })
                         ) : (
                              <div className="col-span-full text-center py-20">
                                 <HandCoins className="mx-auto h-24 w-24 text-muted-foreground" />

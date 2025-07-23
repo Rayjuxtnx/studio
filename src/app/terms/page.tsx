@@ -97,6 +97,34 @@ export default function TermsPage() {
                             </div>
                         </CardContent>
                     </Card>
+                     <Card id="lending-policy" className="mt-8">
+                        <CardHeader>
+                            <CardTitle className="text-2xl font-semibold text-foreground font-headline">10. Lending & Borrowing Policy</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 text-muted-foreground">
+                             <p>The Shop Za Africa platform facilitates peer-to-peer lending between users. By participating as either a lender ("Shylock") or a borrower, you agree to the following terms.</p>
+                            
+                            <div className="space-y-2">
+                                <h3 className="text-xl font-semibold text-foreground font-headline">For Borrowers</h3>
+                                <ul className="list-disc pl-5 space-y-1">
+                                    <li>When you apply for a loan, you are entering into a binding agreement with the lender, subject to their specified terms (interest rate, repayment period).</li>
+                                    <li>You are obligated to repay the full loan amount plus any accrued interest by the due date.</li>
+                                    <li>Failure to repay a loan on time will result in late fees as specified by the lender and a negative mark on your platform credit score, which may affect your ability to secure loans in the future.</li>
+                                    <li>Shop Za Africa acts as a facilitator and is not responsible for losses incurred. However, we will provide mediation in case of disputes.</li>
+                                </ul>
+                            </div>
+                            
+                            <div className="space-y-2">
+                                <h3 className="text-xl font-semibold text-foreground font-headline">For Lenders ("Shylocks")</h3>
+                                 <ul className="list-disc pl-5 space-y-1">
+                                    <li>You are responsible for assessing the risk of each loan you approve. Shop Za Africa provides AI-powered tools to assist in this assessment, but the final decision is yours.</li>
+                                    <li>You must not engage in predatory lending practices, including but not limited to charging exorbitant interest rates not declared in your loan package.</li>
+                                    <li>All lending activities must comply with local financial regulations.</li>
+                                     <li>Shop Za Africa charges a small percentage-based service fee on all successful interest earnings to maintain the platform.</li>
+                                </ul>
+                            </div>
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
         </div>
