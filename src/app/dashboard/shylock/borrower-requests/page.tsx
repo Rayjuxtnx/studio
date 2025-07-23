@@ -45,55 +45,52 @@ export default function BorrowerRequestsPage() {
 
         try {
             const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
-            const allRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
             
-            const lenderIndex = allUsers.findIndex(u => u.id === lenderUser.id);
-            const borrowerIndex = allUsers.findIndex(u => u.id === request.borrowerId);
-            
-            if (lenderIndex === -1) {
-                toast({ title: "Error", description: "Lender not found.", variant: 'destructive' });
-                return;
-            }
-            if (borrowerIndex === -1) {
-                toast({ title: "Error", description: "Borrower not found.", variant: 'destructive' });
-                return;
-            }
-
             if (action === 'Approved') {
-                const lenderBalance = allUsers[lenderIndex].walletBalance || 0;
-                if (lenderBalance < request.requestedAmount) {
+                const lender = allUsers.find(u => u.id === lenderUser.id);
+                const borrower = allUsers.find(u => u.id === request.borrowerId);
+                
+                if (!lender || !borrower) {
+                    toast({ title: "Error", description: "Lender or borrower not found.", variant: 'destructive' });
+                    return;
+                }
+
+                if ((lender.walletBalance || 0) < request.requestedAmount) {
                     toast({ title: "Insufficient Funds", description: "Your lending wallet balance is too low to approve this loan.", variant: 'destructive' });
                     return;
                 }
 
-                // Deduct from lender
-                const newLenderBalance = lenderBalance - request.requestedAmount;
-                allUsers[lenderIndex].walletBalance = newLenderBalance;
-
-                // Add to borrower and create loan record
-                const borrower = allUsers[borrowerIndex];
+                // Update balances
+                lender.walletBalance = (lender.walletBalance || 0) - request.requestedAmount;
                 borrower.walletBalance = (borrower.walletBalance || 0) + request.requestedAmount;
                 
+                // Add loan record to borrower
                 const newLoan: UserLoan = {
-                    orderId: `loan_${request.id}`, // Using request id to make a unique loan id
+                    orderId: `loan_${request.id}`,
                     amount: request.requestedAmount,
-                    dueDate: addDays(new Date(), 30).toISOString(), // Assuming 30 day default for now
+                    dueDate: addDays(new Date(), 30).toISOString(),
                     status: 'unpaid',
                 };
                 borrower.loans = [...(borrower.loans || []), newLoan];
-                allUsers[borrowerIndex] = borrower;
 
-                // Update lender's own state if it's the current user
-                updateLender({ walletBalance: newLenderBalance });
+                // Update lender's state in the Auth context
+                updateLender({ walletBalance: lender.walletBalance });
+
+                // Update the master user list with the modified lender and borrower
+                const updatedUsers = allUsers.map(u => {
+                    if (u.id === lender.id) return lender;
+                    if (u.id === borrower.id) return borrower;
+                    return u;
+                });
+                
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
             }
 
-            // Update request status
+            // Update request status in all cases
+            const allRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
             const updatedRequests = allRequests.map(r => 
                 r.id === request.id ? { ...r, status: action === 'Approved' ? 'approved' : 'rejected' } : r
             );
-            
-            // Persist changes
-            localStorage.setItem('users', JSON.stringify(allUsers));
             localStorage.setItem('loan_requests', JSON.stringify(updatedRequests));
 
             // Update local state to remove from UI
