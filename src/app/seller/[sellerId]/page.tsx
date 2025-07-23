@@ -7,7 +7,7 @@ import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users, MapPin } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users, MapPin, Clock } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -36,7 +36,8 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         if (foundSeller?.status === 'frozen') {
             setSellerProducts([]);
         } else {
-            const filteredProducts = products.filter(p => p.sellerId === sellerId && p.status === 'Active');
+            const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
+            const filteredProducts = allProducts.filter(p => p.sellerId === sellerId && p.status === 'Active');
             setSellerProducts(filteredProducts);
         }
       } catch (e) {
@@ -46,14 +47,14 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         setIsLoading(false);
       }
     }
-  }, [sellerId, products]);
+  }, [sellerId]);
 
   React.useEffect(() => {
     loadData();
 
     // Listen for changes in localStorage to update profile in real-time
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === 'users') {
+      if (event.key === 'users' || event.key === 'products') {
         loadData();
       }
     };
@@ -153,6 +154,11 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                  <Badge className="bg-green-100 text-green-800 text-sm py-1 px-3 gap-2">
                     <CheckCircle className="h-4 w-4" />
                     Identity Verified
+                </Badge>
+            ) : seller.kyc?.status === 'pending' ? (
+                <Badge variant="secondary" className="text-sm py-1 px-3 gap-2">
+                    <Clock className="h-4 w-4" />
+                    Pending Verification
                 </Badge>
             ) : null }
         </div>
