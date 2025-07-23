@@ -84,53 +84,58 @@ export default function Home() {
   }, [user]);
 
 
+    const loadData = React.useCallback(() => {
+        try {
+            const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            setAllUsers(users);
+            const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
+            
+            const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
+            const activeProducts = allProducts.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
+            
+            const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product', createdAt: p.createdAt || new Date().toISOString() }));
+            const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
+
+            const lenderPosts: FeedItem[] = users
+                .filter(u => u.role === 'shylock' && u.posts && u.posts.length > 0)
+                .flatMap(lender => lender.posts!.map(post => ({
+                    ...post,
+                    type: 'lender_post' as const,
+                    requester: { id: lender.id, name: lender.businessName || lender.name, image: lender.image },
+                })));
+
+            const combinedFeed = [...productFeedItems, ...requestFeedItems, ...lenderPosts];
+            const sortedFeed = sortFeed(combinedFeed);
+
+            setAllFeedItems(sortedFeed);
+            
+            if (displayedFeed.length === 0) {
+                setDisplayedFeed(sortedFeed);
+            }
+            
+            const sortedByReviews = [...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0));
+            setTrendingItems(sortedByReviews.slice(0, 3));
+
+        } catch (e) {
+            console.error("Failed to load data for homepage feed", e);
+        }
+    }, [requests, sortFeed, displayedFeed.length]);
+
+
   React.useEffect(() => {
-    try {
-        const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-        setAllUsers(users);
-        const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
-        
-        const activeProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
-        
-        const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product', createdAt: p.createdAt || new Date().toISOString() }));
-        const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
+    loadData();
 
-        const lenderPosts: FeedItem[] = users
-            .filter(u => u.role === 'shylock' && u.posts && u.posts.length > 0)
-            .flatMap(lender => lender.posts!.map(post => ({
-                ...post,
-                type: 'lender_post' as const,
-                requester: { id: lender.id, name: lender.businessName || lender.name, image: lender.image },
-            })));
-
-        const combinedFeed = [...productFeedItems, ...requestFeedItems, ...lenderPosts];
-        const sortedFeed = sortFeed(combinedFeed);
-
-        setAllFeedItems(sortedFeed);
-        
-        // On initial load, display all items.
-        if (displayedFeed.length === 0) {
-            setDisplayedFeed(sortedFeed);
-        }
-
-    } catch (e) {
-        // Fallback for safety
-        const productFeedItems: FeedItem[] = products.filter(p => p.status === 'Active').map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product' }));
-        const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
-        const combined = sortFeed([...productFeedItems, ...requestFeedItems]);
-        setAllFeedItems(combined);
-        if (displayedFeed.length === 0) {
-             setDisplayedFeed(combined);
-        }
-    }
-  }, [products, requests, user, sortFeed, displayedFeed.length]);
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'users' || event.key === 'products' || event.key === 'requests') {
+        loadData();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [loadData]);
   
-  React.useEffect(() => {
-    const activeProducts = products.filter(p => p.status === 'Active');
-    const sortedByReviews = [...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0));
-    setTrendingItems(sortedByReviews.slice(0, 3));
-  }, [products]);
-
   // Effect for smart refreshing
   React.useEffect(() => {
     const interval = setInterval(() => {

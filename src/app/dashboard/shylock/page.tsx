@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import * as React from 'react';
@@ -16,6 +17,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Transaction, User, LenderPost } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
+import { TimeAgo } from '@/components/shared/time-ago';
 
 
 export default function ShylockPage() {
@@ -483,20 +485,34 @@ export default function ShylockPage() {
                 <CardDescription>Share an update or advertisement with the community.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="space-y-2">
+                 <div className="space-y-4">
                     <Textarea 
                         placeholder="What's on your mind? Share news about your lending packages or financial tips..."
                         value={postContent}
                         onChange={(e) => setPostContent(e.target.value)}
                     />
+                    <Button onClick={handleCreatePost} disabled={!postContent.trim()}>
+                        <Send className="mr-2 h-4 w-4" />
+                        Publish Post
+                    </Button>
+                </div>
+                
+                <div className="mt-8 space-y-4">
+                    <h3 className="text-lg font-semibold">Your Recent Posts</h3>
+                    {user?.posts && user.posts.length > 0 ? (
+                        <div className="space-y-4">
+                            {user.posts.sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(post => (
+                                <div key={post.id} className="border p-4 rounded-md">
+                                    <p className="text-sm text-muted-foreground"><TimeAgo date={post.createdAt} /></p>
+                                    <p className="mt-1">{post.text}</p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground text-center py-4">You have not made any posts yet.</p>
+                    )}
                 </div>
             </CardContent>
-            <CardFooter>
-                 <Button onClick={handleCreatePost} disabled={!postContent.trim()}>
-                    <Send className="mr-2 h-4 w-4" />
-                    Publish Post
-                </Button>
-            </CardFooter>
         </Card>
       
       <Card>

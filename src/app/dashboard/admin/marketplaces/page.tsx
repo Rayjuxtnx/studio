@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -96,8 +97,8 @@ const MarketplaceTable = ({ data, type }: { data: any[], type: string }) => {
 
 export default function AdminMarketplacesPage() {
   const [lendingPackages, setLendingPackages] = React.useState<LendingPackage[]>([]);
-
-  React.useEffect(() => {
+  
+  const loadData = React.useCallback(() => {
     try {
         const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
         const allPackages = users.flatMap(user => user.lendingPackages || []);
@@ -106,6 +107,15 @@ export default function AdminMarketplacesPage() {
         console.error("Failed to load marketplace data", e);
     }
   }, []);
+
+
+  React.useEffect(() => {
+    loadData();
+    window.addEventListener('storage', loadData);
+    return () => {
+        window.removeEventListener('storage', loadData);
+    }
+  }, [loadData]);
 
   return (
     <div className="space-y-6">
