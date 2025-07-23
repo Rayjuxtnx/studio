@@ -169,7 +169,7 @@ export type User = {
   following?: string[];
   followers?: string[];
   lendingPackages?: LendingPackage[];
-  sellerCategory?: SellerCategory;
+  posts?: any[];
 };
 
 export type PublicRequest = {

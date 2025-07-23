@@ -39,10 +39,6 @@ export default function CheckoutPage() {
   const shippingFee = 500; // Example shipping fee
   const total = subtotal + shippingFee;
 
-  const LOAN_INTEREST_RATE = 0.10; // 10%
-  const loanRepaymentAmount = total * (1 + LOAN_INTEREST_RATE);
-  const loanDueDate = addDays(new Date(), 30); // This will be different on server and client, but we gate its display
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -58,6 +54,11 @@ export default function CheckoutPage() {
     if (!user) {
         toast({ title: 'Not logged in', description: 'You must be logged in to check out.', variant: 'destructive' });
         router.push('/login');
+        return;
+    }
+
+    if (paymentMethod === 'loan') {
+        router.push('/loans');
         return;
     }
     
@@ -85,26 +86,11 @@ export default function CheckoutPage() {
       buyerName: user.name,
     };
 
-    if (paymentMethod === 'loan') {
-        const newLoan: UserLoan = {
-            orderId: newOrder.id,
-            amount: total,
-            dueDate: loanDueDate.toISOString(),
-            status: 'unpaid',
-        };
-        const updatedLoans = [...(user.loans || []), newLoan];
-        updateUser({ loans: updatedLoans });
-
-        toast({
-            title: 'Loan Approved!',
-            description: `Your order #${newOrder.id} has been placed with credit.`,
-        });
-    } else {
-         toast({
-            title: 'Thank you for your order!',
-            description: `Your order #${newOrder.id} has been placed.`,
-        });
-    }
+    toast({
+        title: 'Thank you for your order!',
+        description: `Your order #${newOrder.id} has been placed.`,
+    });
+    
 
     addOrder(newOrder);
     clearCart();
@@ -238,26 +224,11 @@ export default function CheckoutPage() {
                     <CardHeader>
                         <CardTitle className="text-lg flex items-center gap-2">
                             <HandCoins className="h-5 w-5" />
-                            Loan Terms
+                            Loan Option
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="text-sm space-y-2">
-                        <div className="flex justify-between">
-                            <span>Loan Amount:</span>
-                            <span className="font-semibold">KES {total.toLocaleString()}</span>
-                        </div>
-                         <div className="flex justify-between">
-                            <span>Interest (10%):</span>
-                            <span className="font-semibold">KES {(total * LOAN_INTEREST_RATE).toLocaleString()}</span>
-                        </div>
-                        <Separator />
-                        <div className="flex justify-between font-bold">
-                            <span>Total Repayment:</span>
-                            <span>KES {loanRepaymentAmount.toLocaleString()}</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground pt-2">
-                            You must repay the full amount by <span className="font-semibold">{format(loanDueDate, 'PPP')}</span>. By proceeding, you agree to our loan terms and conditions.
-                        </p>
+                       <p>To pay with a loan, you will be redirected to our loan marketplace to find a suitable lender and apply. Your cart will be saved.</p>
                     </CardContent>
                 </Card>
               )}
@@ -305,7 +276,7 @@ export default function CheckoutPage() {
                 <p>KES {total.toLocaleString()}</p>
               </div>
               <Button type="submit" size="lg" className="w-full">
-                {paymentMethod === 'loan' ? `Confirm Loan & Place Order` : `Pay KES ${total.toLocaleString()}`}
+                {paymentMethod === 'loan' ? `Find a Lender` : `Pay KES ${total.toLocaleString()}`}
               </Button>
             </CardContent>
           </Card>
@@ -314,5 +285,3 @@ export default function CheckoutPage() {
     </div>
   );
 }
-
-    

@@ -1,6 +1,7 @@
 
 'use client';
 
+import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,16 +10,58 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import type { LendingPackage } from '@/lib/types';
+import { useRouter } from 'next/navigation';
 
 export default function CreateLendingPackagePage() {
     const { toast } = useToast();
+    const { user, updateUser } = useAuth();
+    const router = useRouter();
+
+    const [packageName, setPackageName] = React.useState('');
+    const [minAmount, setMinAmount] = React.useState('');
+    const [maxAmount, setMaxAmount] = React.useState('');
+    const [interestRate, setInterestRate] = React.useState('');
+    const [repaymentPeriod, setRepaymentPeriod] = React.useState('');
+    const [description, setDescription] = React.useState('');
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        
+        if (!user) {
+            toast({ title: "Error", description: "You must be logged in.", variant: 'destructive'});
+            return;
+        }
+
+        if (!packageName || !minAmount || !maxAmount || !interestRate || !repaymentPeriod) {
+             toast({ title: "Missing fields", description: "Please fill out all required fields.", variant: 'destructive'});
+             return;
+        }
+
+        const newPackage: LendingPackage = {
+            id: `pkg_${Date.now()}`,
+            lenderId: user.id,
+            lenderName: user.businessName || user.name,
+            lenderImage: user.image,
+            packageName,
+            minAmount: parseFloat(minAmount),
+            maxAmount: parseFloat(maxAmount),
+            interestRate: parseFloat(interestRate),
+            repaymentPeriodDays: parseInt(repaymentPeriod),
+            description,
+            createdAt: new Date().toISOString(),
+        };
+
+        const updatedLendingPackages = [...(user.lendingPackages || []), newPackage];
+        updateUser({ lendingPackages: updatedLendingPackages });
+        
         toast({
             title: "Package Created!",
-            description: "Your new lending package has been saved.",
+            description: "Your new lending package is now visible to borrowers.",
         });
+
+        router.push('/dashboard/shylock');
     };
 
   return (
@@ -33,28 +76,28 @@ export default function CreateLendingPackagePage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="space-y-2">
                         <Label htmlFor="package-name">Package Name</Label>
-                        <Input id="package-name" placeholder="e.g., Small Business Starter Loan" />
+                        <Input id="package-name" placeholder="e.g., Small Business Starter Loan" value={packageName} onChange={(e) => setPackageName(e.target.value)} required />
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <Label htmlFor="min-amount">Min. Loan Amount (KES)</Label>
-                            <Input id="min-amount" type="number" placeholder="e.g., 5000" />
+                            <Input id="min-amount" type="number" placeholder="e.g., 5000" value={minAmount} onChange={(e) => setMinAmount(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="max-amount">Max. Loan Amount (KES)</Label>
-                            <Input id="max-amount" type="number" placeholder="e.g., 50000" />
+                            <Input id="max-amount" type="number" placeholder="e.g., 50000" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} required />
                         </div>
                     </div>
                     
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <Label htmlFor="interest-rate">Interest Rate (%)</Label>
-                            <Input id="interest-rate" type="number" placeholder="e.g., 10" />
+                            <Input id="interest-rate" type="number" placeholder="e.g., 10" value={interestRate} onChange={(e) => setInterestRate(e.target.value)} required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="repayment-period">Repayment Period</Label>
-                            <Select>
+                            <Select onValueChange={setRepaymentPeriod} value={repaymentPeriod} required>
                                 <SelectTrigger id="repayment-period">
                                     <SelectValue placeholder="Select duration" />
                                 </SelectTrigger>
@@ -71,7 +114,7 @@ export default function CreateLendingPackagePage() {
 
                     <div className="space-y-2">
                         <Label htmlFor="package-description">Description</Label>
-                        <Textarea id="package-description" placeholder="Describe this loan package and its ideal borrower (e.g., 'Perfect for sellers needing to restock inventory quickly. Requires 3 months of sales history.')" />
+                        <Textarea id="package-description" placeholder="Describe this loan package and its ideal borrower (e.g., 'Perfect for sellers needing to restock inventory quickly. Requires 3 months of sales history.')" value={description} onChange={(e) => setDescription(e.target.value)} />
                     </div>
 
                     <Button type="submit">
