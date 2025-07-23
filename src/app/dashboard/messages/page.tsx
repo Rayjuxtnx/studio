@@ -41,6 +41,7 @@ export default function MessagesPage() {
     const { toast } = useToast();
     const [message, setMessage] = React.useState('');
     const [isGenerating, setIsGenerating] = React.useState(false);
+    const [searchTerm, setSearchTerm] = React.useState('');
 
     React.useEffect(() => {
         if (!user) return;
@@ -102,6 +103,11 @@ export default function MessagesPage() {
         setMessage(prev => prev + emoji);
     }
 
+    const filteredConversations = conversations.filter(conv =>
+        conv.participant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        conv.lastMessage.text.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     return (
         <div className="h-[calc(100vh-12rem)] md:h-[calc(100vh-8rem)]">
             <Card className="h-full flex">
@@ -111,11 +117,16 @@ export default function MessagesPage() {
                         <h2 className="text-xl font-bold font-headline">Inbox</h2>
                          <div className="relative mt-2">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Search messages..." className="pl-10 h-9" />
+                            <Input 
+                                placeholder="Search messages..." 
+                                className="pl-10 h-9"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
                         </div>
                     </div>
                     <ScrollArea>
-                        {conversations.length > 0 ? conversations.map(conv => (
+                        {filteredConversations.length > 0 ? filteredConversations.map(conv => (
                             <div
                                 key={conv.id}
                                 className={cn(
@@ -134,7 +145,7 @@ export default function MessagesPage() {
                                 </div>
                             </div>
                         )) : (
-                            <div className="p-4 text-center text-sm text-muted-foreground h-full flex items-center justify-center">No messages yet.</div>
+                            <div className="p-4 text-center text-sm text-muted-foreground h-full flex items-center justify-center">No messages found.</div>
                         )}
                     </ScrollArea>
                 </div>
