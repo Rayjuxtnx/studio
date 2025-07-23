@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
-import { FileUp, MessageSquare, Paperclip, Send, FileText, User, Search, Sparkles } from 'lucide-react';
+import { FileUp, MessageSquare, Paperclip, Send, FileText, User, Search, Sparkles, Smile } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
@@ -16,6 +16,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import type { User as AppUser, Post, PostComment } from '@/lib/types';
 import { TimeAgo } from '@/components/shared/time-ago';
+import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 type ConversationView = {
     id: string; // post id
@@ -28,6 +30,9 @@ type ConversationView = {
     messages: PostComment[];
     postText: string;
 }
+
+const businessEmojis = ['👍', '🤝', '😊', '🎉', '💰', '📈', '📅', '✅', '📦', '🚚', '💡', '💼'];
+
 
 export default function MessagesPage() {
     const { user } = useAuth();
@@ -91,6 +96,10 @@ export default function MessagesPage() {
         } finally {
             setIsGenerating(false);
         }
+    }
+    
+    const handleEmojiClick = (emoji: string) => {
+        setMessage(prev => prev + emoji);
     }
 
     return (
@@ -192,22 +201,34 @@ export default function MessagesPage() {
                             
                             <Separator />
 
-                            <div className="p-4 bg-background space-y-2">
+                             <div className="p-4 bg-background space-y-2">
                                 <div className="relative">
-                                    <Input 
-                                        placeholder="Type your message or generate one with AI..." 
-                                        className="pr-28"
+                                    <Textarea
+                                        placeholder="Type your message or generate one with AI..."
+                                        className="pr-24"
                                         value={message}
-                                        onChange={(e) => setMessage(e.target.value)} 
+                                        onChange={(e) => setMessage(e.target.value)}
+                                        rows={1}
                                     />
-                                    <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center">
-                                         <Button type="button" variant="ghost" size="icon">
-                                            <Paperclip className="h-5 w-5" />
-                                            <span className="sr-only">Attach File</span>
-                                        </Button>
+                                     <div className="absolute right-2 bottom-2 flex items-center">
+                                        <Popover>
+                                            <PopoverTrigger asChild>
+                                                <Button type="button" variant="ghost" size="icon">
+                                                    <Smile className="h-5 w-5" />
+                                                </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-auto p-2">
+                                                <div className="grid grid-cols-6 gap-1">
+                                                    {businessEmojis.map(emoji => (
+                                                        <Button key={emoji} variant="ghost" size="icon" className="text-xl" onClick={() => handleEmojiClick(emoji)}>
+                                                            {emoji}
+                                                        </Button>
+                                                    ))}
+                                                </div>
+                                            </PopoverContent>
+                                        </Popover>
                                         <Button type="submit" size="sm" className="ml-2">
-                                            <Send className="h-4 w-4 mr-2" />
-                                            Send
+                                            <Send className="h-4 w-4" />
                                         </Button>
                                     </div>
                                 </div>
