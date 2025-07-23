@@ -25,14 +25,16 @@ export default function LoansMarketplacePage() {
         setIsLoading(true);
         try {
             const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-            const shylocks = allUsers.filter(u => u.role === 'shylock' && u.kyc?.shylockStatus === 'verified' && u.lendingPackages && u.lendingPackages.length > 0);
+            // FIX: Relax filter to show all shylocks, not just verified ones.
+            const shylocks = allUsers.filter(u => u.role === 'shylock' && u.lendingPackages && u.lendingPackages.length > 0);
             
             const packages = shylocks.flatMap(lender => 
                 lender.lendingPackages?.map(pkg => ({
                     ...pkg, 
                     lenderId: lender.id, // Ensure lenderId is passed
                     lenderImage: lender.image, 
-                    lenderName: lender.businessName || lender.name 
+                    lenderName: lender.businessName || lender.name,
+                    lenderIsVerified: lender.kyc?.shylockStatus === 'verified',
                 })) || []
             );
             
@@ -96,10 +98,12 @@ export default function LoansMarketplacePage() {
                                             </Avatar>
                                             <div>
                                                 <p className="font-semibold text-sm">{pkg.lenderName}</p>
-                                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                                    <CheckCircle className="h-3 w-3 text-green-500"/>
-                                                    <span>Verified Lender</span>
-                                                </div>
+                                                {(pkg as any).lenderIsVerified && (
+                                                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                                        <CheckCircle className="h-3 w-3 text-green-500"/>
+                                                        <span>Verified Lender</span>
+                                                    </div>
+                                                )}
                                             </div>
                                         </Link>
                                         <CardTitle className="font-headline text-xl">{pkg.packageName}</CardTitle>
