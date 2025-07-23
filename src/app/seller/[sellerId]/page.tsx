@@ -158,7 +158,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
               </Avatar>
             </div>
             <div className="flex-1 text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-3">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
                 <h1 className="text-3xl font-bold font-headline">{seller.businessName || seller.name}</h1>
                 {isFrozen ? (
                   <Badge variant="destructive" className="text-sm py-1 px-3 gap-2"><ShieldX className="h-4 w-4" />Suspended</Badge>
@@ -187,43 +187,50 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         </header>
 
         <main className="max-w-2xl mx-auto space-y-6">
-          <h2 className="font-headline text-2xl font-bold">Business Catalog</h2>
-          {seller.businessCatalog && seller.businessCatalog.length > 0 && !isFrozen ? (
-              <div className="space-y-6">
-                  {seller.businessCatalog.map((imageSrc, index) => (
-                      <Card key={index} className="overflow-hidden">
-                          <div className="aspect-video relative">
-                              <Image src={imageSrc} alt={`Catalog image ${index + 1}`} fill className="object-cover" />
-                          </div>
-                      </Card>
-                  ))}
-              </div>
-          ) : (
-              <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                  <Briefcase className="mx-auto h-16 w-16 text-muted-foreground" />
-                  <h3 className="mt-4 text-xl font-semibold">No Catalog Images</h3>
-                  <p className="mt-1 text-muted-foreground">This user has not uploaded a business catalog yet.</p>
-              </div>
-          )}
-          
-          <Separator className="my-8"/>
-
-          <h2 className="font-headline text-2xl font-bold">Recent Posts</h2>
-          {sellerPosts.length > 0 && !isFrozen ? (
-              <div className="space-y-6">
-                  {sellerPosts.map((post) => (
-                    <GenericPost key={post.id} item={post} />
-                  ))}
-              </div>
-          ) : (
-              <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                  <Store className="mx-auto h-16 w-16 text-muted-foreground" />
-                  <h3 className="mt-4 text-xl font-semibold">No Posts Yet</h3>
-                  <p className="mt-1 text-muted-foreground">
-                    This user hasn't posted anything yet.
-                  </p>
-              </div>
-          )}
+          <Tabs defaultValue="catalog" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="catalog">Catalog</TabsTrigger>
+              <TabsTrigger value="posts">Posts</TabsTrigger>
+            </TabsList>
+            <TabsContent value="catalog">
+              <h2 className="sr-only">Business Catalog</h2>
+                {seller.businessCatalog && seller.businessCatalog.length > 0 && !isFrozen ? (
+                    <div className="space-y-6 mt-6">
+                        {seller.businessCatalog.map((imageSrc, index) => (
+                            <Card key={index} className="overflow-hidden">
+                                <div className="aspect-video relative">
+                                    <Image src={imageSrc} alt={`Catalog image ${index + 1}`} fill className="object-cover" />
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                        <Briefcase className="mx-auto h-16 w-16 text-muted-foreground" />
+                        <h3 className="mt-4 text-xl font-semibold">No Catalog Images</h3>
+                        <p className="mt-1 text-muted-foreground">This user has not uploaded a business catalog yet.</p>
+                    </div>
+                )}
+            </TabsContent>
+            <TabsContent value="posts">
+              <h2 className="sr-only">Recent Posts</h2>
+                {sellerPosts.length > 0 && !isFrozen ? (
+                    <div className="space-y-6 mt-6">
+                        {sellerPosts.map((post) => (
+                          <GenericPost key={post.id} item={post} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-16 border-2 border-dashed rounded-lg mt-6">
+                        <Store className="mx-auto h-16 w-16 text-muted-foreground" />
+                        <h3 className="mt-4 text-xl font-semibold">No Posts Yet</h3>
+                        <p className="mt-1 text-muted-foreground">
+                          This user hasn't posted anything yet.
+                        </p>
+                    </div>
+                )}
+            </TabsContent>
+          </Tabs>
         </main>
       </div>
     </div>

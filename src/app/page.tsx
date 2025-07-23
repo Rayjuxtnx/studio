@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -317,17 +316,23 @@ export default function Home() {
 
   const ProductPost = ({ item, isAnnouncement = false }: { item: Product, isAnnouncement?: boolean }) => {
     const [isLiked, setIsLiked] = React.useState(false);
-    const [likeCount, setLikeCount] = React.useState(isAnnouncement ? Math.floor(Math.random() * 1000) : Math.floor(Math.random() * 50));
+    const [likes, setLikes] = React.useState<PostLike[]>([]);
     const [showComments, setShowComments] = React.useState(false);
     const [comments, setComments] = React.useState<PostComment[]>([]);
     
+    React.useEffect(() => {
+        // Mock likes and comments for all posts for demonstration
+        const mockLikesCount = isAnnouncement ? Math.floor(Math.random() * 1000) : Math.floor(Math.random() * 50);
+        setLikes(Array.from({ length: mockLikesCount }).map(() => ({ userId: '', userName: '', createdAt: '' })));
+    }, [isAnnouncement]);
+
     const handleLike = () => {
         if (!user) {
             toast({ title: "Login Required", description: "You must be logged in to like a post.", variant: "destructive" });
             return;
         }
         setIsLiked(!isLiked);
-        setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
+        setLikes(prev => isLiked ? prev.slice(0, -1) : [...prev, { userId: user.id, userName: user.name, createdAt: new Date().toISOString() }]);
     };
 
     const handleCommentSubmit = (comment: string) => {
@@ -420,9 +425,9 @@ export default function Home() {
                         </Button>
                     </div>
                 )}
-                 {(likeCount > 0 || comments.length > 0) && (
+                 {(likes.length > 0 || comments.length > 0) && (
                     <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
-                        <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
+                        <span>{likes.length > 0 ? `${likes.length} ${likes.length === 1 ? 'like' : 'likes'}` : ''}</span>
                         <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
                     </div>
                 )}
@@ -763,7 +768,7 @@ export default function Home() {
   return (
     <div className="bg-muted/40">
         <div className="container mx-auto px-4 py-8">
-            <div className="flex flex-col lg:flex-row gap-8">
+            <div className="flex flex-col lg:flex-row gap-8 items-start">
                 <LeftSidebar />
                 <MainFeed />
                 <RightSidebar />

@@ -37,7 +37,7 @@ export default function SignUpPage() {
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
 
   return (
-    <div className="relative flex items-center justify-center min-h-[calc(100vh-128px)] py-12 px-4 overflow-hidden">
+    <div className="relative flex min-h-screen items-center justify-center py-12 px-4">
         <div 
           className={cn("absolute inset-0 bg-cover bg-center", isMounted && !isDataSaver && 'bg-auth-background')}
           data-ai-hint="mountains river"
