@@ -22,11 +22,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
 
-export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
+export default function SellerProfilePage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
-  const { sellerId } = useParams() as { sellerId: string };
+  const params = useParams();
+  const sellerId = params.sellerId as string;
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
