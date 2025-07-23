@@ -27,7 +27,6 @@ export default function SellerProfilePage() {
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
   const sellerId = params.sellerId as string;
-  const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [sellerPosts, setSellerPosts] = React.useState<Post[]>([]);
@@ -63,11 +62,19 @@ export default function SellerProfilePage() {
 
   React.useEffect(() => {
     loadData();
-    window.addEventListener('storage', loadData);
+    
+    // Listen for changes from other tabs/components
+    const handleStorageChange = (e: StorageEvent) => {
+        if (e.key === 'users' || e.key === 'products') {
+            loadData();
+        }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    
     return () => {
-        window.removeEventListener('storage', loadData);
-    }
-  }, [loadData, currentUser]); // Re-run if current user changes (e.g., follow status)
+        window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [loadData, currentUser]);
 
 
   const handleMessageSeller = () => {
