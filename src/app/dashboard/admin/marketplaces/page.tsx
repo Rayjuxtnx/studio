@@ -18,10 +18,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import type { User, LendingPackage } from '@/lib/types';
+
 
 const mockPropertyData: any[] = [];
 const mockMotorData: any[] = [];
-const mockLoanData: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   Active: 'default',
@@ -43,21 +44,20 @@ const MarketplaceTable = ({ data, type }: { data: any[], type: string }) => {
             <TableHeader>
                 <TableRow>
                     <TableHead>Title</TableHead>
-                    <TableHead>Type</TableHead>
                     <TableHead>Lister</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Interest Rate</TableHead>
+                    <TableHead>Max Amount</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.length > 0 ? data.map(item => (
                     <TableRow key={item.id}>
-                        <TableCell className="font-medium">{item.title}</TableCell>
-                        <TableCell>{item.type}</TableCell>
-                        <TableCell>{item.lister}</TableCell>
-                        <TableCell>
-                            <Badge variant={statusVariantMap[item.status] || 'default'}>{item.status}</Badge>
-                        </TableCell>
+                        <TableCell className="font-medium">{item.packageName || item.title}</TableCell>
+                        <TableCell>{item.lenderName || item.lister}</TableCell>
+                        <TableCell>{item.interestRate ? `${item.interestRate}%` : 'N/A'}</TableCell>
+                        <TableCell>{item.maxAmount ? `KES ${item.maxAmount.toLocaleString()}`: 'N/A'}</TableCell>
+
                         <TableCell className="text-right">
                            <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -95,6 +95,18 @@ const MarketplaceTable = ({ data, type }: { data: any[], type: string }) => {
 };
 
 export default function AdminMarketplacesPage() {
+  const [lendingPackages, setLendingPackages] = React.useState<LendingPackage[]>([]);
+
+  React.useEffect(() => {
+    try {
+        const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+        const allPackages = users.flatMap(user => user.lendingPackages || []);
+        setLendingPackages(allPackages);
+    } catch (e) {
+        console.error("Failed to load marketplace data", e);
+    }
+  }, []);
+
   return (
     <div className="space-y-6">
       <div>
@@ -104,7 +116,7 @@ export default function AdminMarketplacesPage() {
 
        <Card>
          <CardContent className="p-0">
-            <Tabs defaultValue="property">
+            <Tabs defaultValue="lending">
                 <div className="p-6">
                      <TabsList>
                         <TabsTrigger value="property"><Building2 className="mr-2 h-4 w-4" />Real Estate</TabsTrigger>
@@ -119,7 +131,7 @@ export default function AdminMarketplacesPage() {
                     <MarketplaceTable data={mockMotorData} type="Motor" />
                 </TabsContent>
                 <TabsContent value="lending" className="mt-0">
-                    <MarketplaceTable data={mockLoanData} type="Loan" />
+                    <MarketplaceTable data={lendingPackages} type="Loan" />
                 </TabsContent>
             </Tabs>
         </CardContent>
