@@ -14,62 +14,65 @@ import { Separator } from '@/components/ui/separator';
 import { generateReply } from '@/ai/flows/generate-message-reply';
 import { useAuth } from '@/hooks/use-auth';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import type { User as AppUser, Post, PostComment } from '@/lib/types';
+import { TimeAgo } from '@/components/shared/time-ago';
 
-const mockConversations = [
-    {
-        id: 'conv_1',
-        participant: {
-            id: 'user_2',
-            name: 'Adjoa Creations',
-            image: 'https://placehold.co/100x100.png',
-        },
-        lastMessage: {
-            id: 'msg_1_2',
-            senderId: 'user_2',
-            text: 'Sounds great! I can offer a 10% discount for a bulk order of 20 or more scarves.',
-            timestamp: '2024-08-01T10:05:00Z',
-        },
-    },
-    {
-        id: 'conv_2',
-        participant: {
-            id: 'user_3',
-            name: 'Yirgacheffe Gold',
-            image: 'https://placehold.co/100x100.png',
-        },
-        lastMessage: {
-            id: 'msg_2_1',
-            senderId: 'current_user',
-            text: 'Okay, I will get back to you by the end of the day.',
-            timestamp: '2024-08-01T09:30:00Z',
-        },
-    }
-];
-
-const mockMessages = {
-    'conv_1': [
-        { id: 'msg_1_1', senderId: 'current_user', text: 'Hi Adjoa, I am interested in placing a bulk order for your Kente scarves. Can we discuss a wholesale price?', timestamp: '2024-08-01T10:00:00Z' },
-        { id: 'msg_1_2', senderId: 'user_2', text: 'Sounds great! I can offer a 10% discount for a bulk order of 20 or more scarves.', timestamp: '2024-08-01T10:05:00Z' },
-    ],
-    'conv_2': [
-         { id: 'msg_2_1', senderId: 'current_user', text: 'Okay, I will get back to you by the end of the day.', timestamp: '2024-08-01T09:30:00Z' },
-    ],
-};
-
+type ConversationView = {
+    id: string; // post id
+    participant: {
+        id: string;
+        name: string;
+        image?: string;
+    };
+    lastMessage: PostComment;
+    messages: PostComment[];
+    postText: string;
+}
 
 export default function MessagesPage() {
-    const [selectedConversation, setSelectedConversation] = React.useState(mockConversations[0]);
-    const { toast } = useToast();
     const { user } = useAuth();
+    const [conversations, setConversations] = React.useState<ConversationView[]>([]);
+    const [selectedConversation, setSelectedConversation] = React.useState<ConversationView | null>(null);
+    const { toast } = useToast();
     const [message, setMessage] = React.useState('');
     const [isGenerating, setIsGenerating] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!user) return;
+        try {
+            const allPostsWithComments = (user.posts || []).filter(post => post.comments && post.comments.length > 0);
+            
+            const convs: ConversationView[] = allPostsWithComments.map(post => {
+                const lastComment = post.comments[post.comments.length - 1];
+                return {
+                    id: post.id,
+                    participant: {
+                        id: lastComment.userId,
+                        name: lastComment.userName,
+                        image: lastComment.userImage,
+                    },
+                    lastMessage: lastComment,
+                    messages: post.comments,
+                    postText: post.text,
+                }
+            });
+            
+            setConversations(convs.sort((a, b) => new Date(b.lastMessage.createdAt).getTime() - new Date(a.lastMessage.createdAt).getTime()));
+            if (convs.length > 0 && !selectedConversation) {
+                setSelectedConversation(convs[0]);
+            }
+
+        } catch (e) {
+            console.error("Failed to load posts for messaging", e);
+        }
+    }, [user, selectedConversation]);
     
     const handleGenerateReply = async () => {
         if (!selectedConversation || !user) return;
         setIsGenerating(true);
         try {
-            const conversationHistory = (mockMessages as any)[selectedConversation.id]
-                .map((msg: any) => `${msg.senderId === 'current_user' ? user.name : selectedConversation.participant.name}: ${msg.text}`)
+            const conversationHistory = selectedConversation.messages
+                .map((msg: any) => `${msg.userName}: ${msg.text}`)
                 .join('\n');
 
             const result = await generateReply({
@@ -103,12 +106,12 @@ export default function MessagesPage() {
                         </div>
                     </div>
                     <ScrollArea>
-                        {mockConversations.map(conv => (
+                        {conversations.length > 0 ? conversations.map(conv => (
                             <div
                                 key={conv.id}
                                 className={cn(
                                     "p-4 flex items-center gap-4 cursor-pointer hover:bg-muted/50",
-                                    selectedConversation.id === conv.id && "bg-muted"
+                                    selectedConversation?.id === conv.id && "bg-muted"
                                 )}
                                 onClick={() => setSelectedConversation(conv)}
                             >
@@ -121,7 +124,9 @@ export default function MessagesPage() {
                                     <p className="text-sm text-muted-foreground truncate">{conv.lastMessage.text}</p>
                                 </div>
                             </div>
-                        ))}
+                        )) : (
+                            <div className="p-4 text-center text-sm text-muted-foreground h-full flex items-center justify-center">No messages yet.</div>
+                        )}
                     </ScrollArea>
                 </div>
 
@@ -144,35 +149,41 @@ export default function MessagesPage() {
                                 </Avatar>
                                 <div className="flex-1">
                                     <h3 className="font-bold">{selectedConversation.participant.name}</h3>
-                                    <p className="text-xs text-green-500">Online</p>
+                                    <p className="text-xs text-muted-foreground truncate">Commented on: "{selectedConversation.postText}"</p>
                                 </div>
                             </div>
 
                             <ScrollArea className="flex-1 p-6">
                                 <div className="space-y-6">
-                                    {(mockMessages as any)[selectedConversation.id].map((msg: any) => (
+                                    {selectedConversation.messages.map((msg: PostComment, index: number) => (
                                         <div
-                                            key={msg.id}
+                                            key={index}
                                             className={cn(
                                                 "flex items-end gap-2",
-                                                msg.senderId === 'current_user' ? "justify-end" : "justify-start"
+                                                msg.userId === user?.id ? "justify-end" : "justify-start"
                                             )}
                                         >
-                                            {msg.senderId !== 'current_user' && (
+                                            {msg.userId !== user?.id && (
                                                 <Avatar className="h-8 w-8">
-                                                    <AvatarImage src={selectedConversation.participant.image} />
+                                                    <AvatarImage src={msg.userImage} />
                                                     <AvatarFallback><User /></AvatarFallback>
                                                 </Avatar>
                                             )}
-                                            <div
-                                                className={cn(
-                                                    "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-lg",
-                                                    msg.senderId === 'current_user'
-                                                        ? "bg-primary text-primary-foreground"
-                                                        : "bg-muted"
-                                                )}
-                                            >
-                                                <p className="text-sm">{msg.text}</p>
+                                            <div className="flex-1 max-w-xs md:max-w-md lg:max-w-lg">
+                                                <div className="flex items-center gap-2 mb-1" style={{ justifyContent: msg.userId === user?.id ? 'flex-end' : 'flex-start' }}>
+                                                    {msg.userId !== user?.id && <p className="font-semibold text-sm">{msg.userName}</p>}
+                                                    <p className="text-xs text-muted-foreground"><TimeAgo date={msg.createdAt} /></p>
+                                                </div>
+                                                <div
+                                                    className={cn(
+                                                        "p-3 rounded-lg",
+                                                        msg.userId === user?.id
+                                                            ? "bg-primary text-primary-foreground"
+                                                            : "bg-muted"
+                                                    )}
+                                                >
+                                                    <p className="text-sm">{msg.text}</p>
+                                                </div>
                                             </div>
                                         </div>
                                     ))}
