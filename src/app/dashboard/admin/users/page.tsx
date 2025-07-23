@@ -196,8 +196,8 @@ export default function AdminUsersPage() {
         user.role.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const pendingKyc = filteredUsers.filter(u => u.kyc?.status === 'pending');
-    const pendingBusinessKyc = filteredUsers.filter(u => u.kyc?.businessStatus === 'pending');
+    const pendingKyc = allUsers.filter(u => u.kyc?.status === 'pending');
+    const pendingBusinessKyc = allUsers.filter(u => u.kyc?.businessStatus === 'pending');
     
     const UserTable = ({ users }: { users: User[] }) => (
         <Table>
