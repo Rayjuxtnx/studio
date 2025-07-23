@@ -9,7 +9,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { useRequests } from '@/hooks/use-requests';
@@ -241,6 +241,7 @@ export default function Home() {
                          <ul className="space-y-2 text-sm">
                             <li><Link href="/dashboard/wishlist" className="flex items-center gap-2 hover:text-primary"><HeartPulse /> My Wishlist</Link></li>
                             <li><Link href="/requests" className="flex items-center gap-2 hover:text-primary"><Rss /> Public Feed</Link></li>
+                            <li><Link href="/loans" className="flex items-center gap-2 hover:text-primary"><HandCoins /> Loan Marketplace</Link></li>
                             <li><Link href="/dashboard/settings" className="flex items-center gap-2 hover:text-primary"><Settings /> Settings</Link></li>
                             <li><Link href="/help" className="flex items-center gap-2 hover:text-primary"><HelpCircle /> Help & Support</Link></li>
                         </ul>
