@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, X, MoreHorizontal, User, Eye, BarChart2, CheckCircle, Clock } from 'lucide-react';
+import { Check, X, MoreHorizontal, User, Eye, BarChart2, CheckCircle, Clock, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -19,7 +19,6 @@ import {
 import { useAuth } from '@/hooks/use-auth';
 import type { LoanRequest, User as AppUser, Order, UserLoan } from '@/lib/types';
 import { addDays, formatDistanceToNow, differenceInMonths } from 'date-fns';
-import { assessCreditRisk, type CreditRiskInput, type CreditRiskOutput } from '@/ai/flows/credit-score-flow';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -27,14 +26,14 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
-type AssessmentData = CreditRiskOutput & {
-  raw: {
+type BorrowerFactSheet = {
+    userId: string;
+    userName: string;
     kycStatus: string;
     timeOnPlatform: number;
     orderCount: number;
     paidLoanCount: number;
     totalLoanCount: number;
-  }
 };
 
 
@@ -43,23 +42,8 @@ export default function BorrowerRequestsPage() {
     const { user: lenderUser, updateUser: updateLender } = useAuth();
     const [requests, setRequests] = React.useState<LoanRequest[]>([]);
     const [selectedRequest, setSelectedRequest] = React.useState<LoanRequest | null>(null);
-    const [assessment, setAssessment] = React.useState<AssessmentData | null>(null);
+    const [factSheet, setFactSheet] = React.useState<BorrowerFactSheet | null>(null);
     const [isAssessing, setIsAssessing] = React.useState(false);
-
-
-    const riskLevelVariant: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
-        'Low': 'default',
-        'Medium': 'secondary',
-        'High': 'destructive',
-        'Very High': 'destructive',
-    };
-
-    const riskLevelProgressColor = {
-        'Low': 'bg-green-500',
-        'Medium': 'bg-yellow-500',
-        'High': 'bg-orange-500',
-        'Very High': 'bg-red-500',
-    }
 
 
     const loadRequests = React.useCallback(() => {
@@ -146,10 +130,10 @@ export default function BorrowerRequestsPage() {
         }
     };
     
-    const handleAssessRisk = async (request: LoanRequest) => {
+    const handleViewDetails = (request: LoanRequest) => {
         setSelectedRequest(request);
         setIsAssessing(true);
-        setAssessment(null);
+        setFactSheet(null);
         
         try {
             const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
@@ -161,42 +145,25 @@ export default function BorrowerRequestsPage() {
 
             const allOrders: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
             const userOrders = allOrders.filter((o: any) => o.buyerId === borrower.id);
-            const transactionHistory = userOrders.length > 0
-                ? `User has completed ${userOrders.length} orders. Last order was on ${new Date(userOrders[0]?.date || new Date()).toLocaleDateString()}.`
-                : 'No transaction history found.';
 
             const paidLoanCount = borrower.loans?.filter(l => l.status === 'paid').length || 0;
             const totalLoanCount = borrower.loans?.length || 0;
-
-            const loanHistory = totalLoanCount > 0
-                ? `User has ${totalLoanCount} loans. ${paidLoanCount} are fully paid.`
-                : 'No loan history found.';
-
-            const timeOnPlatform = differenceInMonths(new Date(), new Date(new Date().setMonth(new Date().getMonth() - (Math.floor(Math.random()*12) + 1)) ));
+            
+            const timeOnPlatform = differenceInMonths(new Date(), new Date(borrower.createdAt || Date.now()));
             const kycStatus = borrower.kyc?.status || 'unverified';
 
-            const input: CreditRiskInput = {
+            setFactSheet({
                 userId: borrower.id,
+                userName: borrower.name,
                 kycStatus,
-                timeOnPlatformInMonths: timeOnPlatform,
-                transactionHistory,
-                loanHistory,
-            };
-
-            const result = await assessCreditRisk(input);
-            setAssessment({
-                ...result,
-                raw: {
-                    kycStatus,
-                    timeOnPlatform,
-                    orderCount: userOrders.length,
-                    paidLoanCount,
-                    totalLoanCount
-                }
+                timeOnPlatform,
+                orderCount: userOrders.length,
+                paidLoanCount,
+                totalLoanCount
             });
 
         } catch (error) {
-             toast({ title: 'Assessment Failed', description: 'Could not generate risk assessment.', variant: 'destructive' });
+             toast({ title: 'Data Error', description: 'Could not load borrower details.', variant: 'destructive' });
         } finally {
             setIsAssessing(false);
         }
@@ -207,50 +174,23 @@ export default function BorrowerRequestsPage() {
     <Dialog open={!!selectedRequest} onOpenChange={(open) => !open && setSelectedRequest(null)}>
         <DialogContent className="sm:max-w-md">
             <DialogHeader>
-                <DialogTitle className="font-headline">Borrower Risk Profile</DialogTitle>
+                <DialogTitle className="font-headline">Borrower Fact Sheet</DialogTitle>
                 <DialogDescription>
-                    AI-powered assessment for {selectedRequest?.borrowerName}.
+                    Real-time data for {selectedRequest?.borrowerName} ({selectedRequest?.borrowerId}).
                 </DialogDescription>
             </DialogHeader>
             {isAssessing ? (
                  <div className="flex justify-center items-center h-48">
                     <LoadingSpinner className="h-8 w-8 text-primary" />
                 </div>
-            ) : assessment && (
+            ) : factSheet && (
                 <div className="space-y-4 py-4">
                     <div className="space-y-2 text-sm p-4 bg-muted/50 rounded-lg">
-                        <h4 className="font-semibold mb-2">Real-Time Data</h4>
-                         <div className="flex justify-between"><span>KYC Status:</span> <span className="font-medium capitalize">{assessment.raw.kycStatus}</span></div>
-                         <div className="flex justify-between"><span>On Platform For:</span> <span className="font-medium">{assessment.raw.timeOnPlatform} months</span></div>
-                         <div className="flex justify-between"><span>Completed Orders:</span> <span className="font-medium">{assessment.raw.orderCount}</span></div>
-                         <div className="flex justify-between"><span>Loan History:</span> <span className="font-medium">{assessment.raw.paidLoanCount} / {assessment.raw.totalLoanCount} paid</span></div>
-                    </div>
-                     <Separator />
-                     <div className="grid grid-cols-2 gap-4 text-center">
-                        <div className="space-y-1">
-                            <Label>Risk Score</Label>
-                            <p className={cn("text-4xl font-bold", assessment.riskScore > 70 && 'text-destructive', assessment.riskScore < 30 && 'text-green-600')}>{assessment.riskScore}</p>
-                        </div>
-                        <div className="space-y-1">
-                            <Label>Risk Level</Label>
-                            <p>
-                                <Badge variant={riskLevelVariant[assessment.riskLevel]} className="text-xl font-semibold px-3 py-1">{assessment.riskLevel}</Badge>
-                            </p>
-                        </div>
-                    </div>
-                     <div className="col-span-1 md:col-span-3 space-y-1">
-                        <Label>Score Indicator</Label>
-                        <Progress value={100 - assessment.riskScore} className={cn('h-2', riskLevelProgressColor[assessment.riskLevel])} />
-                         <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>Low Risk</span>
-                            <span>High Risk</span>
-                        </div>
-                    </div>
-                    <div className="space-y-1">
-                        <Label>AI Justification</Label>
-                        <blockquote className="text-sm text-muted-foreground p-3 bg-muted rounded-md border-l-4">
-                            {assessment.justification}
-                        </blockquote>
+                        <h4 className="font-semibold mb-2">Platform History</h4>
+                         <div className="flex justify-between"><span>KYC Status:</span> <Badge variant={factSheet.kycStatus === 'verified' ? 'default' : 'secondary'} className="capitalize">{factSheet.kycStatus}</Badge></div>
+                         <div className="flex justify-between"><span>On Platform For:</span> <span className="font-medium">{factSheet.timeOnPlatform} months</span></div>
+                         <div className="flex justify-between"><span>Completed Orders:</span> <span className="font-medium">{factSheet.orderCount}</span></div>
+                         <div className="flex justify-between"><span>Loan History:</span> <span className="font-medium">{factSheet.paidLoanCount} / {factSheet.totalLoanCount} paid</span></div>
                     </div>
                 </div>
             )}
@@ -291,7 +231,7 @@ export default function BorrowerRequestsPage() {
                             <TableCell>{formatDistanceToNow(new Date(req.createdAt))} ago</TableCell>
                             <TableCell className="text-right">
                                <div className="flex gap-2 justify-end">
-                                    <Button variant="outline" size="sm" onClick={() => handleAssessRisk(req)}>
+                                    <Button variant="outline" size="sm" onClick={() => handleViewDetails(req)}>
                                         <BarChart2 className="mr-2 h-4 w-4" /> Details
                                     </Button>
                                     <Button variant="outline" size="sm" className="bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleAction(req, 'Approved')}>

@@ -178,6 +178,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             name: userData.name,
             role: userData.role!,
             status: 'active',
+            createdAt: new Date().toISOString(),
             walletBalance: 0,
             virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
             loginAttempts: 0,
