@@ -57,6 +57,14 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
     router.push('/dashboard/messages');
   };
 
+  const handleFollow = () => {
+    if (!currentUser) {
+        toast({ title: "Login Required", description: "You must be logged in to follow a seller.", variant: "destructive" });
+        return;
+    }
+    toggleFollow(sellerId);
+  }
+
   const isFollowing = currentUser?.following?.includes(sellerId) ?? false;
 
   if (isLoading) {
@@ -102,6 +110,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   const isFullyVerified = seller.kyc?.status === 'verified' && seller.kyc?.businessStatus === 'verified';
   const hasBusinessInfo = seller.businessName;
   const isFrozen = seller.status === 'frozen';
+  const isOwnProfile = currentUser?.id === seller.id;
 
 
   return (
@@ -155,9 +164,9 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                 : seller.bio || "Explore all products from this seller."
             }
         </p>
-         {currentUser && currentUser.id !== seller.id && !isFrozen && (
+         {!isOwnProfile && !isFrozen && (
             <div className="flex items-center gap-2">
-                <Button onClick={() => toggleFollow(seller.id)} variant={isFollowing ? 'secondary' : 'default'}>
+                <Button onClick={handleFollow} variant={isFollowing ? 'secondary' : 'default'}>
                     <Users className="mr-2 h-4 w-4" />
                     {isFollowing ? 'Following' : 'Follow'}
                 </Button>
@@ -167,18 +176,6 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                 </Button>
             </div>
         )}
-         {!currentUser && !isFrozen && (
-             <div className="flex items-center gap-2">
-                <Button onClick={() => toggleFollow(seller.id)} variant='default'>
-                    <Users className="mr-2 h-4 w-4" />
-                    Follow
-                </Button>
-                <Button onClick={handleMessageSeller}>
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    Message Seller
-                </Button>
-            </div>
-         )}
       </header>
 
       <main>
