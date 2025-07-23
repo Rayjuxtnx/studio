@@ -28,20 +28,17 @@ export default function SellerProfilePage() {
   
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
-  const [sellerPosts, setSellerPosts] = React.useState<Post[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  React.useEffect(() => {
+  const loadData = React.useCallback(() => {
     if (sellerId) {
         setIsLoading(true);
         try {
             const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
             const foundSeller = allUsers.find(u => u.id === sellerId);
-            
             setSeller(foundSeller || null);
 
             if (foundSeller) {
-                setSellerPosts((foundSeller.posts || []).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
                 if (foundSeller.status === 'frozen') {
                     setSellerProducts([]);
                 } else {
@@ -58,6 +55,21 @@ export default function SellerProfilePage() {
         }
     }
   }, [sellerId]);
+
+  React.useEffect(() => {
+    loadData();
+
+    const handleStorageChange = (event: StorageEvent) => {
+        if (event.key === 'users' || event.key === 'products') {
+            loadData();
+        }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+
+  }, [loadData]);
 
 
   const handleMessageSeller = () => {
@@ -199,9 +211,9 @@ export default function SellerProfilePage() {
             </TabsContent>
             <TabsContent value="posts">
               <h2 className="sr-only">Recent Posts</h2>
-                {sellerPosts.length > 0 && !isFrozen ? (
+                {(seller.posts?.length || 0) > 0 && !isFrozen ? (
                     <div className="space-y-6 mt-6">
-                        {sellerPosts.map((post) => (
+                        {seller.posts?.sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((post) => (
                           <GenericPost key={post.id} item={post} />
                         ))}
                     </div>

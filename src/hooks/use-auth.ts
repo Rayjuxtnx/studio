@@ -33,7 +33,7 @@ const setUsersInStorage = (users: User[]) => {
     if (typeof window === 'undefined') return;
     try {
         localStorage.setItem('users', JSON.stringify(users));
-        // Dispatch a storage event to notify other tabs
+        // Dispatch a storage event to notify other tabs AND the current tab's listeners
         window.dispatchEvent(new StorageEvent('storage', {
             key: 'users',
             newValue: JSON.stringify(users),
@@ -49,41 +49,45 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const { toast } = useToast();
 
-  React.useEffect(() => {
-    const checkUser = () => {
-        try {
-            const storedAuth = localStorage.getItem('isLoggedIn');
-            let storedUser = localStorage.getItem('currentUser');
-            
-            if (storedAuth === 'true' && storedUser) {
-                let userObject = JSON.parse(storedUser);
+  const checkUser = React.useCallback(() => {
+    try {
+        const storedAuth = localStorage.getItem('isLoggedIn');
+        let storedUserJson = localStorage.getItem('currentUser');
+        
+        if (storedAuth === 'true' && storedUserJson) {
+            let userObject = JSON.parse(storedUserJson);
 
-                // **FIX**: If the master user list has been updated, refresh the current user's data from it.
-                // This ensures admin changes (like verification) are reflected.
-                const allUsers = getUsersFromStorage();
-                const updatedUserFromList = allUsers.find(u => u.id === userObject.id);
-                if (updatedUserFromList) {
-                    userObject = updatedUserFromList;
-                    // Re-sync the currentUser in localStorage to stay up-to-date.
-                    localStorage.setItem('currentUser', JSON.stringify(userObject));
-                }
-                
-                if (userObject.role) { // A simple check to see if it's a user object
-                    setIsLoggedIn(true);
-                    setUser(userObject);
-                }
-            } else {
-                setIsLoggedIn(false);
-                setUser(null);
+            // **FIX**: If the master user list has been updated, refresh the current user's data from it.
+            // This ensures admin changes (like verification) are reflected.
+            const allUsers = getUsersFromStorage();
+            const updatedUserFromList = allUsers.find(u => u.id === userObject.id);
+
+            if (updatedUserFromList) {
+                userObject = updatedUserFromList;
+                // Re-sync the currentUser in localStorage to stay up-to-date.
+                localStorage.setItem('currentUser', JSON.stringify(userObject));
             }
-        } catch (error) {
-            // Silently fail on localStorage access error (e.g., in private browsing)
+            
+            if (userObject.role) { // A simple check to see if it's a user object
+                setIsLoggedIn(true);
+                setUser(userObject);
+            } else {
+                 setIsLoggedIn(false);
+                 setUser(null);
+            }
+        } else {
+            setIsLoggedIn(false);
+            setUser(null);
         }
-    };
-    
+    } catch (error) {
+        // Silently fail on localStorage access error (e.g., in private browsing)
+    }
+  }, []);
+
+  React.useEffect(() => {
     checkUser();
     
-    // Listen for storage changes from other tabs
+    // Listen for storage changes from other tabs or from our own manual dispatch
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'isLoggedIn' || event.key === 'currentUser' || event.key === 'users') {
         checkUser();
@@ -96,7 +100,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       window.removeEventListener('storage', handleStorageChange);
     };
 
-  }, []);
+  }, [checkUser]);
 
   const performLogin = (userToLogin: User, isNew: boolean = false) => {
     // 1. Update state
