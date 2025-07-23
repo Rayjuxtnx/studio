@@ -180,13 +180,13 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                 : seller.bio || "Explore all products from this seller."
             }
         </p>
-         {!isOwnProfile && !isFrozen && (
+         {!isOwnProfile && (
             <div className="flex items-center gap-2">
-                <Button onClick={handleFollow} variant={isFollowing ? 'secondary' : 'default'}>
+                <Button onClick={handleFollow} variant={isFollowing ? 'secondary' : 'default'} disabled={isFrozen}>
                     <Users className="mr-2 h-4 w-4" />
                     {isFollowing ? 'Following' : 'Follow'}
                 </Button>
-                <Button onClick={handleMessageSeller}>
+                <Button onClick={handleMessageSeller} disabled={isFrozen}>
                     <MessageSquare className="mr-2 h-4 w-4" />
                     Message Seller
                 </Button>
