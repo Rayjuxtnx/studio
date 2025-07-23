@@ -201,7 +201,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                 </Button>
                 {isLender ? (
                     <Button asChild disabled={isFrozen}>
-                        <Link href="/loans">
+                        <Link href={`/loans/${seller.id}`}>
                            <HandCoins className="mr-2 h-4 w-4" />
                            Request Loan
                         </Link>
@@ -264,3 +264,4 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
     </div>
   );
 }
+
