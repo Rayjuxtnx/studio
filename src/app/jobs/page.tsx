@@ -9,30 +9,16 @@ import { Briefcase, Search, MapPin, Clock, User, MessageSquare, Star, PlusCircle
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 
-const jobOpenings = [
-    {
-        title: 'Graphic Designer for E-commerce Banners',
-        company: 'Adjoa Creations',
-        location: 'Accra, Ghana (Remote)',
-        type: 'Contract',
-        skills: ['Photoshop', 'Illustrator', 'Canva'],
-    },
-    {
-        title: 'Customer Service Representative',
-        company: 'Yirgacheffe Gold',
-        location: 'Addis Ababa, Ethiopia',
-        type: 'Part-time',
-        skills: ['Communication', 'English', 'CRM'],
-    },
-    {
-        title: 'Social Media Manager',
-        company: 'Krobo Beads Co.',
-        location: 'Lagos, Nigeria (Remote)',
-        type: 'Full-time',
-        skills: ['Marketing', 'Facebook Ads', 'Content Creation'],
-    }
-];
+type Job = {
+    title: string;
+    company: string;
+    location: string;
+    type: string;
+    description: string;
+    skills: string[];
+};
 
 const freelancers = [
     {
@@ -63,6 +49,19 @@ const freelancers = [
 
 
 export default function JobsPage() {
+    const [jobOpenings, setJobOpenings] = React.useState<Job[]>([]);
+
+    React.useEffect(() => {
+        try {
+            const storedJobs = localStorage.getItem('jobs');
+            if (storedJobs) {
+                setJobOpenings(JSON.parse(storedJobs));
+            }
+        } catch (error) {
+            console.error("Failed to load jobs from storage", error);
+        }
+    }, []);
+
     return (
         <>
             <section className="bg-card py-20">
@@ -75,9 +74,11 @@ export default function JobsPage() {
                         Discover job opportunities and connect with skilled freelancers from across the continent.
                     </p>
                     <div className="flex justify-center gap-4 mb-8">
-                        <Button size="lg">
-                            <PlusCircle className="mr-2 h-5 w-5" />
-                            Post a Job
+                        <Button size="lg" asChild>
+                           <Link href="/jobs/post">
+                             <PlusCircle className="mr-2 h-5 w-5" />
+                             Post a Job
+                           </Link>
                         </Button>
                     </div>
                     <div className="relative max-w-2xl mx-auto">
