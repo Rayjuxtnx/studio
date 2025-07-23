@@ -18,6 +18,8 @@ export type Product = {
   reviewCount?: number;
   isFeatured?: boolean;
   createdAt?: string; // Added for tracking new products
+  videoUrl?: string;
+  isAd?: boolean;
 };
 
 export type CartItem = {
@@ -143,4 +145,59 @@ export type User = {
   sellerPayout?: {
     mobileMoneyNumber?: string;
     paypalEmail?: string;
-...
+    bankName?: string;
+    bankAccountNumber?: string;
+  };
+  kyc?: {
+    idType?: 'national_id' | 'passport' | 'drivers_license';
+    idNumber?: string;
+    documentUrl?: string;
+    status?: 'unverified' | 'pending' | 'verified' | 'rejected';
+    businessName?: string;
+    businessLocation?: string;
+    businessDetails?: string;
+    businessStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+    affiliateStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+    shylockStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+  };
+  subscriptionEndDate?: string;
+  adSubscriptionEndDate?: string;
+  loginAttempts?: number;
+  accountLockedUntil?: string;
+  lastIpAddress?: string;
+  followedCategories?: string[];
+  following?: string[];
+  followers?: string[];
+  lendingPackages?: LendingPackage[];
+  sellerCategory?: SellerCategory;
+};
+
+export type PublicRequest = {
+  id: string;
+  requester: {
+    id: string;
+    name: string;
+    image?: string;
+  };
+  title: string;
+  description: string;
+  category: 'Product' | 'Service' | 'Accommodation';
+  location: string;
+  budget?: number;
+  timeline?: string;
+  attachments?: File[];
+  createdAt: string;
+};
+
+export type Transaction = {
+  id: string;
+  userId: string;
+  userName: string;
+  amount: number;
+  type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
+  status: 'Pending' | 'Completed' | 'Failed';
+  method: string;
+  date: string;
+  recipientId?: string;
+  recipientName?: string;
+};

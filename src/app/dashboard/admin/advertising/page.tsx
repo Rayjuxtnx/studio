@@ -3,9 +3,9 @@
 
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, MoreHorizontal, Eye, Megaphone, DollarSign, Clock } from 'lucide-react';
+import { Check, X, MoreHorizontal, Eye, Megaphone, DollarSign, Clock, Video } from 'lucide-react';
 import type { User, Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -20,6 +20,10 @@ import {
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useProducts } from '@/hooks/use-products';
 
 // Mock data, as we don't have a backend for ads yet.
 const mockCampaigns = [
@@ -73,7 +77,12 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive'
 
 export default function AdminAdvertisingPage() {
     const { toast } = useToast();
+    const { addProduct } = useProducts();
     const [campaigns, setCampaigns] = React.useState(mockCampaigns);
+    const [adTitle, setAdTitle] = React.useState('');
+    const [adDescription, setAdDescription] = React.useState('');
+    const [adVideoUrl, setAdVideoUrl] = React.useState('');
+
     
     const handleAction = (campaignId: string, action: 'Approved' | 'Rejected' | 'Suspended') => {
         const campaign = campaigns.find(c => c.id === campaignId);
@@ -85,6 +94,37 @@ export default function AdminAdvertisingPage() {
             // Here you would update the state in a real app
         }
     };
+
+    const handlePostAd = () => {
+        if (!adTitle || !adDescription || !adVideoUrl) {
+            toast({ title: 'Missing Information', description: 'Please fill in all ad fields.', variant: 'destructive' });
+            return;
+        }
+
+        const newAdPost: Omit<Product, 'createdAt'> = {
+            id: `ad_${Date.now()}`,
+            name: adTitle,
+            description: adDescription,
+            videoUrl: adVideoUrl,
+            image: "https://placehold.co/1200x630.png", // Generic thumbnail for video
+            'data-ai-hint': 'video announcement',
+            price: 0,
+            category: 'Announcement',
+            sellerId: 'shopza',
+            sellerName: 'Shop Za Africa',
+            status: 'Active',
+            isAd: true,
+        };
+
+        addProduct(newAdPost);
+        toast({
+            title: 'Advertisement Posted!',
+            description: 'The new video ad is now live on the homepage and official profile.',
+        });
+        setAdTitle('');
+        setAdDescription('');
+        setAdVideoUrl('');
+    }
     
   return (
     <div className="space-y-6">
@@ -129,6 +169,38 @@ export default function AdminAdvertisingPage() {
         </div>
 
       <Card>
+        <CardHeader>
+            <CardTitle>Post Official Video Ad</CardTitle>
+            <CardDescription>Post an announcement or ad on behalf of Shop Za Africa. This will appear on the homepage.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="ad-title">Ad Title</Label>
+                <Input id="ad-title" placeholder="e.g., The Future of Commerce is Here" value={adTitle} onChange={(e) => setAdTitle(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="ad-video-url">Video URL</Label>
+                <Input id="ad-video-url" placeholder="e.g., https://www.youtube.com/watch?v=..." value={adVideoUrl} onChange={(e) => setAdVideoUrl(e.target.value)} />
+                <p className="text-xs text-muted-foreground">Paste a link to a YouTube or Vimeo video.</p>
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="ad-description">Description</Label>
+                <Textarea id="ad-description" placeholder="A brief description for the ad post..." value={adDescription} onChange={(e) => setAdDescription(e.target.value)} />
+            </div>
+        </CardContent>
+        <CardFooter>
+            <Button onClick={handlePostAd}>
+                <Video className="mr-2 h-4 w-4" />
+                Post Ad
+            </Button>
+        </CardFooter>
+      </Card>
+
+      <Card>
+        <CardHeader>
+            <CardTitle>User Ad Campaigns</CardTitle>
+            <CardDescription>Review ad campaigns submitted by users.</CardDescription>
+        </CardHeader>
         <CardContent className="p-0">
             <Table>
                 <TableHeader>

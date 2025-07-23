@@ -9,7 +9,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { useRequests } from '@/hooks/use-requests';
@@ -91,25 +91,11 @@ export default function Home() {
         const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
         
         const activeProducts = products.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
-
-        const announcementPost: FeedItem = {
-            id: 'shopza-ad-1',
-            type: 'announcement',
-            name: 'Welcome to the Digital City!',
-            description: "Welcome to Shop Za Africa, the unified platform for continental commerce. Here, you can buy and sell goods, book services, find talent, and much more. We're building the digital infrastructure for a new era of pan-African prosperity. Join us!",
-            price: 0,
-            category: "Platform News",
-            image: "https://placehold.co/1200x630.png",
-            'data-ai-hint': 'modern africa city',
-            sellerId: 'shopza',
-            sellerName: 'Shop Za Africa',
-            createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // Set to 2 days ago
-        }
-
-        const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: 'product', createdAt: p.createdAt || new Date().toISOString() }));
+        
+        const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product', createdAt: p.createdAt || new Date().toISOString() }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
 
-        const combinedFeed = [announcementPost, ...productFeedItems, ...requestFeedItems];
+        const combinedFeed = [...productFeedItems, ...requestFeedItems];
         const sortedFeed = sortFeed(combinedFeed);
 
         setAllFeedItems(sortedFeed);
@@ -121,7 +107,7 @@ export default function Home() {
 
     } catch (e) {
         // Fallback for safety
-        const productFeedItems: FeedItem[] = products.filter(p => p.status === 'Active').map(p => ({ ...p, type: 'product' }));
+        const productFeedItems: FeedItem[] = products.filter(p => p.status === 'Active').map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product' }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
         const combined = sortFeed([...productFeedItems, ...requestFeedItems]);
         setAllFeedItems(combined);
@@ -387,7 +373,7 @@ export default function Home() {
             <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
             </CardContent>
             <div className="aspect-video bg-muted relative">
-                <Link href={isAnnouncement ? `/seller/shopza` : `/products/${item.id}`} className="block w-full h-full">
+                 <Link href={isAnnouncement && item.videoUrl ? item.videoUrl : `/products/${item.id}`} className="block w-full h-full" target={isAnnouncement && item.videoUrl ? '_blank' : '_self'}>
                     <Image
                         src={item.image}
                         alt={item.name}
@@ -395,10 +381,24 @@ export default function Home() {
                         className="object-cover transition-transform duration-300 group-hover:scale-105"
                         data-ai-hint={item['data-ai-hint']}
                     />
+                     {item.videoUrl && (
+                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                            <Video className="h-16 w-16 text-white/80" />
+                        </div>
+                    )}
                 </Link>
             </div>
             <CardFooter className="p-2 flex flex-col items-start">
-                {!isAnnouncement && (
+                 {isAnnouncement && item.videoUrl ? (
+                    <div className="p-2 w-full">
+                        <Button asChild className="w-full">
+                            <Link href={item.videoUrl} target="_blank">
+                                <Video className="mr-2 h-4 w-4" />
+                                Watch Video
+                            </Link>
+                        </Button>
+                    </div>
+                ) : !isAnnouncement && (
                     <div className="p-2 w-full flex justify-between items-center">
                         <p className="text-lg font-bold font-headline text-foreground">
                             KES {item.price.toLocaleString()}

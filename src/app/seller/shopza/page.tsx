@@ -5,17 +5,28 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User as UserIcon, Building, MapPin, CheckCircle, Flame, Mail, Globe, Users, Megaphone } from 'lucide-react';
+import { User as UserIcon, Building, MapPin, CheckCircle, Flame, Mail, Globe, Users, Megaphone, Video } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { TimeAgo } from '@/components/shared/time-ago';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useProducts } from '@/hooks/use-products';
+import type { Product } from '@/lib/types';
+import Link from 'next/link';
 
 
 export default function ShopZaProfilePage() {
     const { toast } = useToast();
     const { user: currentUser, toggleFollow } = useAuth();
+    const { products } = useProducts();
+    const [announcements, setAnnouncements] = React.useState<Product[]>([]);
+
+    React.useEffect(() => {
+        const adPosts = products.filter(p => p.isAd);
+        setAnnouncements(adPosts);
+    }, [products]);
+
 
     const handleFollow = () => {
         if (!currentUser) {
@@ -30,19 +41,6 @@ export default function ShopZaProfilePage() {
     }
     
     const isFollowing = currentUser?.following?.includes('shopza') ?? false;
-    
-    const announcements = [
-        {
-            title: 'Major Platform Update v2.0',
-            description: "We've rolled out new features including a unified public feed, seller alliances, and an enhanced affiliate program. Explore the Digital City!",
-            date: new Date(Date.now() - 86400000).toISOString() // 1 day ago
-        },
-        {
-            title: 'Seller Subscription Model',
-            description: "To ensure a high-quality and secure marketplace, we've introduced a small monthly subscription for sellers. This helps us fight spam and provide better tools for you.",
-            date: new Date(Date.now() - 604800000).toISOString() // 1 week ago
-        }
-    ];
 
   return (
     <div className="bg-muted/40 min-h-screen">
@@ -112,11 +110,19 @@ export default function ShopZaProfilePage() {
                             <TabsContent value="announcements" className="p-6 space-y-6">
                                 {announcements.map((announcement, index) => (
                                     <div key={index} className="pb-4 border-b last:border-b-0">
-                                        <h4 className="font-semibold text-lg">{announcement.title}</h4>
+                                        <h4 className="font-semibold text-lg">{announcement.name}</h4>
                                         <p className="text-xs text-muted-foreground mb-2">
-                                            <TimeAgo date={announcement.date} />
+                                            <TimeAgo date={announcement.createdAt || new Date()} />
                                         </p>
                                         <p className="text-sm text-muted-foreground">{announcement.description}</p>
+                                        {announcement.videoUrl && (
+                                            <Button asChild variant="secondary" className="mt-2">
+                                                <Link href={announcement.videoUrl} target="_blank">
+                                                    <Video className="mr-2 h-4 w-4" />
+                                                    Watch Video
+                                                </Link>
+                                            </Button>
+                                        )}
                                     </div>
                                 ))}
                             </TabsContent>
