@@ -13,16 +13,56 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useAuth } from '@/hooks/use-auth';
+import type { LoanRequest, User as AppUser, UserLoan } from '@/lib/types';
+import { format, isPast } from 'date-fns';
 
-const mockLoans: any[] = [];
-
-const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
-  'Paid': 'default',
-  'Unpaid': 'outline',
-  'Overdue': 'destructive',
-};
+type ApprovedLoanView = UserLoan & {
+    borrowerName: string;
+    borrowerId: string;
+    interest: number;
+}
 
 export default function ApprovedLoansPage() {
+    const { user: lenderUser } = useAuth();
+    const [approvedLoans, setApprovedLoans] = React.useState<ApprovedLoanView[]>([]);
+
+    const loadLoans = React.useCallback(() => {
+        if (!lenderUser) return;
+        try {
+            const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const borrowers = allUsers.filter(u => u.loans && u.loans.some(l => l.orderId.includes(lenderUser.id)));
+
+            const loansToDisplay: ApprovedLoanView[] = borrowers.flatMap(borrower =>
+                borrower.loans
+                    ? borrower.loans
+                        .filter(loan => loan.orderId.includes(lenderUser.id)) // A bit hacky, but identifies loans from this lender
+                        .map(loan => ({
+                            ...loan,
+                            borrowerId: borrower.id,
+                            borrowerName: borrower.name,
+                            interest: loan.amount * 0.1, // Assuming 10% interest for display
+                        }))
+                    : []
+            );
+
+            setApprovedLoans(loansToDisplay.sort((a,b) => new Date(b.dueDate).getTime() - new Date(a.dueDate).getTime()));
+
+        } catch (error) {
+            console.error('Failed to load approved loans', error);
+        }
+    }, [lenderUser]);
+    
+     React.useEffect(() => {
+        loadLoans();
+    }, [loadLoans]);
+
+
+const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
+  'paid': 'default',
+  'unpaid': 'outline',
+};
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold font-headline">Approved Loans</h1>
@@ -35,7 +75,6 @@ export default function ApprovedLoansPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Loan ID</TableHead>
                         <TableHead>Borrower</TableHead>
                         <TableHead>Principal</TableHead>
                         <TableHead>Total Repayable</TableHead>
@@ -45,35 +84,41 @@ export default function ApprovedLoansPage() {
                     </TableRow>
                 </TableHeader>
                  <TableBody>
-                    {mockLoans.length > 0 ? (
-                        mockLoans.map((loan) => (
-                        <TableRow key={loan.id}>
-                            <TableCell className="font-mono">{loan.id}</TableCell>
-                            <TableCell>{loan.borrower}</TableCell>
-                            <TableCell>KES {loan.principal.toLocaleString()}</TableCell>
-                            <TableCell>KES {loan.repayable.toLocaleString()}</TableCell>
-                            <TableCell>{loan.dueDate}</TableCell>
-                            <TableCell>
-                                <Badge variant={statusVariantMap[loan.status]}>{loan.status}</Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                               <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" className="h-8 w-8 p-0">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                                        <DropdownMenuItem>Send Reminder</DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </TableCell>
-                        </TableRow>
-                        ))
+                    {approvedLoans.length > 0 ? (
+                        approvedLoans.map((loan) => {
+                            const isOverdue = !isPast(new Date(loan.repaymentDate || '')) && isPast(new Date(loan.dueDate));
+                            const repayable = loan.amount + loan.interest;
+
+                            return (
+                                <TableRow key={loan.orderId}>
+                                    <TableCell>{loan.borrowerName}</TableCell>
+                                    <TableCell>KES {loan.amount.toLocaleString()}</TableCell>
+                                    <TableCell>KES {repayable.toLocaleString()}</TableCell>
+                                    <TableCell>{format(new Date(loan.dueDate), 'PPP')}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={isOverdue ? 'destructive' : statusVariantMap[loan.status]}>
+                                            {isOverdue ? 'Overdue' : loan.status}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                    <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem>View Details</DropdownMenuItem>
+                                                <DropdownMenuItem disabled={loan.status === 'paid'}>Send Reminder</DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            )
+                        })
                     ) : (
                         <TableRow>
-                        <TableCell colSpan={7} className="h-24 text-center">
+                        <TableCell colSpan={6} className="h-24 text-center">
                             <div className="flex flex-col items-center gap-2">
                                 <FileCheck2 className="h-10 w-10 text-muted-foreground" />
                                 <p className="font-semibold">No approved loans</p>

@@ -62,15 +62,39 @@ export default function LenderLoanApplicationPage() {
         }
 
         setIsSubmitting(true);
-        // Simulate API call
-        setTimeout(() => {
-             toast({
+        
+        try {
+            const newLoanRequest: LoanRequest = {
+                id: `lr_${Date.now()}`,
+                borrowerId: currentUser.id,
+                borrowerName: currentUser.name,
+                borrowerImage: currentUser.image,
+                lenderId: lender.id,
+                packageId: selectedPackage.id,
+                packageName: selectedPackage.packageName,
+                requestedAmount: amount,
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+            };
+            
+            const existingRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
+            localStorage.setItem('loan_requests', JSON.stringify([newLoanRequest, ...existingRequests]));
+
+            toast({
                 title: "Application Sent!",
                 description: `Your loan request has been sent to ${lender.name}. You will be notified of their decision.`,
             });
-            setIsSubmitting(false);
             router.push('/dashboard/loans');
-        }, 1000);
+
+        } catch (error) {
+             toast({
+                title: "Application Failed",
+                description: "Could not submit your loan application. Please try again.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     if (!lender) {
@@ -148,4 +172,3 @@ export default function LenderLoanApplicationPage() {
         </div>
     );
 }
-

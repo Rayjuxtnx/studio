@@ -34,6 +34,9 @@ export function AppInitializer() {
             if (localStorage.getItem('requests') === null) {
                 localStorage.setItem('requests', JSON.stringify([]));
             }
+             if (localStorage.getItem('loan_requests') === null) {
+                localStorage.setItem('loan_requests', JSON.stringify([]));
+            }
 
             // --- Create Official Shop Za Africa Lender ---
             const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');

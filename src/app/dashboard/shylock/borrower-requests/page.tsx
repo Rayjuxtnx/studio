@@ -15,17 +15,91 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useAuth } from '@/hooks/use-auth';
+import type { LoanRequest, User as AppUser, UserLoan } from '@/lib/types';
+import { addDays, formatDistanceToNow } from 'date-fns';
 
-const mockRequests: any[] = [];
 
 export default function BorrowerRequestsPage() {
     const { toast } = useToast();
+    const { user: lenderUser, updateUser: updateLender } = useAuth();
+    const [requests, setRequests] = React.useState<LoanRequest[]>([]);
 
-    const handleAction = (requestId: string, action: 'Approved' | 'Declined') => {
-        toast({
-            title: `Request ${action}`,
-            description: `The loan request has been ${action.toLowerCase()}.`,
-        });
+    const loadRequests = React.useCallback(() => {
+        if (!lenderUser) return;
+        try {
+            const allRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
+            const myRequests = allRequests.filter(req => req.lenderId === lenderUser.id && req.status === 'pending');
+            setRequests(myRequests);
+        } catch (error) {
+            console.error('Failed to load loan requests', error);
+        }
+    }, [lenderUser]);
+
+    React.useEffect(() => {
+        loadRequests();
+    }, [loadRequests]);
+
+    const handleAction = (request: LoanRequest, action: 'Approved' | 'Declined') => {
+        if (!lenderUser) return;
+
+        try {
+            const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const allRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
+            
+            const lenderIndex = allUsers.findIndex(u => u.id === lenderUser.id);
+            const borrowerIndex = allUsers.findIndex(u => u.id === request.borrowerId);
+
+            if (lenderIndex === -1 || borrowerIndex === -1) {
+                toast({ title: "Error", description: "Lender or borrower not found.", variant: 'destructive' });
+                return;
+            }
+
+            if (action === 'Approved') {
+                const lenderBalance = allUsers[lenderIndex].walletBalance || 0;
+                if (lenderBalance < request.requestedAmount) {
+                    toast({ title: "Insufficient Funds", description: "Your lending wallet balance is too low to approve this loan.", variant: 'destructive' });
+                    return;
+                }
+
+                // Update balances
+                allUsers[lenderIndex].walletBalance = lenderBalance - request.requestedAmount;
+                allUsers[borrowerIndex].walletBalance = (allUsers[borrowerIndex].walletBalance || 0) + request.requestedAmount;
+
+                // Create loan record for borrower
+                const newLoan: UserLoan = {
+                    orderId: `loan_${request.id}`, // Using request id to make a unique loan id
+                    amount: request.requestedAmount,
+                    dueDate: addDays(new Date(), 30).toISOString(), // Assuming 30 day default for now
+                    status: 'unpaid',
+                };
+                allUsers[borrowerIndex].loans = [...(allUsers[borrowerIndex].loans || []), newLoan];
+
+                // Update lender's own state if it's the current user
+                updateLender({ walletBalance: allUsers[lenderIndex].walletBalance });
+            }
+
+            // Update request status
+            const updatedRequests = allRequests.map(r => 
+                r.id === request.id ? { ...r, status: action === 'Approved' ? 'approved' : 'rejected' } : r
+            );
+            
+            // Persist changes
+            localStorage.setItem('users', JSON.stringify(allUsers));
+            localStorage.setItem('loan_requests', JSON.stringify(updatedRequests));
+
+            // Update local state to remove from UI
+            setRequests(prev => prev.filter(r => r.id !== request.id));
+
+            toast({
+                title: `Request ${action}`,
+                description: `The loan request has been ${action.toLowerCase()}.`,
+            });
+            
+        } catch (error) {
+            toast({ title: "Error", description: "An error occurred while processing the request.", variant: 'destructive' });
+            console.error(error);
+        }
     };
 
   return (
@@ -42,42 +116,34 @@ export default function BorrowerRequestsPage() {
                     <TableRow>
                     <TableHead>Borrower</TableHead>
                     <TableHead>Amount Requested</TableHead>
-                    <TableHead>Credit Score</TableHead>
+                    <TableHead>Package</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {mockRequests.length > 0 ? (
-                        mockRequests.map((req) => (
+                    {requests.length > 0 ? (
+                        requests.map((req) => (
                         <TableRow key={req.id}>
                             <TableCell className="flex items-center gap-3">
                                 <Avatar>
-                                    <AvatarImage src={req.borrower.image} />
-                                    <AvatarFallback>{req.borrower.name.charAt(0)}</AvatarFallback>
+                                    <AvatarImage src={req.borrowerImage} />
+                                    <AvatarFallback>{req.borrowerName.charAt(0)}</AvatarFallback>
                                 </Avatar>
-                                <span className="font-medium">{req.borrower.name}</span>
+                                <span className="font-medium">{req.borrowerName}</span>
                             </TableCell>
-                            <TableCell>KES {req.amount.toLocaleString()}</TableCell>
-                            <TableCell>{req.creditScore}</TableCell>
-                            <TableCell>{req.date}</TableCell>
+                            <TableCell>KES {req.requestedAmount.toLocaleString()}</TableCell>
+                            <TableCell>{req.packageName}</TableCell>
+                            <TableCell>{formatDistanceToNow(new Date(req.createdAt))} ago</TableCell>
                             <TableCell className="text-right">
-                               <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" className="h-8 w-8 p-0">
-                                            <MoreHorizontal className="h-4 w-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                        <DropdownMenuItem onClick={() => handleAction(req.id, 'Approved')}>
-                                            <Check className="mr-2 h-4 w-4" /> Approve
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem className="text-destructive" onClick={() => handleAction(req.id, 'Declined')}>
-                                            <X className="mr-2 h-4 w-4" /> Decline
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
+                               <div className="flex gap-2 justify-end">
+                                    <Button variant="outline" size="sm" className="bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleAction(req, 'Approved')}>
+                                        <Check className="mr-2 h-4 w-4" /> Approve
+                                    </Button>
+                                    <Button variant="outline" size="sm" className="bg-red-50 hover:bg-red-100 text-red-600" onClick={() => handleAction(req, 'Declined')}>
+                                        <X className="mr-2 h-4 w-4" /> Decline
+                                    </Button>
+                                </div>
                             </TableCell>
                         </TableRow>
                         ))
