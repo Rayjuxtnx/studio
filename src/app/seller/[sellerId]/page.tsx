@@ -219,7 +219,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
       </header>
 
       <main>
-        <Tabs defaultValue="products">
+        <Tabs defaultValue="catalog">
             <TabsList className="mb-8">
                 <TabsTrigger value="products">Products & Services ({isFrozen ? 0 : sellerProducts.length})</TabsTrigger>
                 <TabsTrigger value="catalog">Catalog ({seller.businessCatalog?.length || 0})</TabsTrigger>
