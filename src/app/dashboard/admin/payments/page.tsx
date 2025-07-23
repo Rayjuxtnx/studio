@@ -9,7 +9,8 @@ import { Check, X, Search, Landmark, DollarSign, Clock, CheckCircle, ArrowUpFrom
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import type { User } from '@/lib/types';
+import type { User, Report } from '@/lib/types';
+
 
 // Let's define a type for our transactions right here for clarity
 type Transaction = {
@@ -249,7 +250,7 @@ export default function AdminPaymentsPage() {
                                     {transaction.type}
                                 </div>
                             </TableCell>
-                            <TableCell className={`font-semibold ${transaction.type === 'Top-up' ? 'text-green-600' : 'text-destructive'}`}>
+                            <TableCell className={`font-semibold ${transaction.type === 'Top-up' || transaction.type === 'Purchase' ? 'text-green-600' : 'text-destructive'}`}>
                                 KES {Math.abs(transaction.amount).toLocaleString()}
                             </TableCell>
                             <TableCell>{transaction.method}</TableCell>

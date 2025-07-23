@@ -189,6 +189,23 @@ export type PublicRequest = {
   createdAt: string;
 };
 
+export type Report = {
+  id: string;
+  type: 'User' | 'Product' | 'Order' | 'Message';
+  reason: string;
+  details?: string;
+  reporterId: string;
+  reporterName: string;
+  targetId: string;
+  targetName: string;
+  targetImage?: string;
+  date: string;
+  status: 'Pending' | 'Resolved';
+  reporter?: User;
+  reportedUser?: User;
+  order?: Order;
+};
+
 export type Transaction = {
   id: string;
   userId: string;

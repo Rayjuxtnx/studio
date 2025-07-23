@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, MoreHorizontal, Eye, Megaphone, DollarSign, Clock, Video } from 'lucide-react';
+import { Check, X, MoreHorizontal, Eye, Megaphone, DollarSign, Clock, Video, Image as ImageIcon, AnnoyedIcon, Pilcrow } from 'lucide-react';
 import type { User, Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useProducts } from '@/hooks/use-products';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 // Mock data, as we don't have a backend for ads yet.
 const mockCampaigns = [
@@ -79,9 +80,11 @@ export default function AdminAdvertisingPage() {
     const { toast } = useToast();
     const { addProduct } = useProducts();
     const [campaigns, setCampaigns] = React.useState(mockCampaigns);
+    const [postType, setPostType] = React.useState<'announcement' | 'image' | 'video'>('announcement');
     const [adTitle, setAdTitle] = React.useState('');
     const [adDescription, setAdDescription] = React.useState('');
     const [adVideoUrl, setAdVideoUrl] = React.useState('');
+    const [adImage, setAdImage] = React.useState<string | null>(null);
 
     
     const handleAction = (campaignId: string, action: 'Approved' | 'Rejected' | 'Suspended') => {
@@ -94,36 +97,69 @@ export default function AdminAdvertisingPage() {
             // Here you would update the state in a real app
         }
     };
+    
+    const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setAdImage(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     const handlePostAd = () => {
-        if (!adTitle || !adDescription || !adVideoUrl) {
-            toast({ title: 'Missing Information', description: 'Please fill in all ad fields.', variant: 'destructive' });
+        if (!adTitle || !adDescription) {
+            toast({ title: 'Missing Information', description: 'Please fill in the Title and Description fields.', variant: 'destructive' });
             return;
         }
+
+        let newPostData: Partial<Product> = {};
+
+        if (postType === 'video') {
+            if (!adVideoUrl) {
+                toast({ title: 'Missing Video URL', description: 'Please provide a video URL.', variant: 'destructive' });
+                return;
+            }
+            newPostData.videoUrl = adVideoUrl;
+            newPostData.image = "https://placehold.co/1200x630.png"; // Generic thumbnail
+            newPostData['data-ai-hint'] = 'video announcement';
+        } else if (postType === 'image') {
+            if (!adImage) {
+                toast({ title: 'Missing Image', description: 'Please upload an image.', variant: 'destructive' });
+                return;
+            }
+            newPostData.image = adImage;
+             newPostData['data-ai-hint'] = 'announcement marketing';
+        } else { // Announcement
+            newPostData.image = "https://placehold.co/1200x630.png"; // Generic background
+            newPostData['data-ai-hint'] = 'abstract pattern';
+        }
+
 
         const newAdPost: Omit<Product, 'createdAt'> = {
             id: `ad_${Date.now()}`,
             name: adTitle,
             description: adDescription,
-            videoUrl: adVideoUrl,
-            image: "https://placehold.co/1200x630.png", // Generic thumbnail for video
-            'data-ai-hint': 'video announcement',
             price: 0,
             category: 'Announcement',
             sellerId: 'shopza',
             sellerName: 'Shop Za Africa',
             status: 'Active',
             isAd: true,
+            ...newPostData
         };
 
         addProduct(newAdPost);
         toast({
-            title: 'Advertisement Posted!',
-            description: 'The new video ad is now live on the homepage and official profile.',
+            title: 'Content Posted!',
+            description: 'The new post is now live on the homepage and official profile.',
         });
         setAdTitle('');
         setAdDescription('');
         setAdVideoUrl('');
+        setAdImage(null);
     }
     
   return (
@@ -170,28 +206,51 @@ export default function AdminAdvertisingPage() {
 
       <Card>
         <CardHeader>
-            <CardTitle>Post Official Video Ad</CardTitle>
+            <CardTitle>Post Official Content</CardTitle>
             <CardDescription>Post an announcement or ad on behalf of Shop Za Africa. This will appear on the homepage.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <div className="space-y-2">
-                <Label htmlFor="ad-title">Ad Title</Label>
-                <Input id="ad-title" placeholder="e.g., The Future of Commerce is Here" value={adTitle} onChange={(e) => setAdTitle(e.target.value)} />
+                <Label>Post Type</Label>
+                <RadioGroup value={postType} onValueChange={(value) => setPostType(value as any)} className="flex gap-4">
+                    <Label className="flex items-center gap-2 cursor-pointer"><RadioGroupItem value="announcement" />Announcement</Label>
+                    <Label className="flex items-center gap-2 cursor-pointer"><RadioGroupItem value="image" />Image Post</Label>
+                    <Label className="flex items-center gap-2 cursor-pointer"><RadioGroupItem value="video" />Video Post</Label>
+                </RadioGroup>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="ad-video-url">Video URL</Label>
-                <Input id="ad-video-url" placeholder="e.g., https://www.youtube.com/watch?v=..." value={adVideoUrl} onChange={(e) => setAdVideoUrl(e.target.value)} />
-                <p className="text-xs text-muted-foreground">Paste a link to a YouTube or Vimeo video.</p>
+                <Label htmlFor="ad-title">Title</Label>
+                <Input id="ad-title" placeholder="e.g., The Future of Commerce is Here" value={adTitle} onChange={(e) => setAdTitle(e.target.value)} />
             </div>
              <div className="space-y-2">
                 <Label htmlFor="ad-description">Description</Label>
-                <Textarea id="ad-description" placeholder="A brief description for the ad post..." value={adDescription} onChange={(e) => setAdDescription(e.target.value)} />
+                <Textarea id="ad-description" placeholder="A brief description for the post..." value={adDescription} onChange={(e) => setAdDescription(e.target.value)} />
             </div>
+
+            {postType === 'video' && (
+                <div className="space-y-2">
+                    <Label htmlFor="ad-video-url">Video URL</Label>
+                    <Input id="ad-video-url" placeholder="e.g., https://www.youtube.com/watch?v=..." value={adVideoUrl} onChange={(e) => setAdVideoUrl(e.target.value)} />
+                    <p className="text-xs text-muted-foreground">Paste a link to a YouTube or Vimeo video.</p>
+                </div>
+            )}
+            
+            {postType === 'image' && (
+                <div className="space-y-2">
+                    <Label>Image</Label>
+                    {adImage ? (
+                         <div className="relative w-full max-w-sm aspect-video">
+                            <Image src={adImage} alt="Ad preview" layout="fill" className="rounded-md object-cover" />
+                        </div>
+                    ) : null}
+                    <Input type="file" accept="image/*" onChange={handleImageChange} className="max-w-xs" />
+                </div>
+            )}
         </CardContent>
         <CardFooter>
             <Button onClick={handlePostAd}>
-                <Video className="mr-2 h-4 w-4" />
-                Post Ad
+                {postType === 'video' ? <Video className="mr-2 h-4 w-4" /> : postType === 'image' ? <ImageIcon className="mr-2 h-4 w-4" /> : <Pilcrow className="mr-2 h-4 w-4" />}
+                Post Content
             </Button>
         </CardFooter>
       </Card>

@@ -172,6 +172,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             followedCategories: [],
             following: [],
             followers: [],
+            posts: [],
         };
 
         performLogin(newUser, true);
