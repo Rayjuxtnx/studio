@@ -50,7 +50,7 @@ export default function ShopZaProfilePage() {
                 <div className="flex flex-col md:flex-row items-center gap-8">
                     <div className="-mt-20 md:-mt-24 flex-shrink-0">
                          <div className="h-32 w-32 rounded-full bg-card flex items-center justify-center p-2 shadow-md">
-                             <Logo className="h-full w-full" />
+                             <Image src="/logo.svg" alt="Shop Za Africa Logo" width={128} height={128} />
                          </div>
                     </div>
                     <div className="flex-1 text-center md:text-left">
@@ -125,6 +125,9 @@ export default function ShopZaProfilePage() {
                                         )}
                                     </div>
                                 ))}
+                                {announcements.length === 0 && (
+                                    <div className="text-center py-10 text-muted-foreground">No announcements have been posted yet.</div>
+                                )}
                             </TabsContent>
                         </Tabs>
                     </CardContent>

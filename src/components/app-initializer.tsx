@@ -60,7 +60,7 @@ export function AppInitializer() {
                     role: 'shylock',
                     status: 'active',
                     businessName: 'Shop Za Africa Loans',
-                    image: '/logo-mark.svg', // Assuming a logo can be used
+                    image: 'https://placehold.co/100x100.png', // Using a placeholder image
                     kyc: {
                         shylockStatus: 'verified'
                     },
