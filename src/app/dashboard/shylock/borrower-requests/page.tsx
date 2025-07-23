@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, X, MoreHorizontal, User, Eye, BarChart2, CheckCircle, Clock, Info } from 'lucide-react';
+import { Check, X, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -14,17 +14,13 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 import type { LoanRequest, User as AppUser, Order, UserLoan } from '@/lib/types';
 import { addDays, formatDistanceToNow, differenceInMonths } from 'date-fns';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
-import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
-import { Separator } from '@/components/ui/separator';
 
 type BorrowerFactSheet = {
     userId: string;
@@ -91,8 +87,9 @@ export default function BorrowerRequestsPage() {
                 // Add loan record to borrower
                 const newLoan: UserLoan = {
                     orderId: `loan_${request.id}`, // Unique ID for the loan itself
+                    lenderId: lenderUser.id,
                     amount: request.requestedAmount,
-                    dueDate: addDays(new Date(), request.repaymentPeriodDays).toISOString(), // Use package's repayment period
+                    dueDate: addDays(new Date(), request.repaymentPeriodDays).toISOString(),
                     status: 'unpaid',
                 };
                 borrower.loans = [...(borrower.loans || []), newLoan];
@@ -105,18 +102,15 @@ export default function BorrowerRequestsPage() {
                 allUsers[borrowerIndex] = borrower;
                 
                 localStorage.setItem('users', JSON.stringify(allUsers));
-                // Manually trigger storage event for other tabs
                 window.dispatchEvent(new StorageEvent('storage', {key: 'users'}));
             }
 
-            // Update request status in all cases
             const allRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
             const updatedRequests = allRequests.map(r => 
                 r.id === request.id ? { ...r, status: action === 'Approved' ? 'approved' : 'rejected' } : r
             );
             localStorage.setItem('loan_requests', JSON.stringify(updatedRequests));
 
-            // Update local state to remove from UI
             setRequests(prev => prev.filter(r => r.id !== request.id));
 
             toast({
@@ -232,7 +226,7 @@ export default function BorrowerRequestsPage() {
                             <TableCell className="text-right">
                                <div className="flex gap-2 justify-end">
                                     <Button variant="outline" size="sm" onClick={() => handleViewDetails(req)}>
-                                        <BarChart2 className="mr-2 h-4 w-4" /> Details
+                                        Details
                                     </Button>
                                     <Button variant="outline" size="sm" className="bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleAction(req, 'Approved')}>
                                         <Check className="mr-2 h-4 w-4" /> Approve

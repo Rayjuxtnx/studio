@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/use-auth';
-import type { LoanRequest, User as AppUser, UserLoan } from '@/lib/types';
+import type { User as AppUser, UserLoan } from '@/lib/types';
 import { format, isPast } from 'date-fns';
 
 type ApprovedLoanView = UserLoan & {
@@ -31,12 +31,12 @@ export default function ApprovedLoansPage() {
         if (!lenderUser) return;
         try {
             const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
-            const borrowers = allUsers.filter(u => u.loans && u.loans.some(l => l.orderId.includes(lenderUser.id)));
+            const borrowers = allUsers.filter(u => u.loans && u.loans.some(l => l.lenderId === lenderUser.id));
 
             const loansToDisplay: ApprovedLoanView[] = borrowers.flatMap(borrower =>
                 borrower.loans
                     ? borrower.loans
-                        .filter(loan => loan.orderId.includes(lenderUser.id)) // A bit hacky, but identifies loans from this lender
+                        .filter(loan => loan.lenderId === lenderUser.id)
                         .map(loan => ({
                             ...loan,
                             borrowerId: borrower.id,
@@ -55,6 +55,18 @@ export default function ApprovedLoansPage() {
     
      React.useEffect(() => {
         loadLoans();
+        
+        const handleStorageChange = (e: StorageEvent) => {
+            if (e.key === 'users') {
+                loadLoans();
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
     }, [loadLoans]);
 
 
@@ -86,7 +98,7 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive'
                  <TableBody>
                     {approvedLoans.length > 0 ? (
                         approvedLoans.map((loan) => {
-                            const isOverdue = !isPast(new Date(loan.repaymentDate || '')) && isPast(new Date(loan.dueDate));
+                            const isOverdue = loan.status === 'unpaid' && isPast(new Date(loan.dueDate));
                             const repayable = loan.amount + loan.interest;
 
                             return (

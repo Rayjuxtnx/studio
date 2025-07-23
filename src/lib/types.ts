@@ -41,6 +41,7 @@ export type Order = {
 
 export type UserLoan = {
   orderId: string;
+  lenderId: string;
   amount: number;
   dueDate: string;
   status: 'unpaid' | 'paid';
