@@ -90,6 +90,34 @@ export type UserRole =
     | 'shylock' 
     | 'admin';
 
+export type LendingPackage = {
+    id: string;
+    lenderId: string;
+    lenderName: string;
+    lenderImage?: string;
+    packageName: string;
+    minAmount: number;
+    maxAmount: number;
+    interestRate: number;
+    repaymentPeriodDays: number;
+    description?: string;
+    createdAt: string;
+};
+
+export type LoanRequest = {
+    id: string;
+    borrowerId: string;
+    borrowerName: string;
+    borrowerImage?: string;
+    lenderId: string;
+    packageId: string;
+    packageName: string;
+    requestedAmount: number;
+    status: 'pending' | 'approved' | 'rejected';
+    createdAt: string;
+};
+
+
 export type User = {
   id:string;
   name: string;
@@ -115,97 +143,4 @@ export type User = {
   sellerPayout?: {
     mobileMoneyNumber?: string;
     paypalEmail?: string;
-    bankName?: string;
-    bankAccountNumber?: string;
-  };
-  sellerCategory?: SellerCategory;
-  subscriptionEndDate?: string;
-  adSubscriptionEndDate?: string;
-  loans?: UserLoan[];
-  kyc?: {
-    idType?: 'national_id' | 'passport' | 'drivers_license';
-    idNumber?: string;
-    documentUrl?: string;
-    status?: 'unverified' | 'pending' | 'verified' | 'rejected';
-    businessName?: string;
-    businessLocation?: string;
-    businessDetails?: string;
-    businessStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
-    affiliateStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
-    shylockStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
-  };
-  messages?: Conversation[];
-  alliances?: Alliance[];
-  loginAttempts?: number;
-  accountLockedUntil?: string;
-  lastIpAddress?: string;
-  followedCategories?: string[];
-  followers?: string[];
-  following?: string[];
-};
-
-// New type for services
-export type Service = {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  pricingModel: 'fixed' | 'hourly' | 'project';
-  price: number;
-  providerId: string;
-  providerName: string;
-  image: string;
-  status: 'Active' | 'Pending' | 'Rejected';
-  createdAt: string;
-};
-
-// New type for reports
-export type Report = {
-  id: string;
-  type: 'Order' | 'Listing' | 'User' | 'Message';
-  reason: string;
-  details?: string;
-  date: string;
-  status: 'Pending' | 'Resolved';
-  
-  reporterId: string;
-  reporterName: string;
-  
-  targetId: string;
-  targetName: string;
-  targetImage?: string;
-
-  // Optional hydrated data
-  order?: Order;
-  product?: Product;
-  reporter?: User;
-  reportedUser?: User;
-};
-
-// New type for public requests
-export type PublicRequest = {
-  id: string;
-  requester: Pick<User, 'id' | 'name' | 'image'>;
-  title: string;
-  description: string;
-  category: 'Product' | 'Service' | 'Accommodation';
-  location: string;
-  timeline?: string;
-  budget?: number;
-  attachments?: File[];
-  createdAt: string;
-};
-
-// New type for Transactions
-export type Transaction = {
-  id: string;
-  userId: string;
-  userName: string;
-  amount: number;
-  type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
-  status: 'Pending' | 'Completed' | 'Failed';
-  method: string;
-  date: string;
-  recipientId?: string;
-  recipientName?: string;
-};
+...
