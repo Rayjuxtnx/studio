@@ -3,7 +3,6 @@
 
 import * as React from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User, Post } from '@/lib/types';
@@ -19,7 +18,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GenericPost } from '@/components/shared/generic-post';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Separator } from '@/components/ui/separator';
 
 export default function SellerProfilePage() {
   const router = useRouter();
@@ -27,12 +25,13 @@ export default function SellerProfilePage() {
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
   const sellerId = params.sellerId as string;
+  
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [sellerPosts, setSellerPosts] = React.useState<Post[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
-  const loadData = React.useCallback(() => {
+  React.useEffect(() => {
     if (sellerId) {
         setIsLoading(true);
         try {
@@ -59,22 +58,6 @@ export default function SellerProfilePage() {
         }
     }
   }, [sellerId]);
-
-  React.useEffect(() => {
-    loadData();
-    
-    // Listen for changes from other tabs/components
-    const handleStorageChange = (e: StorageEvent) => {
-        if (e.key === 'users' || e.key === 'products') {
-            loadData();
-        }
-    };
-    window.addEventListener('storage', handleStorageChange);
-    
-    return () => {
-        window.removeEventListener('storage', handleStorageChange);
-    };
-  }, [loadData, currentUser]);
 
 
   const handleMessageSeller = () => {
