@@ -119,11 +119,23 @@ export type LoanRequest = {
     createdAt: string;
 };
 
-export type LenderPost = {
+export type Post = {
     id: string;
-    lenderId: string;
+    authorId: string;
+    authorName: string;
+    authorImage?: string;
     text: string;
+    imageUrl?: string;
+    videoUrl?: string;
     createdAt: string;
+    likes: number;
+    comments: {
+        userId: string;
+        userName: string;
+        userImage?: string;
+        text: string;
+        createdAt: string;
+    }[];
 };
 
 
@@ -175,8 +187,8 @@ export type User = {
   followedCategories?: string[];
   following?: string[];
   followers?: string[];
+  posts?: Post[];
   lendingPackages?: LendingPackage[];
-  posts?: LenderPost[];
   loans?: UserLoan[];
 };
 

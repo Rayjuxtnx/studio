@@ -1,5 +1,4 @@
 
-
 'use client'
 
 import * as React from 'react';
@@ -14,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { Transaction, User, LenderPost } from '@/lib/types';
+import type { Transaction, User, Post } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
 import { TimeAgo } from '@/components/shared/time-ago';
@@ -37,10 +36,18 @@ export default function ShylockPage() {
     const [withdrawalDestination, setWithdrawalDestination] = React.useState('');
 
     const [postContent, setPostContent] = React.useState('');
+    const [posts, setPosts] = React.useState<Post[]>([]);
+    const [shylockStatus, setShylockStatus] = React.useState('unverified');
+
+    React.useEffect(() => {
+        if (user) {
+            setShylockStatus(user.kyc?.shylockStatus || 'unverified');
+            setPosts(user.posts || []);
+        }
+    }, [user]);
 
     const MINIMUM_TOPUP_AMOUNT = 100;
     const MINIMUM_WITHDRAWAL_AMOUNT = 50;
-    const shylockStatus = user?.kyc?.shylockStatus || 'unverified';
     
      const handleTopUp = () => {
         const amount = parseFloat(topUpAmount);
@@ -156,15 +163,20 @@ export default function ShylockPage() {
             return;
         }
 
-        const newPost: LenderPost = {
+        const newPost: Post = {
             id: `post_${Date.now()}`,
-            lenderId: user.id,
+            authorId: user.id,
+            authorName: user.businessName || user.name,
+            authorImage: user.image,
             text: postContent,
             createdAt: new Date().toISOString(),
+            likes: 0,
+            comments: [],
         };
-
-        const updatedUser = { ...user, posts: [...(user.posts || []), newPost] };
-        updateUser(updatedUser);
+        
+        const updatedPosts = [...posts, newPost];
+        updateUser({ posts: updatedPosts });
+        setPosts(updatedPosts);
         
         toast({ title: "Post Published!", description: "Your post is now live on the homepage feed." });
         setPostContent('');
@@ -499,9 +511,9 @@ export default function ShylockPage() {
                 
                 <div className="mt-8 space-y-4">
                     <h3 className="text-lg font-semibold">Your Recent Posts</h3>
-                    {user?.posts && user.posts.length > 0 ? (
+                    {posts && posts.length > 0 ? (
                         <div className="space-y-4">
-                            {user.posts.sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(post => (
+                            {posts.sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(post => (
                                 <div key={post.id} className="border p-4 rounded-md">
                                     <p className="text-sm text-muted-foreground"><TimeAgo date={post.createdAt} /></p>
                                     <p className="mt-1">{post.text}</p>
