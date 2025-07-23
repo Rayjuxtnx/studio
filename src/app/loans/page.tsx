@@ -8,9 +8,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Banknote, HandCoins, Percent, Calendar, FileText, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoansMarketplacePage() {
     const [allLenders, setAllLenders] = React.useState<User[]>([]);
+    const { toast } = useToast();
 
     React.useEffect(() => {
         try {
@@ -23,6 +25,13 @@ export default function LoansMarketplacePage() {
     }, []);
 
     const allPackages = allLenders.flatMap(lender => lender.lendingPackages?.map(pkg => ({...pkg, lenderImage: lender.image})) || []);
+
+    const handleApply = (pkg: LendingPackage) => {
+        toast({
+            title: "Application Sent!",
+            description: `Your request for the "${pkg.packageName}" has been sent to ${pkg.lenderName}.`,
+        });
+    };
 
     return (
         <div className="bg-muted/40 min-h-screen">
@@ -92,7 +101,7 @@ export default function LoansMarketplacePage() {
                                         )}
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full">Apply Now</Button>
+                                        <Button className="w-full" onClick={() => handleApply(pkg)}>Apply Now</Button>
                                     </CardFooter>
                                 </Card>
                             ))
