@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -21,45 +21,53 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
 
-export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
+export default function SellerProfilePage() {
   const router = useRouter();
+  const params = useParams();
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
-  const sellerId = params.sellerId;
+  const sellerId = params.sellerId as string;
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [sellerPosts, setSellerPosts] = React.useState<Post[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
-  
-  React.useEffect(() => {
-    // This effect runs whenever the sellerId or the global products list changes.
-    // This ensures that the profile is always up-to-date.
-    if (sellerId) {
-      try {
-        const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-        const foundSeller = allUsers.find(u => u.id === sellerId);
-        
-        setSeller(foundSeller || null);
 
-        if (foundSeller) {
-            setSellerPosts((foundSeller.posts || []).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
-            if (foundSeller.status === 'frozen') {
-                setSellerProducts([]);
-            } else {
-                const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
-                const filteredProducts = allProducts.filter(p => p.sellerId === sellerId && p.status === 'Active');
-                setSellerProducts(filteredProducts);
+  const loadData = React.useCallback(() => {
+    if (sellerId) {
+        setIsLoading(true);
+        try {
+            const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const foundSeller = allUsers.find(u => u.id === sellerId);
+            
+            setSeller(foundSeller || null);
+
+            if (foundSeller) {
+                setSellerPosts((foundSeller.posts || []).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
+                if (foundSeller.status === 'frozen') {
+                    setSellerProducts([]);
+                } else {
+                    const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
+                    const filteredProducts = allProducts.filter(p => p.sellerId === sellerId && p.status === 'Active');
+                    setSellerProducts(filteredProducts);
+                }
             }
+        } catch (e) {
+            console.error("Failed to parse data from localStorage", e);
+            setSeller(null);
+        } finally {
+            setIsLoading(false);
         }
-      } catch (e) {
-        console.error("Failed to parse data from localStorage", e);
-        setSeller(null);
-      } finally {
-        setIsLoading(false);
-      }
     }
-  }, [sellerId, products, currentUser]); // Depend on currentUser to re-render on follow/unfollow
+  }, [sellerId]);
+
+  React.useEffect(() => {
+    loadData();
+    window.addEventListener('storage', loadData);
+    return () => {
+        window.removeEventListener('storage', loadData);
+    }
+  }, [loadData, currentUser]); // Re-run if current user changes (e.g., follow status)
 
 
   const handleMessageSeller = () => {
