@@ -47,7 +47,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         setIsLoading(false);
       }
     }
-  }, [sellerId, products]);
+  }, [sellerId, products, currentUser]); // Re-run effect if currentUser changes, to update follow status
 
   const handleMessageSeller = () => {
     if (!currentUser) {
