@@ -197,7 +197,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
             }
         </p>
          {!isOwnProfile && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button onClick={handleFollow} variant={isFollowing ? 'secondary' : 'default'} disabled={isFrozen}>
                     <Users className="mr-2 h-4 w-4" />
                     {isFollowing ? 'Following' : 'Follow'}
@@ -215,6 +215,12 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                         Message Seller
                     </Button>
                 )}
+                 <Button asChild variant="outline" disabled={isFrozen}>
+                    <Link href={`/seller/${seller.id}/products`}>
+                        <Package className="mr-2 h-4 w-4"/>
+                        View Products & Services
+                    </Link>
+                </Button>
             </div>
         )}
       </header>
@@ -257,17 +263,6 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                 </p>
             </div>
         )}
-        
-        <Separator className="my-8"/>
-
-        <div className="text-center">
-            <Button asChild size="lg">
-                <Link href={`/seller/${seller.id}/products`}>
-                    <Package className="mr-2 h-5 w-5"/>
-                    View Products & Services
-                </Link>
-            </Button>
-        </div>
       </main>
     </div>
   );
