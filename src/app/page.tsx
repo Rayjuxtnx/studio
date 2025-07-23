@@ -7,7 +7,7 @@ import { ProductCard } from '@/components/product-card';
 import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
-import type { Product, User, PublicRequest } from '@/lib/types';
+import type { Product, User, PublicRequest, LenderPost } from '@/lib/types';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -28,7 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
-type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' });
+type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' }) | (LenderPost & { type: 'lender_post', requester: {id: string, name: string, image?: string}});
 
 export default function Home() {
   const { products } = useProducts();
@@ -51,7 +51,7 @@ export default function Home() {
       // Role-based filtering
       let filteredFeed = feed;
       if (userRole === 'buyer') {
-          filteredFeed = feed.filter(item => item.type === 'product' || item.type === 'announcement');
+          filteredFeed = feed.filter(item => item.type === 'product' || item.type === 'announcement' || item.type === 'lender_post');
       }
 
       // Sorting logic
@@ -60,8 +60,8 @@ export default function Home() {
           if (a.type === 'announcement' && b.type !== 'announcement') return -1;
           if (a.type !== 'announcement' && b.type === 'announcement') return 1;
 
-          // Role-based sorting for sellers
-          if (userRole === 'seller') {
+          // Role-based sorting for sellers/shylocks
+          if (userRole === 'seller' || userRole === 'shylock') {
               const aIsRequest = a.type === 'request';
               const bIsRequest = b.type === 'request';
               if (aIsRequest && !bIsRequest) return -1;
@@ -69,7 +69,7 @@ export default function Home() {
           }
 
           // Category preference sorting
-          if (followedCategories.length > 0) {
+          if (a.type !== 'lender_post' && a.type !== 'request' && b.type !== 'lender_post' && b.type !== 'request' && followedCategories.length > 0) {
               const aIsFollowed = followedCategories.includes(a.category);
               const bIsFollowed = b.category ? followedCategories.includes(b.category) : false;
               if (aIsFollowed && !bIsFollowed) return -1;
@@ -95,7 +95,15 @@ export default function Home() {
         const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product', createdAt: p.createdAt || new Date().toISOString() }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
 
-        const combinedFeed = [...productFeedItems, ...requestFeedItems];
+        const lenderPosts: FeedItem[] = users
+            .filter(u => u.role === 'shylock' && u.posts && u.posts.length > 0)
+            .flatMap(lender => lender.posts!.map(post => ({
+                ...post,
+                type: 'lender_post' as const,
+                requester: { id: lender.id, name: lender.businessName || lender.name, image: lender.image },
+            })));
+
+        const combinedFeed = [...productFeedItems, ...requestFeedItems, ...lenderPosts];
         const sortedFeed = sortFeed(combinedFeed);
 
         setAllFeedItems(sortedFeed);
@@ -433,6 +441,41 @@ export default function Home() {
     );
   };
 
+  const LenderPostCard = ({ item }: { item: FeedItem & { type: 'lender_post' } }) => {
+    return (
+        <Card>
+            <CardHeader className="p-4">
+                <div className="flex items-center gap-3">
+                    <Link href={`/seller/${item.requester.id}`} className="group/seller flex items-center gap-3 w-fit">
+                        <Avatar className="h-10 w-10">
+                            <AvatarImage src={item.requester.image} />
+                            <AvatarFallback><UserIcon /></AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="text-sm font-semibold text-foreground group-hover/seller:text-primary transition-colors cursor-pointer">
+                                {item.requester.name}
+                            </p>
+                            <div className="flex items-center gap-1">
+                                <p className="text-xs text-muted-foreground"><TimeAgo date={item.createdAt} /></p>
+                                <span>•</span>
+                                <Badge variant="destructive" className="text-xs">Lender Post</Badge>
+                            </div>
+                        </div>
+                    </Link>
+                </div>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+                <p className="text-foreground/90 whitespace-pre-wrap">{item.text}</p>
+            </CardContent>
+            <CardFooter>
+                 <Button variant="outline" asChild>
+                    <Link href={`/seller/${item.requester.id}`}>View Lender Profile</Link>
+                </Button>
+            </CardFooter>
+        </Card>
+    );
+};
+
   const RequestPost = ({ item }: { item: PublicRequest }) => {
     const [isLiked, setIsLiked] = React.useState(false);
     const [likeCount, setLikeCount] = React.useState(0);
@@ -569,7 +612,9 @@ export default function Home() {
                     case 'announcement':
                         return <ProductPost key={item.id} item={item} isAnnouncement={true} />;
                     case 'request':
-                        return <RequestPost key={item.id} item={item} />;
+                        return <RequestPost key={item.id} item={item as PublicRequest} />;
+                    case 'lender_post':
+                        return <LenderPostCard key={item.id} item={item as FeedItem & { type: 'lender_post' }} />;
                     default:
                         return null;
                 }

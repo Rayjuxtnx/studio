@@ -7,14 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Banknote, Percent, TrendingUp, HandCoins, Users, Clock, AlertTriangle, Wallet, ArrowUpFromLine, ArrowDownToLine, Smartphone, CreditCard, Bitcoin, QrCode, ShieldCheck, Info } from 'lucide-react';
+import { Banknote, Percent, TrendingUp, HandCoins, Users, Clock, AlertTriangle, Wallet, ArrowUpFromLine, ArrowDownToLine, Smartphone, CreditCard, Bitcoin, QrCode, ShieldCheck, Info, Send } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { Transaction, User } from '@/lib/types';
+import type { Transaction, User, LenderPost } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Textarea } from '@/components/ui/textarea';
 
 
 export default function ShylockPage() {
@@ -32,6 +33,8 @@ export default function ShylockPage() {
     const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
     const [withdrawalMethod, setWithdrawalMethod] = React.useState('mobile_money');
     const [withdrawalDestination, setWithdrawalDestination] = React.useState('');
+
+    const [postContent, setPostContent] = React.useState('');
 
     const MINIMUM_TOPUP_AMOUNT = 100;
     const MINIMUM_WITHDRAWAL_AMOUNT = 50;
@@ -143,6 +146,27 @@ export default function ShylockPage() {
         setPrincipal('');
         setInterest('');
     };
+    
+    const handleCreatePost = () => {
+        if (!user) return;
+        if (postContent.trim().length === 0) {
+            toast({ title: 'Cannot post empty message', variant: 'destructive'});
+            return;
+        }
+
+        const newPost: LenderPost = {
+            id: `post_${Date.now()}`,
+            lenderId: user.id,
+            text: postContent,
+            createdAt: new Date().toISOString(),
+        };
+
+        const updatedUser = { ...user, posts: [...(user.posts || []), newPost] };
+        updateUser(updatedUser);
+        
+        toast({ title: "Post Published!", description: "Your post is now live on the homepage feed." });
+        setPostContent('');
+    }
 
 
   return (
@@ -452,30 +476,28 @@ export default function ShylockPage() {
                 </div>
             </CardContent>
         </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Issue a New Loan</CardTitle>
-          <CardDescription>Enter the details to create a new loan for a user.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleCreateLoan} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-            <div className="space-y-2">
-              <Label htmlFor="borrower-id">Borrower User ID</Label>
-              <Input id="borrower-id" placeholder="e.g., user_12345" value={borrowerId} onChange={(e) => setBorrowerId(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="principal">Principal (KES)</Label>
-              <Input id="principal" type="number" placeholder="e.g., 5000" value={principal} onChange={(e) => setPrincipal(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="interest-rate">Interest Rate (%)</Label>
-              <Input id="interest-rate" type="number" placeholder="e.g., 10" value={interest} onChange={(e) => setInterest(e.target.value)} />
-            </div>
-            <Button type="submit" className="w-full">Create Loan</Button>
-          </form>
-        </CardContent>
-      </Card>
+        
+        <Card>
+            <CardHeader>
+                <CardTitle>Create a Post</CardTitle>
+                <CardDescription>Share an update or advertisement with the community.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-2">
+                    <Textarea 
+                        placeholder="What's on your mind? Share news about your lending packages or financial tips..."
+                        value={postContent}
+                        onChange={(e) => setPostContent(e.target.value)}
+                    />
+                </div>
+            </CardContent>
+            <CardFooter>
+                 <Button onClick={handleCreatePost} disabled={!postContent.trim()}>
+                    <Send className="mr-2 h-4 w-4" />
+                    Publish Post
+                </Button>
+            </CardFooter>
+        </Card>
       
       <Card>
         <CardHeader>
