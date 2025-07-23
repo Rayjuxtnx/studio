@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User, Post } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users, MapPin, Clock, HandCoins, Briefcase } from 'lucide-react';
+import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users, MapPin, Clock, HandCoins, Briefcase, Package } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -20,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GenericPost } from '@/components/shared/generic-post';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Separator } from '@/components/ui/separator';
 
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         setSeller(foundSeller || null);
 
         if (foundSeller) {
-            setSellerPosts(foundSeller.posts || []);
+            setSellerPosts((foundSeller.posts || []).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
             if (foundSeller.status === 'frozen') {
                 setSellerProducts([]);
             } else {
@@ -218,70 +219,55 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         )}
       </header>
 
-      <main>
-        <Tabs defaultValue="catalog">
-            <TabsList className="mb-8">
-                <TabsTrigger value="products">Products & Services ({isFrozen ? 0 : sellerProducts.length})</TabsTrigger>
-                <TabsTrigger value="catalog">Catalog ({seller.businessCatalog?.length || 0})</TabsTrigger>
-                <TabsTrigger value="posts">Posts ({isFrozen ? 0 : sellerPosts.length})</TabsTrigger>
-            </TabsList>
-            <TabsContent value="products">
-                {sellerProducts.length > 0 && !isFrozen ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {sellerProducts.map((product) => (
-                            <ProductCard key={product.id} product={product} />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                        <Store className="mx-auto h-16 w-16 text-muted-foreground" />
-                        <h3 className="mt-4 text-xl font-semibold">No Active Products</h3>
-                        <p className="mt-1 text-muted-foreground">
-                            {isFrozen 
-                                ? "This user's products are not available at this time."
-                                : `${seller.businessName || seller.name} hasn't listed any active products yet.`
-                            }
-                        </p>
-                    </div>
-                )}
-            </TabsContent>
-            <TabsContent value="catalog">
-                {seller.businessCatalog && seller.businessCatalog.length > 0 && !isFrozen ? (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {seller.businessCatalog.map((imageSrc, index) => (
-                             <Card key={index} className="overflow-hidden">
-                                <div className="aspect-square relative">
-                                    <Image src={imageSrc} alt={`Catalog image ${index + 1}`} fill className="object-cover" />
-                                </div>
-                            </Card>
-                        ))}
-                    </div>
-                ) : (
-                     <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                        <Briefcase className="mx-auto h-16 w-16 text-muted-foreground" />
-                        <h3 className="mt-4 text-xl font-semibold">No Catalog Images</h3>
-                        <p className="mt-1 text-muted-foreground">This user has not uploaded a business catalog yet.</p>
-                    </div>
-                )}
-            </TabsContent>
-             <TabsContent value="posts">
-                {sellerPosts.length > 0 && !isFrozen ? (
-                    <div className="max-w-2xl mx-auto space-y-6">
-                        {sellerPosts.map((post) => (
-                           <GenericPost key={post.id} item={post} />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                        <Store className="mx-auto h-16 w-16 text-muted-foreground" />
-                        <h3 className="mt-4 text-xl font-semibold">No Posts Yet</h3>
-                        <p className="mt-1 text-muted-foreground">
-                           This user hasn't posted anything yet.
-                        </p>
-                    </div>
-                )}
-            </TabsContent>
-        </Tabs>
+      <main className="max-w-2xl mx-auto space-y-6">
+        <h2 className="font-headline text-2xl font-bold">Business Catalog</h2>
+        {seller.businessCatalog && seller.businessCatalog.length > 0 && !isFrozen ? (
+            <div className="space-y-6">
+                {seller.businessCatalog.map((imageSrc, index) => (
+                    <Card key={index} className="overflow-hidden">
+                        <div className="aspect-video relative">
+                            <Image src={imageSrc} alt={`Catalog image ${index + 1}`} fill className="object-cover" />
+                        </div>
+                    </Card>
+                ))}
+            </div>
+        ) : (
+            <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                <Briefcase className="mx-auto h-16 w-16 text-muted-foreground" />
+                <h3 className="mt-4 text-xl font-semibold">No Catalog Images</h3>
+                <p className="mt-1 text-muted-foreground">This user has not uploaded a business catalog yet.</p>
+            </div>
+        )}
+        
+        <Separator className="my-8"/>
+
+        <h2 className="font-headline text-2xl font-bold">Recent Posts</h2>
+        {sellerPosts.length > 0 && !isFrozen ? (
+            <div className="space-y-6">
+                {sellerPosts.map((post) => (
+                   <GenericPost key={post.id} item={post} />
+                ))}
+            </div>
+        ) : (
+            <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                <Store className="mx-auto h-16 w-16 text-muted-foreground" />
+                <h3 className="mt-4 text-xl font-semibold">No Posts Yet</h3>
+                <p className="mt-1 text-muted-foreground">
+                   This user hasn't posted anything yet.
+                </p>
+            </div>
+        )}
+        
+        <Separator className="my-8"/>
+
+        <div className="text-center">
+            <Button asChild size="lg">
+                <Link href={`/seller/${seller.id}/products`}>
+                    <Package className="mr-2 h-5 w-5"/>
+                    View Products & Services
+                </Link>
+            </Button>
+        </div>
       </main>
     </div>
   );
