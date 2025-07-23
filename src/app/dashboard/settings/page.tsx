@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -61,8 +61,11 @@ export default function SettingsPage() {
     const [businessLocation, setBusinessLocation] = React.useState('');
     const [businessDetails, setBusinessDetails] = React.useState('');
 
+    const [catalogImages, setCatalogImages] = React.useState<string[]>([]);
+
     const profileFileInputRef = React.useRef<HTMLInputElement>(null);
     const idFileInputRef = React.useRef<HTMLInputElement>(null);
+    const catalogFileInputRef = React.useRef<HTMLInputElement>(null);
 
     React.useEffect(() => {
         if (user) {
@@ -79,6 +82,7 @@ export default function SettingsPage() {
             setWebsite(user.website || '');
             setImagePreview(user.image || null);
             setMobileNumber(user.mobileNumber || '');
+            setCatalogImages(user.businessCatalog || []);
             
             if (user.card?.number) {
                 setCardNumber(user.card.number);
@@ -141,6 +145,39 @@ export default function SettingsPage() {
             };
             reader.readAsDataURL(file);
         }
+    };
+    
+    const handleCatalogImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (files) {
+            const currentCount = catalogImages.length;
+            const newFiles = Array.from(files).slice(0, 5 - currentCount);
+
+            if(newFiles.length === 0) {
+                toast({ title: "Upload limit reached", description: "You can upload a maximum of 5 images.", variant: "destructive" });
+                return;
+            }
+
+            newFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    setCatalogImages(prev => [...prev, reader.result as string].slice(0, 5));
+                };
+                reader.readAsDataURL(file);
+            })
+        }
+    };
+    
+    const removeCatalogImage = (index: number) => {
+        setCatalogImages(prev => prev.filter((_, i) => i !== index));
+    };
+    
+    const handleSaveCatalog = () => {
+        updateUser({ businessCatalog: catalogImages });
+        toast({
+            title: 'Success!',
+            description: 'Your business catalog has been updated.',
+        });
     };
 
     const handleSavePersonalInfo = () => {
@@ -371,6 +408,48 @@ export default function SettingsPage() {
                             <Button onClick={handleSavePersonalInfo}>Save Public Profile</Button>
                         </CardContent>
                     </Card>
+
+                    {/* Business Catalog */}
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Briefcase className="h-5 w-5" /> Business Catalog</CardTitle>
+                            <CardDescription>Showcase your best work. Upload up to 5 images for your public profile.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                                {catalogImages.map((src, index) => (
+                                    <div key={index} className="relative aspect-square group">
+                                        <Image src={src} alt={`Catalog image ${index + 1}`} fill className="object-cover rounded-md border" />
+                                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                            <Button variant="destructive" size="icon" onClick={() => removeCatalogImage(index)}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                                {catalogImages.length < 5 && (
+                                     <button
+                                        onClick={() => catalogFileInputRef.current?.click()}
+                                        className="aspect-square w-full rounded-md border-2 border-dashed border-muted-foreground/50 flex flex-col items-center justify-center bg-muted/20 hover:bg-muted/50 transition-colors text-muted-foreground"
+                                    >
+                                        <FileUp className="h-8 w-8" />
+                                        <span className="text-xs mt-2">Add Image</span>
+                                    </button>
+                                )}
+                            </div>
+                            <input
+                                type="file"
+                                ref={catalogFileInputRef}
+                                className="hidden"
+                                accept="image/png, image/jpeg, image/webp"
+                                multiple
+                                onChange={handleCatalogImageChange}
+                            />
+                        </CardContent>
+                        <CardFooter>
+                            <Button onClick={handleSaveCatalog}>Save Catalog</Button>
+                        </CardFooter>
+                    </Card>
                     
                     {/* Account Information */}
                     <Card>
@@ -551,7 +630,7 @@ export default function SettingsPage() {
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
-                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                             PayPal
                                         </TabsTrigger>
                                         <TabsTrigger value="bank">

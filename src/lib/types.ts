@@ -2,6 +2,7 @@
 
 
 
+
 export type Product = {
   id: string;
   name: string;
@@ -157,6 +158,7 @@ export type User = {
   location?: string;
   contactEmail?: string;
   website?: string;
+  businessCatalog?: string[];
   mobileNumber?: string;
   walletBalance?: number;
   virtualAccountNumber?: string;
