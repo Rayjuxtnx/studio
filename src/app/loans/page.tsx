@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import type { User, LendingPackage } from '@/lib/types';
+import type { User, LendingPackage, LoanRequest } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -19,19 +19,31 @@ export default function LoansMarketplacePage() {
     const [allPackages, setAllPackages] = React.useState<LendingPackage[]>([]);
     const { user } = useAuth();
     const { toast } = useToast();
-    const [applyingPackageId, setApplyingPackageId] = React.useState<string | null>(null);
-    const [appliedPackageIds, setAppliedPackageIds] = React.useState<Set<string>>(new Set());
+    const [isLoading, setIsLoading] = React.useState(true);
 
     const loadLendersAndPackages = React.useCallback(() => {
+        setIsLoading(true);
         try {
             const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
             const shylocks = allUsers.filter(u => u.role === 'shylock' && u.kyc?.shylockStatus === 'verified' && u.lendingPackages && u.lendingPackages.length > 0);
-            const packages = shylocks.flatMap(lender => lender.lendingPackages?.map(pkg => ({...pkg, lenderImage: lender.image, lenderName: lender.businessName || lender.name })) || []);
+            
+            const packages = shylocks.flatMap(lender => 
+                lender.lendingPackages?.map(pkg => ({
+                    ...pkg, 
+                    lenderId: lender.id, // Ensure lenderId is passed
+                    lenderImage: lender.image, 
+                    lenderName: lender.businessName || lender.name 
+                })) || []
+            );
+            
             setAllPackages(packages);
         } catch (error) {
             console.error("Failed to load lenders", error);
+            toast({ title: "Error", description: "Could not load loan packages.", variant: "destructive" });
+        } finally {
+            setIsLoading(false);
         }
-    }, []);
+    }, [toast]);
 
     React.useEffect(() => {
         loadLendersAndPackages();
@@ -47,24 +59,6 @@ export default function LoansMarketplacePage() {
             window.removeEventListener('storage', handleStorageChange);
         };
     }, [loadLendersAndPackages]);
-
-    const handleApply = (pkg: LendingPackage) => {
-        if (!user) {
-            toast({ title: 'Please log in', description: 'You must be logged in to apply for a loan.', variant: 'destructive'});
-            return;
-        }
-
-        setApplyingPackageId(null); // Close the dialog
-        setAppliedPackageIds(prev => new Set(prev).add(pkg.id));
-
-        // Simulate API call
-        setTimeout(() => {
-            toast({
-                title: "Application Sent!",
-                description: `Your request for the "${pkg.packageName}" has been sent to ${pkg.lenderName}.`,
-            });
-        }, 500);
-    };
 
     return (
         <div className="bg-muted/40 min-h-screen">
@@ -83,13 +77,19 @@ export default function LoansMarketplacePage() {
             <section className="py-16">
                 <div className="container mx-auto px-4">
                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {allPackages.length > 0 ? (
-                            allPackages.map((pkg) => {
-                                const isApplied = appliedPackageIds.has(pkg.id);
-                                return (
+                        {isLoading ? (
+                            [...Array(3)].map((_, i) => (
+                                <Card key={i} className="flex flex-col">
+                                    <CardHeader><div className="h-6 bg-muted rounded w-3/4"></div></CardHeader>
+                                    <CardContent className="space-y-4 flex-grow"><div className="h-4 bg-muted rounded w-full"></div><div className="h-4 bg-muted rounded w-5/6"></div></CardContent>
+                                    <CardFooter><div className="h-10 bg-muted rounded w-full"></div></CardFooter>
+                                </Card>
+                            ))
+                        ) : allPackages.length > 0 ? (
+                            allPackages.map((pkg) => (
                                 <Card key={pkg.id} className="flex flex-col">
                                     <CardHeader>
-                                        <div className="flex items-center gap-3 mb-2">
+                                        <Link href={`/seller/${pkg.lenderId}`} className="flex items-center gap-3 mb-2 w-fit">
                                             <Avatar>
                                                 <AvatarImage src={pkg.lenderImage} />
                                                 <AvatarFallback>{pkg.lenderName.charAt(0)}</AvatarFallback>
@@ -101,7 +101,7 @@ export default function LoansMarketplacePage() {
                                                     <span>Verified Lender</span>
                                                 </div>
                                             </div>
-                                        </div>
+                                        </Link>
                                         <CardTitle className="font-headline text-xl">{pkg.packageName}</CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4 flex-grow">
@@ -136,50 +136,13 @@ export default function LoansMarketplacePage() {
                                         )}
                                     </CardContent>
                                     <CardFooter>
-                                        <Dialog onOpenChange={(isOpen) => !isOpen && setApplyingPackageId(null)}>
-                                            <DialogTrigger asChild>
-                                                <Button 
-                                                    className="w-full" 
-                                                    disabled={isApplied}
-                                                    onClick={() => setApplyingPackageId(pkg.id)}
-                                                >
-                                                    {isApplied ? 'Application Sent' : 'Apply Now'}
-                                                </Button>
-                                            </DialogTrigger>
-                                            {applyingPackageId === pkg.id && (
-                                                <DialogContent>
-                                                    <DialogHeader>
-                                                        <DialogTitle>Loan Application Agreement</DialogTitle>
-                                                        <DialogDescription>
-                                                            Please read and agree to the terms before applying for this loan.
-                                                        </DialogDescription>
-                                                    </DialogHeader>
-                                                    <div className="py-4 space-y-4">
-                                                        <Alert>
-                                                            <Info className="h-4 w-4" />
-                                                            <AlertTitle>Loan Details</AlertTitle>
-                                                            <AlertDescription>
-                                                                You are applying for the <strong>{pkg.packageName}</strong> from <strong>{pkg.lenderName}</strong>.
-                                                            </AlertDescription>
-                                                        </Alert>
-                                                        <div className="max-h-48 overflow-y-auto p-4 border rounded-md text-sm space-y-2">
-                                                            <h4 className="font-semibold">Key Terms:</h4>
-                                                            <p>By clicking "Agree & Submit", you acknowledge and agree to the interest rate of <strong>{pkg.interestRate}%</strong> and a repayment period of <strong>{pkg.repaymentPeriodDays} days</strong> upon approval.</p>
-                                                            <p>Failure to repay the loan by the due date may result in late fees and a negative impact on your platform credit score.</p>
-                                                            <p>All transactions are final. For full details, please review our <Link href="/terms#lending-policy" className="underline">full Lending & Borrowing Policy</Link>.</p>
-                                                        </div>
-                                                    </div>
-                                                    <DialogFooter>
-                                                        <Button variant="ghost" onClick={() => setApplyingPackageId(null)}>Cancel</Button>
-                                                        <Button onClick={() => handleApply(pkg)}>Agree & Submit Application</Button>
-                                                    </DialogFooter>
-                                                </DialogContent>
-                                            )}
-                                        </Dialog>
+                                        <Button className="w-full" asChild>
+                                           <Link href={`/loans/${pkg.lenderId}`}>Apply Now</Link>
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                                 )
-                            })
+                            )
                         ) : (
                              <div className="col-span-full text-center py-20">
                                 <HandCoins className="mx-auto h-24 w-24 text-muted-foreground" />
