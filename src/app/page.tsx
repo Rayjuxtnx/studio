@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest, Post } from '@/lib/types';
-import { Card, CardDescription, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -25,10 +25,9 @@ import { Logo } from '@/components/shared/logo';
 import { TimeAgo } from '@/components/shared/time-ago';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogFooter, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { GenericPost } from '@/components/shared/generic-post';
-
 
 type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' }) | (Post & { type: 'post' });
 
@@ -622,7 +621,9 @@ export default function Home() {
                                         <Input id="video-url" placeholder="e.g. https://youtube.com/watch?v=..." value={postVideoUrl} onChange={e => setPostVideoUrl(e.target.value)} />
                                     </div>
                                     <DialogFooter>
-                                        <Button onClick={() => setPostVideoUrl(postVideoUrl)}>Add Video</Button>
+                                        <DialogClose asChild>
+                                            <Button onClick={() => setPostVideoUrl(postVideoUrl)}>Add Video</Button>
+                                        </DialogClose>
                                     </DialogFooter>
                                 </DialogContent>
                             </Dialog>
