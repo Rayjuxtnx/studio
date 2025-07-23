@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -120,7 +121,7 @@ export default function Home() {
 
     } catch (e) {
         // Fallback for safety
-        const productFeedItems: FeedItem[] = products.map(p => ({ ...p, type: 'product' }));
+        const productFeedItems: FeedItem[] = products.filter(p => p.status === 'Active').map(p => ({ ...p, type: 'product' }));
         const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request'}));
         const combined = sortFeed([...productFeedItems, ...requestFeedItems]);
         setAllFeedItems(combined);

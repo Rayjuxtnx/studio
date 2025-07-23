@@ -115,7 +115,6 @@ export function AddProductForm() {
     const reader = new FileReader();
 
     reader.onloadend = () => {
-      // The addProduct function now handles adding the createdAt timestamp.
       const newProduct: Omit<Product, 'createdAt'> = {
         id: `prod_${Date.now()}`,
         name: data.productName,
@@ -127,14 +126,14 @@ export function AddProductForm() {
         sellerId: user.id,
         sellerName: user.name,
         stock: data.stock,
-        status: 'Active',
+        status: 'Pending',
       };
 
       addProduct(newProduct);
 
       toast({
-        title: 'Product Listed!',
-        description: `Your product "${data.productName}" is now live on the marketplace.`,
+        title: 'Product Submitted for Review!',
+        description: `Your product "${data.productName}" will be live after admin approval.`,
       });
 
       router.push('/dashboard/seller');
@@ -322,7 +321,7 @@ export function AddProductForm() {
                 )}
             />
         <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto">
-            {isSubmitting ? 'Submitting...' : 'List Product'}
+            {isSubmitting ? 'Submitting...' : 'Submit Product for Review'}
         </Button>
       </form>
     </Form>
