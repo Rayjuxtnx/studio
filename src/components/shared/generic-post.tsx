@@ -12,7 +12,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { MessageCircle, ThumbsUp, Share2, User as UserIcon, Video, Facebook, Twitter, Link as LinkIcon } from 'lucide-react';
-import type { Post, User, PostComment, PostLike } from '@/lib/types';
+import type { Post, User, PostComment, PostLike, Notification } from '@/lib/types';
 import Link from 'next/link';
 import { TimeAgo } from './time-ago';
 import Image from 'next/image';
@@ -93,14 +93,21 @@ export function GenericPost({ item }: { item: Post }) {
     }, [item, user]);
 
 
-    const updatePostInLocalStorage = (updatedPost: Post) => {
+    const updatePostInLocalStorage = (updatedPost: Post, newNotification?: Notification) => {
         const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
         const authorIndex = allUsers.findIndex(u => u.id === updatedPost.authorId);
+        
         if (authorIndex > -1) {
             const author = allUsers[authorIndex];
             const postIndex = author.posts?.findIndex(p => p.id === updatedPost.id);
             if (author.posts && postIndex !== undefined && postIndex > -1) {
                 author.posts[postIndex] = updatedPost;
+                
+                // Add notification to the post author if it's not the current user
+                if (newNotification && author.id !== user?.id) {
+                    author.notifications = [newNotification, ...(author.notifications || [])];
+                }
+
                 localStorage.setItem('users', JSON.stringify(allUsers));
                 window.dispatchEvent(new StorageEvent('storage', {key: 'users'}));
             }
@@ -115,16 +122,24 @@ export function GenericPost({ item }: { item: Post }) {
         }
         
         let updatedLikes: PostLike[];
+        let newNotification: Notification | undefined = undefined;
+
         if (isLiked) {
             updatedLikes = likes.filter(like => like.userId !== user.id);
         } else {
-            updatedLikes = [...likes, { userId: user.id, userName: user.name }];
+            updatedLikes = [...likes, { userId: user.id, userName: user.name, createdAt: new Date().toISOString() }];
+            newNotification = {
+                type: 'like',
+                message: `<b>${user.name}</b> liked your post.`,
+                createdAt: new Date().toISOString(),
+                isRead: false,
+            }
         }
         
         setLikes(updatedLikes);
         setIsLiked(!isLiked);
 
-        updatePostInLocalStorage({ ...item, likes: updatedLikes });
+        updatePostInLocalStorage({ ...item, likes: updatedLikes }, newNotification);
     };
 
     const handleCommentSubmit = (commentText: string) => {
@@ -141,7 +156,15 @@ export function GenericPost({ item }: { item: Post }) {
         };
         const updatedComments = [...comments, newComment];
         setComments(updatedComments);
-        updatePostInLocalStorage({ ...item, comments: updatedComments });
+        
+        const newNotification: Notification = {
+            type: 'comment',
+            message: `<b>${user.name}</b> commented on your post: "${commentText.substring(0, 30)}..."`,
+            createdAt: new Date().toISOString(),
+            isRead: false,
+        };
+
+        updatePostInLocalStorage({ ...item, comments: updatedComments }, newNotification);
     };
 
     const handleShare = (platform: 'whatsapp' | 'twitter' | 'facebook' | 'copy') => {

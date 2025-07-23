@@ -20,14 +20,56 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import type { User as AppUser, Post, PostComment } from '@/lib/types';
+import { TimeAgo } from '@/components/shared/time-ago';
 
-const mockConversations: any[] = [];
-const mockMessages: any = {};
+type ConversationView = {
+    id: string; // post id
+    participant: {
+        id: string;
+        name: string;
+        image?: string;
+    };
+    lastMessage: {
+        text: string;
+    };
+    messages: PostComment[];
+    status: 'flagged' | 'normal';
+    postText: string;
+}
 
 
 export default function AdminMessagesPage() {
-    const [selectedConversation, setSelectedConversation] = React.useState<any>(null);
+    const [conversations, setConversations] = React.useState<ConversationView[]>([]);
+    const [selectedConversation, setSelectedConversation] = React.useState<ConversationView | null>(null);
     const { toast } = useToast();
+
+    React.useEffect(() => {
+        try {
+            const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const allPostsWithComments = allUsers.flatMap(user =>
+                (user.posts || []).filter(post => post.comments && post.comments.length > 0).map(post => ({...post, author: user}))
+            );
+            
+            const convs: ConversationView[] = allPostsWithComments.map(post => ({
+                id: post.id,
+                participant: {
+                    id: post.author.id,
+                    name: post.author.name,
+                    image: post.author.image,
+                },
+                lastMessage: { text: post.comments[post.comments.length - 1].text },
+                messages: post.comments,
+                status: 'normal', // Can be enhanced with flagging logic later
+                postText: post.text
+            }));
+            
+            setConversations(convs.sort((a, b) => new Date(b.messages[b.messages.length - 1].createdAt).getTime() - new Date(a.messages[a.messages.length - 1].createdAt).getTime()));
+
+        } catch (e) {
+            console.error("Failed to load posts for moderation", e);
+        }
+    }, []);
     
     const handleModerationAction = (action: string) => {
         toast({
@@ -40,8 +82,8 @@ export default function AdminMessagesPage() {
     <div className="space-y-6">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-                <h1 className="text-2xl font-bold font-headline">Message Moderation</h1>
-                <p className="text-muted-foreground">Monitor, review, and take action on user communications.</p>
+                <h1 className="text-2xl font-bold font-headline">Comment Moderation</h1>
+                <p className="text-muted-foreground">Monitor, review, and take action on user comments.</p>
             </div>
         </div>
 
@@ -49,14 +91,14 @@ export default function AdminMessagesPage() {
             <Card className="h-full flex">
                 <div className="w-1/3 min-w-[250px] max-w-[400px] border-r flex flex-col">
                     <div className="p-4 border-b">
-                        <h2 className="text-xl font-bold font-headline">All Conversations</h2>
+                        <h2 className="text-xl font-bold font-headline">Comment Threads</h2>
                          <div className="relative mt-2">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input placeholder="Search by user or content..." className="pl-10 h-9" />
                         </div>
                     </div>
                     <ScrollArea>
-                        {mockConversations.length > 0 ? mockConversations.map(conv => (
+                        {conversations.length > 0 ? conversations.map(conv => (
                             <div
                                 key={conv.id}
                                 className={cn(
@@ -78,7 +120,7 @@ export default function AdminMessagesPage() {
                                 </div>
                             </div>
                         )) : (
-                            <div className="p-4 text-center text-sm text-muted-foreground h-full flex items-center justify-center">No conversations found.</div>
+                            <div className="p-4 text-center text-sm text-muted-foreground h-full flex items-center justify-center">No comments to moderate.</div>
                         )}
                     </ScrollArea>
                 </div>
@@ -89,7 +131,7 @@ export default function AdminMessagesPage() {
                             <div className="space-y-2">
                                 <MessageSquare className="h-16 w-16 mx-auto text-muted-foreground" />
                                 <h3 className="text-xl font-semibold">Select a conversation</h3>
-                                <p className="text-muted-foreground">Messages will appear here for review.</p>
+                                <p className="text-muted-foreground">Comments will appear here for review.</p>
                             </div>
                         </div>
                     ) : (
@@ -101,7 +143,7 @@ export default function AdminMessagesPage() {
                                 </Avatar>
                                 <div className="flex-1">
                                     <h3 className="font-bold">{selectedConversation.participant.name}</h3>
-                                    <p className="text-xs text-muted-foreground">ID: {selectedConversation.participant.id}</p>
+                                    <p className="text-xs text-muted-foreground truncate">Original Post: "{selectedConversation.postText}"</p>
                                 </div>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
@@ -126,38 +168,30 @@ export default function AdminMessagesPage() {
 
                             <ScrollArea className="flex-1 p-6 bg-muted/20">
                                 <div className="space-y-6">
-                                    {(mockMessages as any)[selectedConversation.id].map((msg: any, index: number) => (
+                                    {selectedConversation.messages.map((msg: PostComment, index: number) => (
                                         <div
-                                            key={msg.id}
-                                            className={cn(
-                                                "flex items-end gap-2",
-                                                index % 2 === 0 ? "justify-start" : "justify-end"
-                                            )}
+                                            key={index}
+                                            className="flex items-start gap-2"
                                         >
-                                            {index % 2 === 0 && (
-                                                <Avatar className="h-8 w-8">
-                                                    <AvatarImage src={selectedConversation.participant.image} />
-                                                    <AvatarFallback><User /></AvatarFallback>
-                                                </Avatar>
-                                            )}
-                                            <div
-                                                className={cn(
-                                                    "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-lg",
-                                                    index % 2 !== 0
-                                                        ? "bg-primary text-primary-foreground"
-                                                        : "bg-background border"
-                                                )}
-                                            >
-                                                <p className="text-sm">{msg.text}</p>
+                                            <Avatar className="h-8 w-8">
+                                                <AvatarImage src={msg.userImage} />
+                                                <AvatarFallback><User /></AvatarFallback>
+                                            </Avatar>
+                                             <div className="flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <p className="font-semibold text-sm">{msg.userName}</p>
+                                                    <p className="text-xs text-muted-foreground"><TimeAgo date={msg.createdAt} /></p>
+                                                </div>
+                                                <div
+                                                    className="max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-lg bg-background border"
+                                                >
+                                                    <p className="text-sm">{msg.text}</p>
+                                                </div>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                             </ScrollArea>
-                            
-                            <div className="p-4 bg-background border-t">
-                                <p className="text-center text-sm text-muted-foreground">Admin message box is disabled in review mode.</p>
-                            </div>
                         </>
                     )}
                 </div>

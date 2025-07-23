@@ -1,7 +1,11 @@
 
 
-
-
+export type Notification = {
+    type: 'like' | 'comment' | 'order' | 'system';
+    message: string;
+    createdAt: string;
+    isRead: boolean;
+};
 
 
 export type Product = {
@@ -138,6 +142,7 @@ export type PostComment = {
 export type PostLike = {
     userId: string;
     userName: string;
+    createdAt: string;
 };
 
 export type Post = {
@@ -207,6 +212,7 @@ export type User = {
   posts?: Post[];
   lendingPackages?: LendingPackage[];
   loans?: UserLoan[];
+  notifications?: Notification[];
 };
 
 export type PublicRequest = {

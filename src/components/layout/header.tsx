@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Briefcase, Megaphone } from 'lucide-react';
+import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Briefcase, Megaphone, ThumbsUp, MessageSquare } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
@@ -33,20 +33,7 @@ import { cn } from '@/lib/utils';
 import { currencies } from '@/lib/currencies';
 import { mvpLanguages } from '@/lib/languages';
 import { categoryGroups, type CategoryInfo } from '@/lib/categories.tsx';
-
-
-const mockNotifications = [
-  {
-    title: "Your order has shipped!",
-    description: "Order #ORD-001 is on its way.",
-    icon: Truck,
-  },
-  {
-    title: "Price drop alert!",
-    description: "An item in your wishlist is on sale.",
-    icon: ShoppingCart,
-  }
-];
+import type { Notification } from '@/lib/types';
 
 function NavMenu({ isMobile = false }) {
     const { toast } = useToast();
@@ -133,6 +120,9 @@ export function Header() {
 
   const [language, setLanguage] = useState(user?.language || 'English');
   const [currency, setCurrency] = useState(user?.currency || 'KES');
+  
+  const notifications = user?.notifications || [];
+  const unreadCount = notifications.filter(n => !n.isRead).length;
 
   useEffect(() => {
     setIsMounted(true);
@@ -180,6 +170,21 @@ export function Header() {
       toast({ title: "Currency Updated", description: `Your default currency is now ${newCurrency}.` });
     }
   }
+
+  const handleMarkAsRead = () => {
+    if (user) {
+      const updatedNotifications = user.notifications?.map(n => ({...n, isRead: true})) || [];
+      updateUser({ notifications: updatedNotifications });
+    }
+  };
+
+  const NotificationIcon = ({ type }: { type: Notification['type'] }) => {
+    switch(type) {
+      case 'like': return <ThumbsUp className="h-4 w-4 text-blue-500" />;
+      case 'comment': return <MessageSquare className="h-4 w-4 text-green-500" />;
+      default: return <Bell className="h-4 w-4 text-muted-foreground" />;
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card">
@@ -264,39 +269,38 @@ export function Header() {
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            <Popover>
+            <Popover onOpenChange={(open) => { if (!open) handleMarkAsRead(); }}>
                 <PopoverTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative">
                     <Bell className="h-5 w-5" />
-                    {isMounted && mockNotifications.length > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-3 w-3 items-center justify-center">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                    {isMounted && unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-white text-xs font-bold">
+                        {unreadCount}
                     </span>
                     )}
                     <span className="sr-only">Notifications</span>
                 </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-80" align="end">
-                <div className="grid gap-4">
-                    <div className="space-y-2">
+                <PopoverContent className="w-80 p-0" align="end">
+                <div className="p-4">
                     <h4 className="font-medium leading-none">Notifications</h4>
                     <p className="text-sm text-muted-foreground">
-                        You have {mockNotifications.length} unread messages.
+                        Your recent activity.
                     </p>
-                    </div>
-                    <Separator />
-                    <div className="grid gap-2">
-                    {mockNotifications.map((notification, index) => (
-                        <div key={index} className="grid grid-cols-[25px_1fr] items-start pb-4 last:mb-0 last:pb-0">
-                        <span className="flex h-2 w-2 translate-y-1.5 rounded-full bg-primary" />
-                        <div className="grid gap-1">
-                            <p className="text-sm font-medium">{notification.title}</p>
-                            <p className="text-sm text-muted-foreground">{notification.description}</p>
+                </div>
+                <Separator />
+                <div className="p-2 max-h-80 overflow-y-auto">
+                    {notifications.length > 0 ? notifications.map((notification, index) => (
+                        <div key={index} className={cn("grid grid-cols-[25px_1fr] items-start p-2 rounded-md hover:bg-muted", !notification.isRead && "bg-primary/10")}>
+                            <NotificationIcon type={notification.type} />
+                            <div className="grid gap-1">
+                                <p className="text-sm font-medium" dangerouslySetInnerHTML={{ __html: notification.message }}></p>
+                                <p className="text-xs text-muted-foreground">{new Date(notification.createdAt).toLocaleString()}</p>
+                            </div>
                         </div>
-                        </div>
-                    ))}
-                    </div>
+                    )) : (
+                        <div className="text-center text-sm text-muted-foreground p-8">No notifications yet.</div>
+                    )}
                 </div>
                 </PopoverContent>
             </Popover>
