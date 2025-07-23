@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { GenericPost, ProductPost } from '@/app/page';
+import { GenericPost } from '@/components/shared/generic-post';
 import Link from 'next/link';
 
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
