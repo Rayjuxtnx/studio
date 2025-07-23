@@ -6,8 +6,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { Product, User } from '@/lib/types';
-import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users, MapPin, Clock } from 'lucide-react';
+import type { Product, User, Post } from '@/lib/types';
+import { User as UserIcon, Store, MessageSquare, CheckCircle, Building, ShieldX, Users, MapPin, Clock, HandCoins } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
@@ -15,6 +15,9 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GenericPost, ProductPost } from '@/app/page';
+import Link from 'next/link';
 
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
@@ -24,6 +27,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
+  const [sellerPosts, setSellerPosts] = React.useState<Post[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   
   const loadData = React.useCallback(() => {
@@ -33,13 +37,17 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         const foundSeller = users.find(u => u.id === sellerId);
         setSeller(foundSeller || null);
 
-        if (foundSeller?.status === 'frozen') {
-            setSellerProducts([]);
-        } else {
-            const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
-            const filteredProducts = allProducts.filter(p => p.sellerId === sellerId && p.status === 'Active');
-            setSellerProducts(filteredProducts);
+        if (foundSeller) {
+            setSellerPosts(foundSeller.posts || []);
+            if (foundSeller.status === 'frozen') {
+                setSellerProducts([]);
+            } else {
+                const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
+                const filteredProducts = allProducts.filter(p => p.sellerId === sellerId && p.status === 'Active');
+                setSellerProducts(filteredProducts);
+            }
         }
+
       } catch (e) {
         console.error("Failed to parse data from localStorage", e);
         setSeller(null);
@@ -52,7 +60,6 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   React.useEffect(() => {
     loadData();
 
-    // Listen for changes in localStorage to update profile in real-time
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'users' || event.key === 'products') {
         loadData();
@@ -118,8 +125,8 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
     return (
       <div className="container mx-auto px-4 py-16 text-center">
         <Store className="mx-auto h-24 w-24 text-muted-foreground" />
-        <h1 className="mt-4 text-3xl font-headline font-bold">Seller Not Found</h1>
-        <p className="mt-2 text-muted-foreground">The seller profile you are looking for does not exist.</p>
+        <h1 className="mt-4 text-3xl font-headline font-bold">User Not Found</h1>
+        <p className="mt-2 text-muted-foreground">The user profile you are looking for does not exist.</p>
       </div>
     );
   }
@@ -127,6 +134,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   const isFullyVerified = seller.kyc?.status === 'verified' && seller.kyc?.businessStatus === 'verified';
   const hasBusinessInfo = seller.businessName;
   const isFrozen = seller.status === 'frozen';
+  const isLender = seller.role === 'shylock';
 
 
   return (
@@ -181,8 +189,8 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
         )}
         <p className="text-muted-foreground max-w-xl">
             {isFrozen 
-                ? "This seller's account is currently suspended." 
-                : seller.bio || "Explore all products from this seller."
+                ? "This user's account is currently suspended." 
+                : seller.bio || "Explore all offerings from this user."
             }
         </p>
          {!isOwnProfile && (
@@ -191,34 +199,67 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                     <Users className="mr-2 h-4 w-4" />
                     {isFollowing ? 'Following' : 'Follow'}
                 </Button>
-                <Button onClick={handleMessageSeller} disabled={isFrozen}>
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    Message Seller
-                </Button>
+                {isLender ? (
+                    <Button asChild disabled={isFrozen}>
+                        <Link href="/loans">
+                           <HandCoins className="mr-2 h-4 w-4" />
+                           Request Loan
+                        </Link>
+                    </Button>
+                ) : (
+                    <Button onClick={handleMessageSeller} disabled={isFrozen}>
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        Message Seller
+                    </Button>
+                )}
             </div>
         )}
       </header>
 
       <main>
-        <h2 className="text-2xl font-bold font-headline mb-8">All Offerings ({isFrozen ? 0 : sellerProducts.length})</h2>
-        {sellerProducts.length > 0 && !isFrozen ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {sellerProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                ))}
-            </div>
-        ) : (
-            <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                <Store className="mx-auto h-16 w-16 text-muted-foreground" />
-                <h3 className="mt-4 text-xl font-semibold">No Active Products</h3>
-                <p className="mt-1 text-muted-foreground">
-                    {isFrozen 
-                        ? "This seller's products are not available at this time."
-                        : `${seller.businessName || seller.name} hasn't listed any active products yet.`
-                    }
-                </p>
-            </div>
-        )}
+        <Tabs defaultValue="products">
+            <TabsList className="mb-8">
+                <TabsTrigger value="products">Products & Services ({isFrozen ? 0 : sellerProducts.length})</TabsTrigger>
+                <TabsTrigger value="posts">Posts ({isFrozen ? 0 : sellerPosts.length})</TabsTrigger>
+            </TabsList>
+            <TabsContent value="products">
+                {sellerProducts.length > 0 && !isFrozen ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {sellerProducts.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                        <Store className="mx-auto h-16 w-16 text-muted-foreground" />
+                        <h3 className="mt-4 text-xl font-semibold">No Active Products</h3>
+                        <p className="mt-1 text-muted-foreground">
+                            {isFrozen 
+                                ? "This user's products are not available at this time."
+                                : `${seller.businessName || seller.name} hasn't listed any active products yet.`
+                            }
+                        </p>
+                    </div>
+                )}
+            </TabsContent>
+             <TabsContent value="posts">
+                {sellerPosts.length > 0 && !isFrozen ? (
+                    <div className="max-w-2xl mx-auto space-y-6">
+                        {sellerPosts.map((post) => (
+                           <GenericPost key={post.id} item={post} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                        <Store className="mx-auto h-16 w-16 text-muted-foreground" />
+                        <h3 className="mt-4 text-xl font-semibold">No Posts Yet</h3>
+                        <p className="mt-1 text-muted-foreground">
+                           This user hasn't posted anything yet.
+                        </p>
+                    </div>
+                )}
+            </TabsContent>
+        </Tabs>
       </main>
     </div>
   );
