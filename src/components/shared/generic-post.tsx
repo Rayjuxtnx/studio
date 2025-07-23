@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -75,15 +76,20 @@ export function GenericPost({ item }: { item: Post }) {
     const { user, updateUser } = useAuth();
     const { toast } = useToast();
 
-    const [isLiked, setIsLiked] = React.useState(user ? item.likes?.some(like => like.userId === user.id) : false);
-    const [likes, setLikes] = React.useState(item.likes || []);
+    // Ensure likes and comments are always arrays
+    const itemLikes = Array.isArray(item.likes) ? item.likes : [];
+    const itemComments = Array.isArray(item.comments) ? item.comments : [];
+
+    const [isLiked, setIsLiked] = React.useState(user ? itemLikes.some(like => like.userId === user.id) : false);
+    const [likes, setLikes] = React.useState(itemLikes);
     const [showComments, setShowComments] = React.useState(false);
-    const [comments, setComments] = React.useState(item.comments || []);
+    const [comments, setComments] = React.useState(itemComments);
     
     React.useEffect(() => {
-        setIsLiked(user ? item.likes?.some(like => like.userId === user.id) : false);
-        setLikes(item.likes || []);
-        setComments(item.comments || []);
+        const currentLikes = Array.isArray(item.likes) ? item.likes : [];
+        setIsLiked(user ? currentLikes.some(like => like.userId === user.id) : false);
+        setLikes(currentLikes);
+        setComments(Array.isArray(item.comments) ? item.comments : []);
     }, [item, user]);
 
 
