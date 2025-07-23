@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Check, X, MoreHorizontal, Eye, Star, ShoppingBag } from 'lucide-react';
+import { Check, X, MoreHorizontal, Eye, Star, ShoppingBag, Trash2 } from 'lucide-react';
 import type { User, Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -22,6 +22,17 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Active: 'default',
@@ -55,6 +66,20 @@ export default function AdminListingsPage() {
         const newProducts = allProducts.map(p => p.id === updatedProduct.id ? updatedProduct : p);
         setAllProducts(newProducts);
         localStorage.setItem('products', JSON.stringify(newProducts));
+    };
+    
+    const deleteProductFromStateAndStorage = (productId: string) => {
+        const productToDelete = allProducts.find(p => p.id === productId);
+        if (productToDelete) {
+            const newProducts = allProducts.filter(p => p.id !== productId);
+            setAllProducts(newProducts);
+            localStorage.setItem('products', JSON.stringify(newProducts));
+            toast({
+                title: 'Product Deleted',
+                description: `Product "${productToDelete.name}" has been permanently removed.`,
+                variant: 'destructive',
+            });
+        }
     };
     
     const handleListingAction = (productId: string, newStatus: Product['status']) => {
@@ -137,8 +162,8 @@ export default function AdminListingsPage() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem asChild>
-                                                <Link href={`/products/${product.id}`} target="_blank">
-                                                    <Eye className="mr-2 h-4 w-4" /> View Listing
+                                                <Link href={`/seller/${product.sellerId}`} target="_blank">
+                                                    <Eye className="mr-2 h-4 w-4" /> View Seller Profile
                                                 </Link>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
@@ -148,9 +173,39 @@ export default function AdminListingsPage() {
                                             <DropdownMenuItem onClick={() => handleListingAction(product.id, 'Rejected')}>
                                                 <X className="mr-2 h-4 w-4 text-red-500" /> Reject
                                             </DropdownMenuItem>
-                                             <DropdownMenuItem onClick={() => toggleFeatured(product.id)}>
+                                            <DropdownMenuItem onClick={() => toggleFeatured(product.id)}>
                                                 <Star className="mr-2 h-4 w-4 text-amber-500" /> {product.isFeatured ? 'Un-feature' : 'Feature'}
                                             </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <DropdownMenuItem
+                                                        className="text-destructive"
+                                                        onSelect={(e) => e.preventDefault()}
+                                                    >
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        Delete
+                                                    </DropdownMenuItem>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete the product
+                                                            "{product.name}" from the platform.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction
+                                                            className="bg-destructive hover:bg-destructive/90"
+                                                            onClick={() => deleteProductFromStateAndStorage(product.id)}
+                                                        >
+                                                            Yes, delete product
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>
