@@ -1,9 +1,8 @@
 
-
 'use client';
 
 import * as React from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useProducts } from '@/hooks/use-products';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -22,23 +21,25 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
 
-export default function SellerProfilePage() {
+export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
-  const params = useParams();
-  const sellerId = params.sellerId as string;
+  const sellerId = params.sellerId;
   const { products } = useProducts();
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [sellerPosts, setSellerPosts] = React.useState<Post[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   
-  const loadData = React.useCallback(() => {
-     if (sellerId) {
+  React.useEffect(() => {
+    // This effect runs whenever the sellerId or the global products list changes.
+    // This ensures that the profile is always up-to-date.
+    if (sellerId) {
       try {
-        const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-        const foundSeller = users.find(u => u.id === sellerId);
+        const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+        const foundSeller = allUsers.find(u => u.id === sellerId);
+        
         setSeller(foundSeller || null);
 
         if (foundSeller) {
@@ -51,7 +52,6 @@ export default function SellerProfilePage() {
                 setSellerProducts(filteredProducts);
             }
         }
-
       } catch (e) {
         console.error("Failed to parse data from localStorage", e);
         setSeller(null);
@@ -59,21 +59,7 @@ export default function SellerProfilePage() {
         setIsLoading(false);
       }
     }
-  }, [sellerId]);
-
-  React.useEffect(() => {
-    loadData();
-
-    const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === 'users' || event.key === 'products') {
-        loadData();
-      }
-    };
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, [loadData]);
+  }, [sellerId, products, currentUser]); // Depend on currentUser to re-render on follow/unfollow
 
 
   const handleMessageSeller = () => {
