@@ -330,7 +330,7 @@ export default function SettingsPage() {
                                     placeholder="e.g., Juma's Fine Crafts"
                                     disabled={!!user.businessName}
                                 />
-                                {!!user.businessName && <FormDescription className="text-xs">Business name cannot be changed.</FormDescription>}
+                                {!!user.businessName && <p className="text-xs text-muted-foreground">Business name cannot be changed.</p>}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="location">Location</Label>
