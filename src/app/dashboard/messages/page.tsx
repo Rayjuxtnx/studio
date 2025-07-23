@@ -110,12 +110,6 @@ export default function MessagesPage() {
     const handleSendMessage = () => {
         if (!user || !selectedConversation || !message.trim()) return;
 
-        // "Notes to Self" is a local-only concept, no need to persist
-        if (selectedConversation.id === 'notes-to-self') {
-            toast({ title: "Note to Self feature coming soon!", variant: 'default' });
-            return;
-        }
-
         const newComment: PostComment = {
             userId: user.id,
             userName: user.name,
@@ -123,6 +117,21 @@ export default function MessagesPage() {
             text: message.trim(),
             createdAt: new Date().toISOString(),
         };
+
+        // "Notes to Self" is a local-only concept, no need to persist to other users
+        if (selectedConversation.id === 'notes-to-self') {
+            setSelectedConversation(prev => {
+                if (!prev) return null;
+                const newMessages = [...prev.messages, newComment];
+                return {
+                    ...prev,
+                    messages: newMessages,
+                    lastMessage: newComment,
+                };
+            });
+            setMessage('');
+            return;
+        }
 
         const updatedPosts = (user.posts || []).map(post => {
             if (post.id === selectedConversation.id) {
