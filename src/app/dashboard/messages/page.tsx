@@ -35,7 +35,7 @@ const businessEmojis = ['👍', '🤝', '😊', '🎉', '💰', '📈', '📅', 
 
 
 export default function MessagesPage() {
-    const { user } = useAuth();
+    const { user, updateUser } = useAuth();
     const [conversations, setConversations] = React.useState<ConversationView[]>([]);
     const [selectedConversation, setSelectedConversation] = React.useState<ConversationView | null>(null);
     const { toast } = useToast();
@@ -63,15 +63,23 @@ export default function MessagesPage() {
                 }
             });
             
-            setConversations(convs.sort((a, b) => new Date(b.lastMessage.createdAt).getTime() - new Date(a.lastMessage.createdAt).getTime()));
-            if (convs.length > 0 && !selectedConversation) {
-                // By default, don't select a conversation, let the user choose.
+            const sortedConvs = convs.sort((a, b) => new Date(b.lastMessage.createdAt).getTime() - new Date(a.lastMessage.createdAt).getTime());
+            setConversations(sortedConvs);
+            
+            // Refresh selected conversation data if it exists
+            if (selectedConversation) {
+                const updatedSelected = sortedConvs.find(c => c.id === selectedConversation.id);
+                if (updatedSelected) {
+                    setSelectedConversation(updatedSelected);
+                } else {
+                    setSelectedConversation(null); // Deselect if conversation disappeared
+                }
             }
 
         } catch (e) {
             console.error("Failed to load posts for messaging", e);
         }
-    }, [user, selectedConversation]);
+    }, [user, user?.posts]);
     
     const handleGenerateReply = async () => {
         if (!selectedConversation || !user) return;
@@ -99,6 +107,47 @@ export default function MessagesPage() {
         }
     }
     
+    const handleSendMessage = () => {
+        if (!user || !selectedConversation || !message.trim()) return;
+
+        // "Notes to Self" is a local-only concept, no need to persist
+        if (selectedConversation.id === 'notes-to-self') {
+            toast({ title: "Note to Self feature coming soon!", variant: 'default' });
+            return;
+        }
+
+        const newComment: PostComment = {
+            userId: user.id,
+            userName: user.name,
+            userImage: user.image,
+            text: message.trim(),
+            createdAt: new Date().toISOString(),
+        };
+
+        const updatedPosts = (user.posts || []).map(post => {
+            if (post.id === selectedConversation.id) {
+                return {
+                    ...post,
+                    comments: [...(post.comments || []), newComment],
+                };
+            }
+            return post;
+        });
+
+        // Optimistically update the UI
+        setSelectedConversation(prev => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                messages: [...prev.messages, newComment],
+                lastMessage: newComment,
+            };
+        });
+
+        updateUser({ posts: updatedPosts });
+        setMessage('');
+    };
+
     const handleEmojiClick = (emoji: string) => {
         setMessage(prev => prev + emoji);
     }
@@ -247,6 +296,12 @@ export default function MessagesPage() {
                                         className="pr-24"
                                         value={message}
                                         onChange={(e) => setMessage(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' && !e.shiftKey) {
+                                                e.preventDefault();
+                                                handleSendMessage();
+                                            }
+                                        }}
                                         rows={1}
                                     />
                                      <div className="absolute right-2 bottom-2 flex items-center">
@@ -266,7 +321,7 @@ export default function MessagesPage() {
                                                 </div>
                                             </PopoverContent>
                                         </Popover>
-                                        <Button type="submit" size="sm" className="ml-2">
+                                        <Button type="button" size="sm" className="ml-2" onClick={handleSendMessage}>
                                             <Send className="h-4 w-4" />
                                         </Button>
                                     </div>
@@ -289,4 +344,3 @@ export default function MessagesPage() {
         </div>
     );
 }
-
