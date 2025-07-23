@@ -49,9 +49,13 @@ export default function BorrowerRequestsPage() {
             
             const lenderIndex = allUsers.findIndex(u => u.id === lenderUser.id);
             const borrowerIndex = allUsers.findIndex(u => u.id === request.borrowerId);
-
-            if (lenderIndex === -1 || borrowerIndex === -1) {
-                toast({ title: "Error", description: "Lender or borrower not found.", variant: 'destructive' });
+            
+            if (lenderIndex === -1) {
+                toast({ title: "Error", description: "Lender not found.", variant: 'destructive' });
+                return;
+            }
+            if (borrowerIndex === -1) {
+                toast({ title: "Error", description: "Borrower not found.", variant: 'destructive' });
                 return;
             }
 
@@ -62,21 +66,25 @@ export default function BorrowerRequestsPage() {
                     return;
                 }
 
-                // Update balances
-                allUsers[lenderIndex].walletBalance = lenderBalance - request.requestedAmount;
-                allUsers[borrowerIndex].walletBalance = (allUsers[borrowerIndex].walletBalance || 0) + request.requestedAmount;
+                // Deduct from lender
+                const newLenderBalance = lenderBalance - request.requestedAmount;
+                allUsers[lenderIndex].walletBalance = newLenderBalance;
 
-                // Create loan record for borrower
+                // Add to borrower and create loan record
+                const borrower = allUsers[borrowerIndex];
+                borrower.walletBalance = (borrower.walletBalance || 0) + request.requestedAmount;
+                
                 const newLoan: UserLoan = {
                     orderId: `loan_${request.id}`, // Using request id to make a unique loan id
                     amount: request.requestedAmount,
                     dueDate: addDays(new Date(), 30).toISOString(), // Assuming 30 day default for now
                     status: 'unpaid',
                 };
-                allUsers[borrowerIndex].loans = [...(allUsers[borrowerIndex].loans || []), newLoan];
+                borrower.loans = [...(borrower.loans || []), newLoan];
+                allUsers[borrowerIndex] = borrower;
 
                 // Update lender's own state if it's the current user
-                updateLender({ walletBalance: allUsers[lenderIndex].walletBalance });
+                updateLender({ walletBalance: newLenderBalance });
             }
 
             // Update request status
