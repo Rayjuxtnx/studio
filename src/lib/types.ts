@@ -1,5 +1,6 @@
 
 
+
 export type Product = {
   id: string;
   name: string;
@@ -115,6 +116,7 @@ export type LoanRequest = {
     packageId: string;
     packageName: string;
     requestedAmount: number;
+    repaymentPeriodDays: number;
     status: 'pending' | 'approved' | 'rejected';
     createdAt: string;
 };

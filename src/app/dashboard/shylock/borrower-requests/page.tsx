@@ -47,13 +47,16 @@ export default function BorrowerRequestsPage() {
             const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
             
             if (action === 'Approved') {
-                const lender = allUsers.find(u => u.id === lenderUser.id);
-                const borrower = allUsers.find(u => u.id === request.borrowerId);
-                
-                if (!lender || !borrower) {
+                const lenderIndex = allUsers.findIndex(u => u.id === lenderUser.id);
+                const borrowerIndex = allUsers.findIndex(u => u.id === request.borrowerId);
+
+                if (lenderIndex === -1 || borrowerIndex === -1) {
                     toast({ title: "Error", description: "Lender or borrower not found.", variant: 'destructive' });
                     return;
                 }
+                
+                let lender = allUsers[lenderIndex];
+                let borrower = allUsers[borrowerIndex];
 
                 if ((lender.walletBalance || 0) < request.requestedAmount) {
                     toast({ title: "Insufficient Funds", description: "Your lending wallet balance is too low to approve this loan.", variant: 'destructive' });
@@ -61,29 +64,28 @@ export default function BorrowerRequestsPage() {
                 }
 
                 // Update balances
-                lender.walletBalance = (lender.walletBalance || 0) - request.requestedAmount;
-                borrower.walletBalance = (borrower.walletBalance || 0) + request.requestedAmount;
+                lender = { ...lender, walletBalance: (lender.walletBalance || 0) - request.requestedAmount };
+                borrower = { ...borrower, walletBalance: (borrower.walletBalance || 0) + request.requestedAmount };
                 
                 // Add loan record to borrower
                 const newLoan: UserLoan = {
-                    orderId: `loan_${request.id}`,
+                    orderId: `loan_${request.id}`, // Unique ID for the loan itself
                     amount: request.requestedAmount,
-                    dueDate: addDays(new Date(), 30).toISOString(),
+                    dueDate: addDays(new Date(), request.repaymentPeriodDays).toISOString(), // Use package's repayment period
                     status: 'unpaid',
                 };
                 borrower.loans = [...(borrower.loans || []), newLoan];
-
+                
                 // Update lender's state in the Auth context
                 updateLender({ walletBalance: lender.walletBalance });
 
-                // Update the master user list with the modified lender and borrower
-                const updatedUsers = allUsers.map(u => {
-                    if (u.id === lender.id) return lender;
-                    if (u.id === borrower.id) return borrower;
-                    return u;
-                });
+                // Update the master user list in storage
+                allUsers[lenderIndex] = lender;
+                allUsers[borrowerIndex] = borrower;
                 
-                localStorage.setItem('users', JSON.stringify(updatedUsers));
+                localStorage.setItem('users', JSON.stringify(allUsers));
+                // Manually trigger storage event for other tabs
+                window.dispatchEvent(new StorageEvent('storage', {key: 'users'}));
             }
 
             // Update request status in all cases

@@ -72,6 +72,7 @@ export default function LenderLoanApplicationPage() {
                 lenderId: lender.id,
                 packageId: selectedPackage.id,
                 packageName: selectedPackage.packageName,
+                repaymentPeriodDays: selectedPackage.repaymentPeriodDays, // Pass this through
                 requestedAmount: amount,
                 status: 'pending',
                 createdAt: new Date().toISOString(),
