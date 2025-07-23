@@ -13,21 +13,19 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { Transaction, User, Post } from '@/lib/types';
+import type { Transaction, User, Post, UserLoan } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
 import { TimeAgo } from '@/components/shared/time-ago';
+import { isPast } from 'date-fns';
+import { useRouter } from 'next/navigation';
 
 
 export default function ShylockPage() {
     const { user, updateUser } = useAuth();
+    const router = useRouter();
     const { toast } = useToast();
     
-    // State for new loan form
-    const [borrowerId, setBorrowerId] = React.useState('');
-    const [principal, setPrincipal] = React.useState('');
-    const [interest, setInterest] = React.useState('');
-
     // State for wallet dialogs
     const [topUpAmount, setTopUpAmount] = React.useState('');
     const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
@@ -38,11 +36,27 @@ export default function ShylockPage() {
     const [postContent, setPostContent] = React.useState('');
     const [posts, setPosts] = React.useState<Post[]>([]);
     const [shylockStatus, setShylockStatus] = React.useState('unverified');
+    
+    const [myLoans, setMyLoans] = React.useState<UserLoan[]>([]);
 
+    // --- Calculated Stats ---
+    const totalActiveLoanPrincipal = myLoans.filter(l => l.status === 'unpaid').reduce((sum, l) => sum + l.amount, 0);
+    const totalInterestEarned = myLoans.filter(l => l.status === 'paid').reduce((sum, l) => sum + (l.amount * l.interestRate / 100), 0);
+    const pendingRepayments = myLoans.filter(l => l.status === 'unpaid').reduce((sum, l) => sum + (l.amount * (1 + l.interestRate / 100)), 0);
+    const overdueLoansCount = myLoans.filter(l => l.status === 'unpaid' && isPast(new Date(l.dueDate))).length;
+    
     const loadData = React.useCallback(() => {
-        if (user) {
+        if (!user) return;
+        try {
             setShylockStatus(user.kyc?.shylockStatus || 'unverified');
             setPosts(user.posts || []);
+
+            // Find all loans issued by the current user
+            const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const allIssuedLoans: UserLoan[] = allUsers.flatMap(u => u.loans || []).filter(l => l.lenderId === user.id);
+            setMyLoans(allIssuedLoans);
+        } catch(e) {
+            console.error("Failed to load shylock data", e);
         }
     }, [user]);
 
@@ -143,25 +157,6 @@ export default function ShylockPage() {
             toast({ title: "Error", description: "Could not submit withdrawal request.", variant: "destructive"});
         }
     };
-
-    const handleCreateLoan = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (shylockStatus !== 'verified') {
-             toast({
-                title: 'Verification Required',
-                description: `Please verify your Shylock account in Settings to issue loans.`,
-                variant: 'destructive'
-            });
-            return;
-        }
-        toast({
-            title: 'Loan Created!',
-            description: 'The loan offer has been sent to the borrower for review.'
-        });
-        setBorrowerId('');
-        setPrincipal('');
-        setInterest('');
-    };
     
     const handleCreatePost = () => {
         if (!user) return;
@@ -217,8 +212,8 @@ export default function ShylockPage() {
             <Banknote className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 0.00</div>
-            <p className="text-xs text-muted-foreground">0 active loans</p>
+            <div className="text-2xl font-bold">KES {totalActiveLoanPrincipal.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">{myLoans.filter(l => l.status === 'unpaid').length} active loans</p>
           </CardContent>
         </Card>
         <Card>
@@ -227,7 +222,7 @@ export default function ShylockPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 0.00</div>
+            <div className="text-2xl font-bold">KES {totalInterestEarned.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">Lifetime earnings</p>
           </CardContent>
         </Card>
@@ -237,8 +232,8 @@ export default function ShylockPage() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES 0.00</div>
-            <p className="text-xs text-muted-foreground">Across 0 loans</p>
+            <div className="text-2xl font-bold">KES {pendingRepayments.toLocaleString()}</div>
+            <p className="text-xs text-muted-foreground">Across {myLoans.filter(l => l.status === 'unpaid').length} loans</p>
           </CardContent>
         </Card>
          <Card>
@@ -248,7 +243,7 @@ export default function ShylockPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">0</div>
-             <Button variant="link" className="p-0 h-auto text-xs">
+             <Button variant="link" className="p-0 h-auto text-xs" onClick={() => router.push('/dashboard/shylock/borrower-requests')}>
               Review Requests
             </Button>
           </CardContent>
@@ -259,7 +254,7 @@ export default function ShylockPage() {
             <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">0</div>
+            <div className="text-2xl font-bold text-destructive">{overdueLoansCount}</div>
             <p className="text-xs text-muted-foreground">Loans currently overdue</p>
           </CardContent>
         </Card>
@@ -487,7 +482,7 @@ export default function ShylockPage() {
                                 <DialogFooter className="pt-4 border-t">
                                     <Button
                                         onClick={handleRequestWithdrawal}
-                                        disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) < MINIMUM_WITHDRAWAL_AMOUNT || parseFloat(withdrawalAmount) > (user?.walletBalance || 0)}
+                                        disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) < MINIMUM_WITHDRAWAL_AMOUNT || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
                                     >
                                         Confirm Withdrawal
                                     </Button>
@@ -551,11 +546,31 @@ export default function ShylockPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center">
-                  No active loans.
-                </TableCell>
-              </TableRow>
+              {myLoans.filter(l => l.status === 'unpaid').length > 0 ? (
+                myLoans.filter(l => l.status === 'unpaid').map(loan => {
+                  // Find borrower name from all users
+                  const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+                  const borrower = allUsers.find(u => u.id === loan.borrowerId);
+                  return (
+                    <TableRow key={loan.orderId}>
+                      <TableCell className="font-mono">{loan.orderId}</TableCell>
+                      <TableCell>{borrower?.name || 'Unknown'}</TableCell>
+                      <TableCell>KES {loan.amount.toLocaleString()}</TableCell>
+                      <TableCell>{loan.interestRate}%</TableCell>
+                      <TableCell>{new Date(loan.dueDate).toLocaleDateString()}</TableCell>
+                      <TableCell>
+                        <Button variant="link" size="sm" className="p-0 h-auto">View Details</Button>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })
+              ) : (
+                 <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                    No active loans.
+                    </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

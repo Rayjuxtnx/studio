@@ -1,6 +1,7 @@
 
 
 
+
 export type Product = {
   id: string;
   name: string;
@@ -42,7 +43,9 @@ export type Order = {
 export type UserLoan = {
   orderId: string;
   lenderId: string;
+  borrowerId: string;
   amount: number;
+  interestRate: number; // The rate at which the loan was given
   dueDate: string;
   status: 'unpaid' | 'paid';
   repaymentDate?: string;
@@ -159,6 +162,7 @@ export type User = {
   virtualAccountNumber?: string;
   language?: string;
   currency?: string;
+  createdAt?: string;
   card?: {
     number: string;
     expiry: string;
