@@ -166,6 +166,7 @@ export type User = {
   role: UserRole;
   status: 'active' | 'frozen';
   image?: string;
+  profileBanner?: string;
   bio?: string;
   businessName?: string;
   location?: string;

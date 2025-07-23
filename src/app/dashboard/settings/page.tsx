@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -41,6 +41,7 @@ export default function SettingsPage() {
     const [website, setWebsite] = React.useState(user?.website || '');
     const [instructions, setInstructions] = React.useState('');
     const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+    const [bannerPreview, setBannerPreview] = React.useState<string | null>(null);
     const [mobileNumber, setMobileNumber] = React.useState('');
 
     const [isEditingCard, setIsEditingCard] = React.useState(false);
@@ -64,6 +65,7 @@ export default function SettingsPage() {
     const [catalogImages, setCatalogImages] = React.useState<string[]>([]);
 
     const profileFileInputRef = React.useRef<HTMLInputElement>(null);
+    const bannerFileInputRef = React.useRef<HTMLInputElement>(null);
     const idFileInputRef = React.useRef<HTMLInputElement>(null);
     const catalogFileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -81,6 +83,7 @@ export default function SettingsPage() {
             setContactEmail(user.contactEmail || '');
             setWebsite(user.website || '');
             setImagePreview(user.image || null);
+            setBannerPreview(user.profileBanner || null);
             setMobileNumber(user.mobileNumber || '');
             setCatalogImages(user.businessCatalog || []);
             
@@ -126,11 +129,18 @@ export default function SettingsPage() {
             reader.onloadend = () => {
                 const dataUrl = reader.result as string;
                 setImagePreview(dataUrl);
-                updateUser({ image: dataUrl });
-                toast({
-                    title: 'Success!',
-                    description: 'Your profile picture has been updated.',
-                });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    
+    const handleBannerImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const dataUrl = reader.result as string;
+                setBannerPreview(dataUrl);
             };
             reader.readAsDataURL(file);
         }
@@ -181,7 +191,7 @@ export default function SettingsPage() {
     };
 
     const handleSavePersonalInfo = () => {
-        updateUser({ bio, businessName, contactEmail, website, location });
+        updateUser({ bio, businessName, contactEmail, website, location, image: imagePreview, profileBanner: bannerPreview });
         toast({
             title: 'Success!',
             description: 'Your public profile has been updated.',
@@ -323,6 +333,31 @@ export default function SettingsPage() {
                             <CardDescription>This information will be visible on your public seller/provider page.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
+                            <div className="space-y-2">
+                                <Label>Profile Banner</Label>
+                                <div className="aspect-video w-full rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center relative bg-muted/20">
+                                    {bannerPreview ? (
+                                        <Image src={bannerPreview} alt="Banner Preview" fill className="object-cover rounded-md" />
+                                    ) : (
+                                        <div className="text-center text-muted-foreground">
+                                            <ImageIcon className="h-10 w-10 mx-auto" />
+                                            <p className="text-sm mt-2">No banner uploaded</p>
+                                        </div>
+                                    )}
+                                    <input
+                                        type="file"
+                                        ref={bannerFileInputRef}
+                                        className="hidden"
+                                        accept="image/png, image/jpeg, image/webp"
+                                        onChange={handleBannerImageChange}
+                                    />
+                                    <Button size="sm" variant="secondary" className="absolute bottom-4 right-4" onClick={() => bannerFileInputRef.current?.click()}>
+                                        <FileUp className="mr-2 h-4 w-4" />
+                                        Upload Banner
+                                    </Button>
+                                </div>
+                                <p className="text-xs text-muted-foreground">Recommended size: 1200x400 pixels.</p>
+                            </div>
                             <div className="flex items-start gap-6">
                                 <div className="relative">
                                     <Avatar className="h-24 w-24">
@@ -630,7 +665,7 @@ export default function SettingsPage() {
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
-                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                             PayPal
                                         </TabsTrigger>
                                         <TabsTrigger value="bank">
