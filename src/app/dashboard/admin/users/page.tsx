@@ -279,7 +279,7 @@ export default function AdminUsersPage() {
                                                     Revoke KYC
                                                 </DropdownMenuItem>
                                             ) : (
-                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'verified')} disabled={!user.kyc || user.kyc.status !== 'pending'}>
+                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'verified')} disabled={user.kyc?.status === 'verified'}>
                                                     <ShieldCheck className="mr-2 h-4 w-4" />
                                                     Grant KYC
                                                 </DropdownMenuItem>
