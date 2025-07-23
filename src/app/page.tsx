@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
-import type { Product, User, PublicRequest, Post } from '@/lib/types';
+import type { Product, User, PublicRequest, Post, PostComment, PostLike } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins, Image as ImageIcon } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins, Image as ImageIcon, Facebook, Twitter, Link as LinkIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { useRequests } from '@/hooks/use-requests';
@@ -261,7 +261,7 @@ export default function Home() {
     );
 };
 
-  const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: { comments: {text: string, userName: string, userImage?: string}[], onCommentSubmit: (comment: string) => void, user: User | null, isClosed?: boolean }) => {
+  const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: { comments: PostComment[], onCommentSubmit: (comment: string) => void, user: User | null, isClosed?: boolean }) => {
     const [newComment, setNewComment] = React.useState('');
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -273,7 +273,7 @@ export default function Home() {
     };
 
     return (
-        <div className="p-4 pt-2">
+        <div className="p-4 pt-2 w-full">
             <Separator className="mb-4" />
              <div className="space-y-4">
                 {comments.map((comment, index) => (
@@ -307,7 +307,7 @@ export default function Home() {
                             className="min-h-[40px]"
                             disabled={!user}
                         />
-                        <Button type="submit" size="sm" className="mt-2" disabled={!user}>Post</Button>
+                        <Button type="submit" size="sm" className="mt-2" disabled={!user || !newComment.trim()}>Post</Button>
                     </div>
                 </form>
              )}
@@ -317,9 +317,9 @@ export default function Home() {
 
   const ProductPost = ({ item, isAnnouncement = false }: { item: Product, isAnnouncement?: boolean }) => {
     const [isLiked, setIsLiked] = React.useState(false);
-    const [likeCount, setLikeCount] = React.useState(isAnnouncement ? 1000000 : Math.floor(Math.random() * 50));
+    const [likeCount, setLikeCount] = React.useState(isAnnouncement ? Math.floor(Math.random() * 1000) : Math.floor(Math.random() * 50));
     const [showComments, setShowComments] = React.useState(false);
-    const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
+    const [comments, setComments] = React.useState<PostComment[]>([]);
     
     const handleLike = () => {
         if (!user) {
@@ -335,10 +335,12 @@ export default function Home() {
             toast({ title: "Login Required", description: "You must be logged in to comment.", variant: "destructive" });
             return;
         }
-        const newComment = {
+        const newComment: PostComment = {
+            userId: user.id,
             text: comment,
             userName: user?.name || 'Guest',
-            userImage: user?.image
+            userImage: user?.image,
+            createdAt: new Date().toISOString()
         };
         setComments(prev => [...prev, newComment]);
     };
@@ -418,9 +420,9 @@ export default function Home() {
                         </Button>
                     </div>
                 )}
-                 {(isLiked || comments.length > 0) && (
+                 {(likeCount > 0 || comments.length > 0) && (
                     <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
-                        <span>{likeCount > 0 ? `${likeCount > 999999 ? '1M' : likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
+                        <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
                         <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
                     </div>
                 )}
@@ -446,7 +448,7 @@ export default function Home() {
     const [isLiked, setIsLiked] = React.useState(false);
     const [likeCount, setLikeCount] = React.useState(0);
     const [showComments, setShowComments] = React.useState(false);
-    const [comments, setComments] = React.useState<{text: string, userName: string, userImage?: string}[]>([]);
+    const [comments, setComments] = React.useState<PostComment[]>([]);
     
     React.useEffect(() => {
         setLikeCount(Math.floor(Math.random() * 10));
@@ -466,10 +468,12 @@ export default function Home() {
             toast({ title: "Login Required", description: "You must be logged in to comment.", variant: "destructive" });
             return;
         }
-        const newComment = {
+        const newComment: PostComment = {
+            userId: user.id,
             text: comment,
             userName: user?.name || 'Guest',
-            userImage: user?.image
+            userImage: user?.image,
+            createdAt: new Date().toISOString()
         };
         setComments(prev => [...prev, newComment]);
     };
@@ -506,7 +510,7 @@ export default function Home() {
                 </div>
             </CardContent>
             <CardFooter className="p-2 flex flex-col items-start">
-                 {(isLiked || comments.length > 0) && (
+                 {(likeCount > 0 || comments.length > 0) && (
                     <div className="px-2 pb-1 w-full flex justify-between items-center text-xs text-muted-foreground">
                         <span>{likeCount > 0 ? `${likeCount} ${likeCount === 1 ? 'like' : 'likes'}` : ''}</span>
                         <span>{comments.length > 0 ? `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}` : ''}</span>
@@ -566,7 +570,7 @@ export default function Home() {
             imageUrl: postImage || undefined,
             videoUrl: postVideoUrl || undefined,
             createdAt: new Date().toISOString(),
-            likes: 0,
+            likes: [],
             comments: [],
         };
         

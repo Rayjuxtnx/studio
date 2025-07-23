@@ -3,6 +3,7 @@
 
 
 
+
 export type Product = {
   id: string;
   name: string;
@@ -126,6 +127,19 @@ export type LoanRequest = {
     createdAt: string;
 };
 
+export type PostComment = {
+    userId: string;
+    userName: string;
+    userImage?: string;
+    text: string;
+    createdAt: string;
+};
+
+export type PostLike = {
+    userId: string;
+    userName: string;
+};
+
 export type Post = {
     id: string;
     authorId: string;
@@ -135,14 +149,8 @@ export type Post = {
     imageUrl?: string;
     videoUrl?: string;
     createdAt: string;
-    likes: number;
-    comments: {
-        userId: string;
-        userName: string;
-        userImage?: string;
-        text: string;
-        createdAt: string;
-    }[];
+    likes: PostLike[];
+    comments: PostComment[];
 };
 
 
