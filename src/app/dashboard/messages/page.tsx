@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
-import { FileUp, MessageSquare, Paperclip, Send, FileText, User, Search, Sparkles, Smile } from 'lucide-react';
+import { FileUp, MessageSquare, Paperclip, Send, FileText, User, Search, Sparkles, Smile, Video, Phone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
@@ -65,7 +65,7 @@ export default function MessagesPage() {
             
             setConversations(convs.sort((a, b) => new Date(b.lastMessage.createdAt).getTime() - new Date(a.lastMessage.createdAt).getTime()));
             if (convs.length > 0 && !selectedConversation) {
-                setSelectedConversation(convs[0]);
+                // By default, don't select a conversation, let the user choose.
             }
 
         } catch (e) {
@@ -102,8 +102,28 @@ export default function MessagesPage() {
     const handleEmojiClick = (emoji: string) => {
         setMessage(prev => prev + emoji);
     }
+    
+    const notesToSelfConversation: ConversationView | null = user ? {
+        id: 'notes-to-self',
+        participant: {
+            id: user.id,
+            name: 'Notes to Self',
+            image: user.image
+        },
+        lastMessage: {
+            userId: user.id,
+            text: 'Keep your notes and links here.',
+            userName: user.name,
+            createdAt: new Date().toISOString()
+        },
+        messages: [],
+        postText: 'Your personal message space'
+    } : null;
 
-    const filteredConversations = conversations.filter(conv =>
+    const filteredConversations = [
+        ...(notesToSelfConversation ? [notesToSelfConversation] : []),
+        ...conversations
+    ].filter(conv =>
         conv.participant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         conv.lastMessage.text.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -162,14 +182,22 @@ export default function MessagesPage() {
                         </div>
                     ) : (
                         <>
-                            <div className="p-4 border-b flex items-center gap-4">
-                                <Avatar>
-                                    <AvatarImage src={selectedConversation.participant.image} alt={selectedConversation.participant.name} />
-                                    <AvatarFallback><User /></AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1">
-                                    <h3 className="font-bold">{selectedConversation.participant.name}</h3>
-                                    <p className="text-xs text-muted-foreground truncate">Commented on: "{selectedConversation.postText}"</p>
+                            <div className="p-4 border-b flex items-center justify-between gap-4">
+                                <div className="flex items-center gap-4">
+                                    <Avatar>
+                                        <AvatarImage src={selectedConversation.participant.image} alt={selectedConversation.participant.name} />
+                                        <AvatarFallback><User /></AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1">
+                                        <h3 className="font-bold">{selectedConversation.participant.name}</h3>
+                                        {selectedConversation.id !== 'notes-to-self' && (
+                                            <p className="text-xs text-muted-foreground truncate">Commented on: "{selectedConversation.postText}"</p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Button variant="ghost" size="icon" disabled><Phone className="h-5 w-5"/></Button>
+                                    <Button variant="ghost" size="icon" disabled><Video className="h-5 w-5"/></Button>
                                 </div>
                             </div>
 
@@ -243,10 +271,16 @@ export default function MessagesPage() {
                                         </Button>
                                     </div>
                                 </div>
-                                <Button variant="outline" size="sm" onClick={handleGenerateReply} disabled={isGenerating}>
-                                    {isGenerating ? <LoadingSpinner className="mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                                    {isGenerating ? 'Generating...' : 'Generate Reply'}
-                                </Button>
+                                <div className="flex items-center gap-2">
+                                    <Button variant="outline" size="sm" onClick={handleGenerateReply} disabled={isGenerating}>
+                                        {isGenerating ? <LoadingSpinner className="mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                        {isGenerating ? 'Generating...' : 'Generate Reply'}
+                                    </Button>
+                                    <Button variant="ghost" size="icon">
+                                        <Paperclip className="h-5 w-5" />
+                                        <input type="file" className="sr-only" />
+                                    </Button>
+                                </div>
                             </div>
                         </>
                     )}
@@ -255,3 +289,4 @@ export default function MessagesPage() {
         </div>
     );
 }
+
