@@ -34,6 +34,7 @@ import { currencies } from '@/lib/currencies';
 import { mvpLanguages } from '@/lib/languages';
 import { categoryGroups, type CategoryInfo } from '@/lib/categories.tsx';
 import type { Notification } from '@/lib/types';
+import { TimeAgo } from '../shared/time-ago';
 
 function NavMenu({ isMobile = false }) {
     const { toast } = useToast();
@@ -172,7 +173,7 @@ export function Header() {
   }
 
   const handleMarkAsRead = () => {
-    if (user) {
+    if (user && unreadCount > 0) {
       const updatedNotifications = user.notifications?.map(n => ({...n, isRead: true})) || [];
       updateUser({ notifications: updatedNotifications });
     }
@@ -295,7 +296,7 @@ export function Header() {
                             <NotificationIcon type={notification.type} />
                             <div className="grid gap-1">
                                 <p className="text-sm font-medium" dangerouslySetInnerHTML={{ __html: notification.message }}></p>
-                                <p className="text-xs text-muted-foreground">{new Date(notification.createdAt).toLocaleString()}</p>
+                                <p className="text-xs text-muted-foreground"><TimeAgo date={notification.createdAt} /></p>
                             </div>
                         </div>
                     )) : (

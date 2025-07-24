@@ -73,7 +73,7 @@ const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: {
 };
 
 export function GenericPost({ item }: { item: Post }) {
-    const { user, updateUser } = useAuth();
+    const { user } = useAuth();
     const { toast } = useToast();
 
     // Ensure likes and comments are always arrays
