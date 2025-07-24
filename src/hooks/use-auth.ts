@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import type { User, UserRole } from '@/lib/types';
+import type { User, UserRole, Notification } from '@/lib/types';
 import { isAfter } from 'date-fns';
 
 type AuthState = {
@@ -15,6 +15,7 @@ type AuthState = {
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
   toggleFollow: (targetUserId: string) => void;
+  checkUser: () => void; // Expose checkUser
 };
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
@@ -57,18 +58,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (storedAuth === 'true' && storedUserJson) {
             let userObject = JSON.parse(storedUserJson);
 
-            // **FIX**: If the master user list has been updated, refresh the current user's data from it.
-            // This ensures admin changes (like verification) are reflected.
             const allUsers = getUsersFromStorage();
             const updatedUserFromList = allUsers.find(u => u.id === userObject.id);
 
             if (updatedUserFromList) {
                 userObject = updatedUserFromList;
-                // Re-sync the currentUser in localStorage to stay up-to-date.
                 localStorage.setItem('currentUser', JSON.stringify(userObject));
             }
             
-            if (userObject.role) { // A simple check to see if it's a user object
+            if (userObject.role) {
                 setIsLoggedIn(true);
                 setUser(userObject);
             } else {
@@ -80,14 +78,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUser(null);
         }
     } catch (error) {
-        // Silently fail on localStorage access error (e.g., in private browsing)
+        // Silently fail
     }
   }, []);
 
   React.useEffect(() => {
     checkUser();
     
-    // Listen for storage changes from other tabs or from our own manual dispatch
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'isLoggedIn' || event.key === 'currentUser' || event.key === 'users') {
         checkUser();
@@ -103,15 +100,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [checkUser]);
 
   const performLogin = (userToLogin: User, isNew: boolean = false) => {
-    // 1. Update state
     setUser(userToLogin);
     setIsLoggedIn(true);
 
-    // 2. Update localStorage
     localStorage.setItem('isLoggedIn', 'true');
     localStorage.setItem('currentUser', JSON.stringify(userToLogin));
     
-    // 3. Update the master user list in storage IF it's not a generic admin user
     if (userToLogin.id !== 'admin_session') {
       const users = getUsersFromStorage();
       const userExists = users.some(u => u.id === userToLogin.id);
@@ -123,7 +117,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     }
     
-    // 4. Redirect
     if (userToLogin.role === 'admin') {
          router.push('/dashboard/admin/overview');
     } else if (isNew) {
@@ -140,7 +133,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const loginWithPasskey = (passkey: string) => {
     if (passkey === "245224") {
         const adminUser: User = {
-            id: 'admin_session', // Use a temporary ID for the session
+            id: 'admin_session',
             name: 'Admin',
             email: 'admin@platform.com',
             role: 'admin',
@@ -190,14 +183,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             following: [],
             followers: [],
             posts: [],
+            notifications: [],
         };
 
         performLogin(newUser, true);
 
-    } else { // Handle Login
+    } else {
         const { identifier } = userData;
         
-        // Find user by either email or national ID from KYC
         let existingUser = users.find(u => 
             (u.email && u.email.toLowerCase() === identifier.toLowerCase()) || 
             (u.kyc?.idType === 'national_id' && u.kyc?.idNumber === identifier)
@@ -208,15 +201,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        // **FIX**: Check for frozen status *before* checking password.
         if (existingUser.status === 'frozen') {
             setUser(existingUser);
             localStorage.setItem('currentUser', JSON.stringify(existingUser));
             router.push('/account-frozen');
-            return; // Stop the login process here.
+            return;
         }
         
-        // Check if account is locked
         if (existingUser.accountLockedUntil && isAfter(new Date(existingUser.accountLockedUntil), new Date())) {
             toast({
                 title: 'Account Locked',
@@ -227,7 +218,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
 
-        // --- Simulate Password Check ---
         if (!userData.password) {
             const newAttempts = (existingUser.loginAttempts || 0) + 1;
             let updatedUser: User = { ...existingUser, loginAttempts: newAttempts };
@@ -253,9 +243,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUsersInStorage(updatedUsers);
             return;
         }
-        // --- End of Simulated Password Check ---
 
-        // On successful login, reset attempts and lock status
         const mockIp = `192.168.1.${Math.floor(Math.random() * 254) + 1}`;
         const finalUser = { ...existingUser, loginAttempts: 0, accountLockedUntil: undefined, lastIpAddress: mockIp };
         performLogin(finalUser);
@@ -269,7 +257,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         localStorage.removeItem('isLoggedIn');
         localStorage.removeItem('currentUser');
     } catch(error) {
-        // Silently fail on localStorage access error
+        // Silently fail
     }
     router.push('/');
   };
@@ -281,7 +269,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         localStorage.setItem('currentUser', JSON.stringify(updatedUser));
         
-        // Don't update the master users list if it's a generic admin session
         if (user.id === 'admin_session') return;
 
         const users = getUsersFromStorage();
@@ -291,7 +278,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUsersInStorage(users);
         }
       } catch (error) {
-        // Silently fail on localStorage access error
+        // Silently fail
       }
     }
   };
@@ -305,7 +292,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     let updatedCurrentUser = { ...user };
     const isFollowing = updatedCurrentUser.following?.includes(targetUserId);
 
-    // Special handling for the official 'shopza' account
     if (targetUserId === 'shopza') {
         if (isFollowing) {
             updatedCurrentUser.following = updatedCurrentUser.following?.filter(id => id !== targetUserId);
@@ -314,13 +300,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             updatedCurrentUser.following = [...(updatedCurrentUser.following || []), targetUserId];
             toast({ title: "Followed!", description: `You are now following Shop Za Africa.` });
         }
-        setUser(updatedCurrentUser);
-        localStorage.setItem('currentUser', JSON.stringify(updatedCurrentUser));
-        // We don't need to modify the allUsers array because 'shopza' is not a real user in it.
+        updateUser(updatedCurrentUser);
         return;
     }
 
-    // Standard logic for regular users
     const allUsers = getUsersFromStorage();
     const targetUserIndex = allUsers.findIndex(u => u.id === targetUserId);
     const currentUserIndex = allUsers.findIndex(u => u.id === user.id);
@@ -333,28 +316,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const targetUser = allUsers[targetUserIndex];
 
     if (isFollowing) {
-        // Unfollow
         updatedCurrentUser.following = updatedCurrentUser.following?.filter(id => id !== targetUserId);
         targetUser.followers = targetUser.followers?.filter(id => id !== user.id);
         toast({ title: "Unfollowed", description: `You are no longer following ${targetUser.name}.` });
     } else {
-        // Follow
         updatedCurrentUser.following = [...(updatedCurrentUser.following || []), targetUserId];
         targetUser.followers = [...(targetUser.followers || []), user.id];
         toast({ title: "Followed!", description: `You are now following ${targetUser.name}.` });
     }
     
-    // Update current user state
     setUser(updatedCurrentUser);
-    localStorage.setItem('currentUser', JSON.stringify(updatedCurrentUser));
-
-    // Update master user list in storage
     allUsers[currentUserIndex] = updatedCurrentUser;
     allUsers[targetUserIndex] = targetUser;
     setUsersInStorage(allUsers);
   };
 
-  const value = { isLoggedIn, login, loginWithPasskey, logout, user, updateUser, toggleFollow };
+  const value = { isLoggedIn, login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };

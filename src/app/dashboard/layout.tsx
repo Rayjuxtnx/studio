@@ -89,15 +89,10 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout, checkUser } = useAuth();
+  const { user, logout } = useAuth();
   const { startLoading } = useLoading();
   const [isCheckingAuth, setIsCheckingAuth] = React.useState(true);
   const isMobile = useIsMobile();
-
-  React.useEffect(() => {
-    checkUser();
-  }, [checkUser, pathname]);
-
 
   React.useEffect(() => {
     const authStatus = typeof window !== 'undefined' ? localStorage.getItem('isLoggedIn') : null;
