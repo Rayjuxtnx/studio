@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon, LayoutDashboard, Package, HandCoins, Heart, Undo2, AreaChart, Medal, Users as UsersIcon, Megaphone, Link as LinkIcon, ShoppingBag, Settings as SettingsIcon, Home, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -24,6 +24,10 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { FormDescription } from '@/components/ui/form';
+import { useIsMobile } from '@/hooks/use-mobile';
+import Link from 'next/link';
+import type { UserRole } from '@/lib/types';
+
 
 export default function SettingsPage() {
     const { user, updateUser, checkUser } = useAuth();
@@ -31,6 +35,106 @@ export default function SettingsPage() {
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
     const { isDataSaver, setIsDataSaver } = useDataSaver();
+    const isMobile = useIsMobile();
+
+
+    const handleNavigate = (href: string) => {
+        router.push(href);
+    }
+    
+    const accountMenuItems = [
+        { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+        { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
+        { href: '/dashboard/orders', label: 'My Orders', icon: Package },
+        { href: '/dashboard/loans', label: 'My Loans', icon: HandCoins },
+        { href: '/dashboard/bookings', label: 'My Bookings', icon: Calendar },
+        { href: '/dashboard/requests/post', label: 'Post a Request', icon: Megaphone },
+        { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
+        { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
+        { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
+        { href: '/dashboard/spending', label: 'Spending', icon: AreaChart },
+        { href: '/dashboard/rewards', label: 'Rewards', icon: Medal },
+    ];
+    
+    const programMenuItems = [
+      { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
+      { href: '/dashboard/alliances', label: 'My Alliances', icon: UsersIcon, role: 'seller' },
+      { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
+      { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
+    ].filter(link => link.role === user?.role);
+
+    const generalMenuItems = [
+        { href: '/', label: 'Back to Home', icon: Home },
+    ]
+
+    const MenuCard = ({ items, title }: { items: { href: string, label: string, icon: React.ElementType }[], title: string }) => (
+         <Card>
+            <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
+            <CardContent className="p-0">
+                <div className="flex flex-col">
+                    {items.map((item, index) => (
+                        <button key={item.href} onClick={() => handleNavigate(item.href)} className="flex items-center justify-between p-4 w-full text-left hover:bg-muted">
+                            <div className="flex items-center gap-4">
+                                <item.icon className="h-5 w-5 text-muted-foreground" />
+                                <span className="font-medium">{item.label}</span>
+                            </div>
+                            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                        </button>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    );
+
+    if (isMobile) {
+        return (
+            <div className="space-y-6">
+                <div className="flex items-center gap-4">
+                     <Avatar className="h-16 w-16">
+                        <AvatarImage src={user?.image || ''} alt={user?.name} />
+                        <AvatarFallback><User className="h-8 w-8" /></AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <h1 className="text-2xl font-bold font-headline">{user?.name}</h1>
+                        <p className="text-muted-foreground capitalize">{user?.role}</p>
+                    </div>
+                </div>
+
+                <MenuCard items={accountMenuItems} title="My Account" />
+                
+                {programMenuItems.length > 0 && (
+                     <MenuCard items={programMenuItems} title="Programs" />
+                )}
+
+                <MenuCard items={generalMenuItems} title="General" />
+
+                <Card>
+                    <CardHeader><CardTitle>Display Theme</CardTitle></CardHeader>
+                    <CardContent>
+                        <RadioGroup value={theme} onValueChange={setTheme} className="space-y-1">
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="light" id="light" />
+                                    <Sun className="h-4 w-4" />
+                                    <span>Light</span>
+                                </Label>
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="dark" id="dark" />
+                                    <Moon className="h-4 w-4" />
+                                    <span>Dark</span>
+                                </Label>
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="system" id="system" />
+                                    <MonitorSmartphone className="h-4 w-4" />
+                                    <span>System</span>
+                                </Label>
+                        </RadioGroup>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
+
+    // --- Desktop View ---
 
     React.useEffect(() => {
         checkUser();
