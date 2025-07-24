@@ -338,7 +338,7 @@ export function Header() {
                     </DropdownMenuContent>
                 </DropdownMenu>
             ) : (
-                <div className="hidden sm:flex items-center gap-2">
+                <div className="flex items-center gap-2">
                     <Button variant="ghost" size="sm" asChild>
                         <Link href="/login">Login</Link>
                     </Button>
