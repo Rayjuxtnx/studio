@@ -26,11 +26,16 @@ import { useRouter } from 'next/navigation';
 import { FormDescription } from '@/components/ui/form';
 
 export default function SettingsPage() {
-    const { user, updateUser } = useAuth();
+    const { user, updateUser, checkUser } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
     const { isDataSaver, setIsDataSaver } = useDataSaver();
+
+    React.useEffect(() => {
+        checkUser();
+    }, [checkUser]);
+
 
     const [name, setName] = React.useState(user?.name || '');
     const [bio, setBio] = React.useState(user?.bio || '');
@@ -439,8 +444,10 @@ export default function SettingsPage() {
                                     </div>
                                 </div>
                             </div>
-                            <Button onClick={handleSavePersonalInfo}>Save Public Profile</Button>
                         </CardContent>
+                        <CardFooter>
+                           <Button onClick={handleSavePersonalInfo}>Save Public Profile</Button>
+                        </CardFooter>
                     </Card>
 
                     {/* Business Catalog */}
@@ -645,8 +652,10 @@ export default function SettingsPage() {
                                 value={instructions}
                                 onChange={(e) => setInstructions(e.target.value)}
                             />
-                            <Button onClick={handleSaveInstructions}>Save Instructions</Button>
                         </CardContent>
+                         <CardFooter>
+                            <Button onClick={handleSaveInstructions}>Save Instructions</Button>
+                        </CardFooter>
                     </Card>
                     
                     {/* Seller Payout Settings */}
@@ -719,8 +728,10 @@ export default function SettingsPage() {
                                         </div>
                                     </TabsContent>
                                 </Tabs>
-                                <Button onClick={handleSavePayoutInfo} className="mt-4">Save Payout Info</Button>
                             </CardContent>
+                             <CardFooter>
+                               <Button onClick={handleSavePayoutInfo}>Save Payout Info</Button>
+                            </CardFooter>
                         </Card>
                     )}
 

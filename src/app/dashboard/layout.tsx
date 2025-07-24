@@ -51,12 +51,20 @@ import AdminLayout from './admin/layout';
 import type { UserRole } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { BottomNav } from '@/components/layout/bottom-nav';
+import { useIsMobile } from '@/hooks/use-mobile';
+
 
 function UserDashboardHeader() {
   const { user } = useAuth();
   return (
     <header className="flex items-center justify-between p-4 border-b h-16 sticky top-0 bg-background/95 backdrop-blur-sm z-10">
-      <SidebarTrigger />
+      <div className="md:hidden">
+        <Logo />
+      </div>
+      <div className="hidden md:flex">
+         <SidebarTrigger />
+      </div>
       <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" className="relative">
               <Bell className="h-5 w-5" />
@@ -81,9 +89,15 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, checkUser } = useAuth();
   const { startLoading } = useLoading();
   const [isCheckingAuth, setIsCheckingAuth] = React.useState(true);
+  const isMobile = useIsMobile();
+
+  React.useEffect(() => {
+    checkUser();
+  }, [checkUser, pathname]);
+
 
   React.useEffect(() => {
     const authStatus = typeof window !== 'undefined' ? localStorage.getItem('isLoggedIn') : null;
@@ -214,8 +228,9 @@ export default function DashboardLayout({
       </Sidebar>
       <SidebarInset>
         <UserDashboardHeader />
-        <div className="p-4 md:p-8">{children}</div>
+        <div className="p-4 md:p-8 pb-20 md:pb-8">{children}</div>
       </SidebarInset>
+      {isMobile && <BottomNav />}
     </SidebarProvider>
     )
   }
@@ -282,8 +297,9 @@ export default function DashboardLayout({
       </Sidebar>
       <SidebarInset>
         <UserDashboardHeader />
-        <div className="p-4 md:p-8">{children}</div>
+        <div className="p-4 md:p-8 pb-20 md:pb-8">{children}</div>
       </SidebarInset>
+      {isMobile && <BottomNav />}
     </SidebarProvider>
   );
 }
