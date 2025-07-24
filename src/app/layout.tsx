@@ -18,6 +18,8 @@ import { AppInitializer } from '@/components/app-initializer';
 import { OrdersProvider } from '@/hooks/use-orders';
 import { DataSaverProvider } from '@/hooks/use-data-saver';
 import { RequestsProvider } from '@/hooks/use-requests';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { BottomNav } from '@/components/layout/bottom-nav';
 
 // export const metadata: Metadata = {
 //   title: 'Shop Za Africa - The African Digital City',
@@ -30,6 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
+  const isMobile = useIsMobile();
   const isDashboard = pathname.startsWith('/dashboard');
   const isAuthPage = ['/login', '/signup', '/welcome/profile', '/welcome/payouts', '/welcome/seller-category', '/account-frozen'].some(p => pathname.startsWith(p));
 
@@ -51,7 +54,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
@@ -69,6 +72,7 @@ export default function RootLayout({
                               <main className="flex-grow">{children}</main>
                               {!isDashboard && !isAuthPage && <Footer />}
                             </div>
+                            {isMobile && isDashboard && <BottomNav />}
                             <Toaster />
                             <LoadingOverlay />
                           </WishlistProvider>
