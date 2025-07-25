@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
-import { Footer } from '@/components/layout/footer';
 import { CartProvider } from '@/hooks/use-cart';
 import { AuthProvider } from '@/hooks/use-auth';
 import { WishlistProvider } from '@/hooks/use-wishlist';
@@ -70,7 +69,6 @@ export default function RootLayout({
                             <div className="min-h-screen flex flex-col">
                               {!isDashboard && !isAuthPage && <Header />}
                               <main className="flex-grow">{children}</main>
-                              {!isDashboard && !isAuthPage && <Footer />}
                             </div>
                             {isMobile && isDashboard && <BottomNav />}
                             <Toaster />

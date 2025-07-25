@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Briefcase, Megaphone, ThumbsUp, MessageSquare } from 'lucide-react';
+import { Menu, ShoppingCart, User, Bell, Truck, Search, Globe, ChevronDown, Briefcase, Megaphone, ThumbsUp, MessageSquare, Info, FileText, Building2 } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 import { useCart } from '@/hooks/use-cart';
 import { useEffect, useState } from 'react';
@@ -109,6 +109,21 @@ function NavMenu({ isMobile = false }) {
             <Link href="/blog" className={menuButtonClass}>
                 Blog
             </Link>
+
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className={menuButtonClass}>
+                        More <ChevronDown className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                    <DropdownMenuItem asChild><Link href="/about" className={dropdownItemClass}><Info /> About Us</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link href="/contact" className={dropdownItemClass}><MessageSquare /> Contact</Link></DropdownMenuItem>
+                    <DropdownMenuItem asChild><Link href="/careers" className={dropdownItemClass}><Building2 /> Careers</Link></DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild><Link href="/terms" className={dropdownItemClass}><FileText /> Terms of Service</Link></DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </>
     );
 }
