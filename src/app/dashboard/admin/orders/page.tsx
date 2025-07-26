@@ -69,10 +69,9 @@ export default function AdminOrdersPage() {
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead>Order ID</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Amount</TableHead>
+                    <TableHead>Order</TableHead>
+                    <TableHead className="hidden sm:table-cell">Date</TableHead>
+                    <TableHead className="hidden md:table-cell">Amount</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -81,10 +80,12 @@ export default function AdminOrdersPage() {
                 {orders.length > 0 ? (
                     orders.map((order) => (
                         <TableRow key={order.id}>
-                            <TableCell className="font-mono">{order.id}</TableCell>
-                            <TableCell>{order.buyerName}</TableCell>
-                            <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
-                            <TableCell>KES {order.subtotal.toLocaleString()}</TableCell>
+                            <TableCell>
+                                <div className="font-medium font-mono">{order.id}</div>
+                                <div className="text-sm text-muted-foreground">{order.buyerName}</div>
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell">{new Date(order.date).toLocaleDateString()}</TableCell>
+                            <TableCell className="hidden md:table-cell">KES {order.subtotal.toLocaleString()}</TableCell>
                             <TableCell>
                                 <Badge variant={statusVariantMap[order.status] || 'default'}>{order.status}</Badge>
                             </TableCell>
@@ -142,7 +143,7 @@ export default function AdminOrdersPage() {
       <Card>
         <CardContent className="p-0">
             <Tabs defaultValue="all">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-6">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 md:p-6">
                     <TabsList>
                         <TabsTrigger value="all">All Orders</TabsTrigger>
                         <TabsTrigger value="pending">Pending</TabsTrigger>

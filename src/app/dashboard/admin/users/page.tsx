@@ -204,10 +204,9 @@ export default function AdminUsersPage() {
             <TableHeader>
                 <TableRow>
                     <TableHead>User</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Account Status</TableHead>
-                    <TableHead>KYC</TableHead>
-                    <TableHead>Last Login IP</TableHead>
+                    <TableHead className="hidden md:table-cell">Role</TableHead>
+                    <TableHead className="hidden sm:table-cell">Account Status</TableHead>
+                    <TableHead className="hidden lg:table-cell">KYC</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
@@ -219,18 +218,20 @@ export default function AdminUsersPage() {
                         
                         return (
                             <TableRow key={user.id}>
-                                <TableCell className="flex items-center gap-2">
-                                    <Avatar className="h-8 w-8">
-                                        <AvatarImage src={user.image} />
-                                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <p className="font-medium">{user.name}</p>
-                                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                                <TableCell>
+                                     <div className="flex items-center gap-3">
+                                        <Avatar className="h-10 w-10">
+                                            <AvatarImage src={user.image} />
+                                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div>
+                                            <p className="font-medium">{user.name}</p>
+                                            <p className="text-xs text-muted-foreground md:hidden">{user.role}</p>
+                                        </div>
                                     </div>
                                 </TableCell>
-                                <TableCell className="capitalize">{user.role}</TableCell>
-                                <TableCell>
+                                <TableCell className="capitalize hidden md:table-cell">{user.role}</TableCell>
+                                <TableCell className="hidden sm:table-cell">
                                     <Badge variant={
                                         accountStatus === 'Locked' || accountStatus === 'Frozen' ? 'destructive' : 'default'
                                     }>
@@ -241,7 +242,7 @@ export default function AdminUsersPage() {
                                         </div>
                                     </Badge>
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="hidden lg:table-cell">
                                     <Badge variant={
                                     user.kyc?.status === 'verified' ? 'default' :
                                     user.kyc?.status === 'pending' ? 'secondary' :
@@ -249,12 +250,6 @@ export default function AdminUsersPage() {
                                     }>
                                     {user.kyc?.status || 'unverified'}
                                     </Badge>
-                                </TableCell>
-                                <TableCell>
-                                     <div className="flex items-center gap-2 font-mono text-xs">
-                                        <Fingerprint className="h-4 w-4 text-muted-foreground" />
-                                        {user.lastIpAddress || 'N/A'}
-                                    </div>
                                 </TableCell>
                                 <TableCell className="text-right space-x-1">
                                     <DropdownMenu>
@@ -403,7 +398,7 @@ export default function AdminUsersPage() {
       <Card>
         <CardContent className="p-0">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-6">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 md:p-6">
                     <TabsList>
                         <TabsTrigger value="all">All Users</TabsTrigger>
                         <TabsTrigger value="pending_kyc">
@@ -430,122 +425,99 @@ export default function AdminUsersPage() {
                 <TabsContent value="all" className="mt-0">
                     <UserTable users={filteredUsers} />
                 </TabsContent>
-                <TabsContent value="pending_kyc" className="mt-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                            <TableHead>User</TableHead>
-                            <TableHead>ID Type</TableHead>
-                            <TableHead>ID Number</TableHead>
-                            <TableHead>Document</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {pendingKyc.length > 0 ? (
-                            pendingKyc.map((user) => (
-                                <TableRow key={user.id}>
-                                <TableCell className="flex items-center gap-2">
-                                    <Avatar className="h-8 w-8">
-                                        <AvatarImage src={user.image} />
-                                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <p className="font-medium">{user.name}</p>
-                                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                <TabsContent value="pending_kyc" className="mt-0 p-4 md:p-0">
+                    <div className="space-y-4">
+                        {pendingKyc.length > 0 ? (
+                        pendingKyc.map((user) => (
+                            <Card key={user.id}>
+                                <CardContent className="p-4 flex flex-col md:flex-row items-start md:items-center gap-4">
+                                     <div className="flex items-center gap-3 flex-1">
+                                        <Avatar className="h-10 w-10">
+                                            <AvatarImage src={user.image} />
+                                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div>
+                                            <p className="font-medium">{user.name}</p>
+                                            <p className="text-xs text-muted-foreground">{user.email}</p>
+                                        </div>
                                     </div>
-                                </TableCell>
-                                <TableCell className="uppercase">{user.kyc?.idType?.replace('_', ' ')}</TableCell>
-                                <TableCell>{user.kyc?.idNumber}</TableCell>
-                                <TableCell>
-                                    {user.kyc?.documentUrl ? (
-                                        <Dialog>
-                                            <DialogTrigger asChild>
-                                                <Button variant="outline" size="sm" className="gap-2">
-                                                    <Eye className="h-4 w-4" /> View
-                                                </Button>
-                                            </DialogTrigger>
-                                            <DialogContent className="max-w-xl">
-                                                <DialogHeader>
-                                                    <DialogTitle>KYC Document for {user.name}</DialogTitle>
-                                                    <DialogDescription>ID Type: {user.kyc?.idType?.replace('_', ' ')} | ID Number: {user.kyc?.idNumber}</DialogDescription>
-                                                </DialogHeader>
-                                                <div className="relative w-full aspect-video mt-4">
-                                                    <Image src={user.kyc.documentUrl} alt="KYC Document" fill className="object-contain rounded-md" />
-                                                </div>
-                                            </DialogContent>
-                                        </Dialog>
-                                    ) : (
-                                        <span className="text-muted-foreground text-xs">No Doc</span>
-                                    )}
-                                </TableCell>
-                                <TableCell className="text-right space-x-2">
-                                    <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleKycAction(user.id, 'verified')}>
-                                        <Check className="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="outline" size="icon" className="h-8 w-8 bg-red-50 hover:bg-red-100 text-red-600" onClick={() => handleKycAction(user.id, 'rejected')}>
-                                        <X className="h-4 w-4" />
-                                    </Button>
-                                </TableCell>
-                                </TableRow>
-                            ))
-                            ) : (
-                            <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">
-                                No pending verifications.
-                                </TableCell>
-                            </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                                    <div className="text-sm text-muted-foreground">
+                                        <p><span className="font-medium text-foreground">ID Type:</span> {user.kyc?.idType?.replace('_', ' ')}</p>
+                                        <p><span className="font-medium text-foreground">ID Number:</span> {user.kyc?.idNumber}</p>
+                                    </div>
+                                    <div className="flex gap-2 justify-end">
+                                        {user.kyc?.documentUrl && (
+                                            <Dialog>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="outline" size="sm" className="gap-2">
+                                                        <Eye className="h-4 w-4" /> View Doc
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent className="max-w-xl">
+                                                    <DialogHeader>
+                                                        <DialogTitle>KYC Document for {user.name}</DialogTitle>
+                                                        <DialogDescription>ID Type: {user.kyc?.idType?.replace('_', ' ')} | ID Number: {user.kyc?.idNumber}</DialogDescription>
+                                                    </DialogHeader>
+                                                    <div className="relative w-full aspect-video mt-4">
+                                                        <Image src={user.kyc.documentUrl} alt="KYC Document" fill className="object-contain rounded-md" />
+                                                    </div>
+                                                </DialogContent>
+                                            </Dialog>
+                                        )}
+                                        <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleKycAction(user.id, 'verified')}>
+                                            <Check className="h-4 w-4" />
+                                        </Button>
+                                        <Button variant="outline" size="icon" className="h-8 w-8 bg-red-50 hover:bg-red-100 text-red-600" onClick={() => handleKycAction(user.id, 'rejected')}>
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))
+                        ) : (
+                        <div className="text-center text-sm text-muted-foreground py-16">
+                            No pending verifications.
+                        </div>
+                        )}
+                    </div>
                 </TabsContent>
-                <TabsContent value="pending_business_kyc" className="mt-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                            <TableHead>User</TableHead>
-                            <TableHead>Business Name</TableHead>
-                            <TableHead>Location</TableHead>
-                            <TableHead>Details</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {pendingBusinessKyc.length > 0 ? (
-                            pendingBusinessKyc.map((user) => (
-                                <TableRow key={user.id}>
-                                <TableCell className="flex items-center gap-2">
-                                    <Avatar className="h-8 w-8">
-                                        <AvatarImage src={user.image} />
-                                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <p className="font-medium">{user.name}</p>
-                                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                <TabsContent value="pending_business_kyc" className="mt-0 p-4 md:p-0">
+                     <div className="space-y-4">
+                        {pendingBusinessKyc.length > 0 ? (
+                        pendingBusinessKyc.map((user) => (
+                             <Card key={user.id}>
+                                <CardContent className="p-4 flex flex-col md:flex-row items-start md:items-center gap-4">
+                                     <div className="flex items-center gap-3 flex-1">
+                                        <Avatar className="h-10 w-10">
+                                            <AvatarImage src={user.image} />
+                                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div>
+                                            <p className="font-medium">{user.name}</p>
+                                            <p className="text-xs text-muted-foreground">{user.kyc?.businessName}</p>
+                                        </div>
                                     </div>
-                                </TableCell>
-                                <TableCell>{user.kyc?.businessName}</TableCell>
-                                <TableCell>{user.kyc?.businessLocation}</TableCell>
-                                <TableCell className="max-w-xs truncate">{user.kyc?.businessDetails}</TableCell>
-                                <TableCell className="text-right space-x-2">
-                                    <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleBusinessKycAction(user.id, 'verified')}>
-                                        <Check className="h-4 w-4" />
-                                    </Button>
-                                    <Button variant="outline" size="icon" className="h-8 w-8 bg-red-50 hover:bg-red-100 text-red-600" onClick={() => handleBusinessKycAction(user.id, 'rejected')}>
-                                        <X className="h-4 w-4" />
-                                    </Button>
-                                </TableCell>
-                                </TableRow>
-                            ))
-                            ) : (
-                            <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">
-                                No pending business verifications.
-                                </TableCell>
-                            </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                                     <div className="text-sm text-muted-foreground flex-1">
+                                        <p><span className="font-medium text-foreground">Location:</span> {user.kyc?.businessLocation}</p>
+                                        <p className="truncate"><span className="font-medium text-foreground">Details:</span> {user.kyc?.businessDetails}</p>
+                                    </div>
+                                    <div className="flex gap-2 justify-end">
+                                        <Button variant="outline" size="icon" className="h-8 w-8 bg-green-50 hover:bg-green-100 text-green-600" onClick={() => handleBusinessKycAction(user.id, 'verified')}>
+                                            <Check className="h-4 w-4" />
+                                        </Button>
+                                        <Button variant="outline" size="icon" className="h-8 w-8 bg-red-50 hover:bg-red-100 text-red-600" onClick={() => handleBusinessKycAction(user.id, 'rejected')}>
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))
+                        ) : (
+                         <div className="text-center text-sm text-muted-foreground py-16">
+                            No pending business verifications.
+                        </div>
+                        )}
+                    </div>
                 </TabsContent>
             </Tabs>
         </CardContent>

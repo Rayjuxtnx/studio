@@ -31,7 +31,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
@@ -115,6 +114,47 @@ export default function AdminListingsPage() {
     const pendingListings = filteredProducts.filter(p => p.status === 'Pending');
 
     const ListingsTable = ({ listings }: { listings: Product[] }) => (
+        <div className="space-y-4 md:hidden">
+            {listings.length > 0 ? (
+                listings.map((product) => {
+                    const seller = allUsers.find(u => u.id === product.sellerId);
+                    return (
+                        <Card key={product.id}>
+                            <CardContent className="p-4 flex gap-4">
+                                <Image src={product.image} alt={product.name} width={80} height={80} className="rounded-md object-cover" />
+                                <div className="flex-1 space-y-1">
+                                    <p className="font-semibold">{product.name}</p>
+                                    <p className="text-sm text-muted-foreground">KES {product.price.toLocaleString()}</p>
+                                    <p className="text-xs text-muted-foreground">Sold by {seller?.name || product.sellerName}</p>
+                                    <Badge variant={statusVariantMap[product.status || 'Pending']}>{product.status}</Badge>
+                                </div>
+                                <div>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                             <DropdownMenuItem onClick={() => handleListingAction(product.id, 'Active')}>Approve</DropdownMenuItem>
+                                             <DropdownMenuItem onClick={() => handleListingAction(product.id, 'Rejected')}>Reject</DropdownMenuItem>
+                                             <DropdownMenuItem onClick={() => toggleFeatured(product.id)}>{product.isFeatured ? 'Un-feature' : 'Feature'}</DropdownMenuItem>
+                                             <DropdownMenuSeparator/>
+                                             <DropdownMenuItem className="text-destructive" onClick={() => deleteProductFromStateAndStorage(product.id)}>Delete</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )
+                })
+            ) : (
+                 <div className="text-center py-10">No listings match your search.</div>
+            )}
+        </div>
+    );
+    
+    const DesktopListingsTable = ({ listings }: { listings: Product[] }) => (
         <Table>
             <TableHeader>
                 <TableRow>
@@ -235,7 +275,7 @@ export default function AdminListingsPage() {
       <Card>
         <CardContent className="p-0">
             <Tabs defaultValue="pending">
-                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-6">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4 md:p-6">
                     <TabsList>
                         <TabsTrigger value="pending">
                             Pending Listings
@@ -254,10 +294,12 @@ export default function AdminListingsPage() {
                     </div>
                 </div>
                 <TabsContent value="pending" className="mt-0">
-                    <ListingsTable listings={pendingListings} />
+                     <div className="md:hidden"><ListingsTable listings={pendingListings} /></div>
+                     <div className="hidden md:block"><DesktopListingsTable listings={pendingListings} /></div>
                 </TabsContent>
                 <TabsContent value="all" className="mt-0">
-                    <ListingsTable listings={filteredProducts} />
+                    <div className="md:hidden"><ListingsTable listings={filteredProducts} /></div>
+                     <div className="hidden md:block"><DesktopListingsTable listings={filteredProducts} /></div>
                 </TabsContent>
             </Tabs>
         </CardContent>
