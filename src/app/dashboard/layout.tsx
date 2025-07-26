@@ -195,11 +195,13 @@ export default function DashboardLayout({
         <SidebarContent>
           <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">Lending Panel</p>
           <SidebarMenu>
-            {shylockMenuItems.map((item) => (
+            {shylockMenuItems.map((item) => {
+              const isActive = (pathname === item.href) || (item.href !== '/' && pathname.startsWith(item.href) && item.href !== '/dashboard/shylock')
+              return (
               <SidebarMenuItem key={item.href}>
                 <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href || (item.href !== '/dashboard/shylock' && item.href !== '/' && pathname.startsWith(item.href))}
+                    isActive={isActive}
                     tooltip={item.label}
                   >
                     <item.icon />
@@ -207,7 +209,7 @@ export default function DashboardLayout({
                   </SidebarMenuButton>
                 </a>
               </SidebarMenuItem>
-            ))}
+            )})}
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="mt-auto">
@@ -241,11 +243,13 @@ export default function DashboardLayout({
         <SidebarContent>
           <p className="text-xs text-muted-foreground font-semibold uppercase px-4 pt-2 pb-1">My Account</p>
           <SidebarMenu>
-            {filteredAccountMenu.map((item) => (
+            {filteredAccountMenu.map((item) => {
+              const isActive = (pathname === item.href) || (item.href !== '/' && pathname.startsWith(item.href) && item.href !== '/dashboard')
+              return (
               <SidebarMenuItem key={item.href}>
                 <a href={item.href} onClick={(e) => handleNavigate(e, item.href)}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href || (item.href !== '/dashboard' && item.href !== '/' && pathname.startsWith(item.href))}
+                    isActive={isActive}
                     tooltip={item.label}
                   >
                     <item.icon />
@@ -253,7 +257,7 @@ export default function DashboardLayout({
                   </SidebarMenuButton>
                 </a>
               </SidebarMenuItem>
-            ))}
+            )})}
           </SidebarMenu>
           
           {programMenuItems.length > 0 && (
