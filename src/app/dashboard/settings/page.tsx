@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { africanCountries } from '@/lib/countries';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,6 +27,7 @@ import { FormDescription } from '@/components/ui/form';
 import { useIsMobile } from '@/hooks/use-mobile';
 import Link from 'next/link';
 import type { UserRole } from '@/lib/types';
+import { currencies } from '@/lib/currencies';
 
 
 export default function SettingsPage() {
