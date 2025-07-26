@@ -30,118 +30,13 @@ import type { UserRole } from '@/lib/types';
 
 
 export default function SettingsPage() {
+    // --- ALL HOOKS CALLED UNCONDITIONALLY AT THE TOP ---
     const { user, updateUser, checkUser } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
     const { isDataSaver, setIsDataSaver } = useDataSaver();
     const isMobile = useIsMobile();
-
-
-    const handleNavigate = (href: string) => {
-        router.push(href);
-    }
-    
-    const accountMenuItems = [
-        { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-        { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
-        { href: '/dashboard/orders', label: 'My Orders', icon: Package },
-        { href: '/dashboard/loans', label: 'My Loans', icon: HandCoins },
-        { href: '/dashboard/bookings', label: 'My Bookings', icon: Calendar },
-        { href: '/dashboard/requests/post', label: 'Post a Request', icon: Megaphone },
-        { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
-        { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
-        { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
-        { href: '/dashboard/spending', label: 'Spending', icon: AreaChart },
-        { href: '/dashboard/rewards', label: 'Rewards', icon: Medal },
-    ];
-    
-    const programMenuItems = [
-      { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
-      { href: '/dashboard/alliances', label: 'My Alliances', icon: UsersIcon, role: 'seller' },
-      { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
-      { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
-    ].filter(link => link.role === user?.role);
-
-    const generalMenuItems = [
-        { href: '/', label: 'Back to Home', icon: Home },
-    ]
-
-    const MenuCard = ({ items, title }: { items: { href: string, label: string, icon: React.ElementType }[], title: string }) => (
-         <Card>
-            <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
-            <CardContent className="p-0">
-                <div className="flex flex-col">
-                    {items.map((item, index) => (
-                        <button key={item.href} onClick={() => handleNavigate(item.href)} className="flex items-center justify-between p-4 w-full text-left hover:bg-muted">
-                            <div className="flex items-center gap-4">
-                                <item.icon className="h-5 w-5 text-muted-foreground" />
-                                <span className="font-medium">{item.label}</span>
-                            </div>
-                            <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                        </button>
-                    ))}
-                </div>
-            </CardContent>
-        </Card>
-    );
-
-    if (isMobile) {
-        return (
-            <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                     <Avatar className="h-16 w-16">
-                        <AvatarImage src={user?.image || ''} alt={user?.name} />
-                        <AvatarFallback><User className="h-8 w-8" /></AvatarFallback>
-                    </Avatar>
-                    <div>
-                        <h1 className="text-2xl font-bold font-headline">{user?.name}</h1>
-                        <p className="text-muted-foreground capitalize">{user?.role}</p>
-                    </div>
-                </div>
-
-                <MenuCard items={accountMenuItems} title="My Account" />
-                
-                {programMenuItems.length > 0 && (
-                     <MenuCard items={programMenuItems} title="Programs" />
-                )}
-
-                <MenuCard items={generalMenuItems} title="General" />
-
-                <Card>
-                    <CardHeader><CardTitle>Display Theme</CardTitle></CardHeader>
-                    <CardContent>
-                        <RadioGroup value={theme} onValueChange={setTheme} className="space-y-1">
-                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
-                                    <RadioGroupItem value="light" id="light" />
-                                    <Sun className="h-4 w-4" />
-                                    <span>Light</span>
-                                </Label>
-                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
-                                    <RadioGroupItem value="dark" id="dark" />
-                                    <Moon className="h-4 w-4" />
-                                    <span>Dark</span>
-                                </Label>
-                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
-                                    <RadioGroupItem value="system" id="system" />
-                                    <MonitorSmartphone className="h-4 w-4" />
-                                    <span>System</span>
-                                </Label>
-                        </RadioGroup>
-                    </CardContent>
-                </Card>
-            </div>
-        )
-    }
-
-    // --- Desktop View ---
-
-    React.useEffect(() => {
-        if(user) {
-            checkUser();
-        }
-    }, [user, checkUser]);
-
 
     const [name, setName] = React.useState(user?.name || '');
     const [bio, setBio] = React.useState(user?.bio || '');
@@ -178,6 +73,17 @@ export default function SettingsPage() {
     const bannerFileInputRef = React.useRef<HTMLInputElement>(null);
     const idFileInputRef = React.useRef<HTMLInputElement>(null);
     const catalogFileInputRef = React.useRef<HTMLInputElement>(null);
+
+    // --- LOGIC & EFFECTS ---
+    const handleNavigate = (href: string) => {
+        router.push(href);
+    }
+    
+    React.useEffect(() => {
+        if(user) {
+            checkUser();
+        }
+    }, [user, checkUser]);
 
     React.useEffect(() => {
         if (user) {
@@ -232,6 +138,7 @@ export default function SettingsPage() {
         }
     }, [user, router]);
     
+    // --- HANDLER FUNCTIONS ---
     const handleProfileImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
@@ -411,8 +318,8 @@ export default function SettingsPage() {
     const isBusinessKycSubmitted = user?.kyc?.businessStatus && user.kyc.businessStatus !== 'unverified';
     const isBusinessKycFormComplete = businessKycName && businessLocation;
     const isSeller = user?.role === 'seller';
-
-
+    
+    // --- JSX RENDER LOGIC ---
     if (!user) {
         return (
             <div className="space-y-8">
@@ -431,6 +338,100 @@ export default function SettingsPage() {
         );
     }
     
+    // Mobile View
+    if (isMobile) {
+        const accountMenuItems = [
+            { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+            { href: '/dashboard/virtualpay', label: 'VirtualPay', icon: Wallet },
+            { href: '/dashboard/orders', label: 'My Orders', icon: Package },
+            { href: '/dashboard/loans', label: 'My Loans', icon: HandCoins },
+            { href: '/dashboard/bookings', label: 'My Bookings', icon: Calendar },
+            { href: '/dashboard/requests/post', label: 'Post a Request', icon: Megaphone },
+            { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
+            { href: '/dashboard/wishlist', label: 'Wishlist', icon: Heart },
+            { href: '/dashboard/returns', label: 'Returns', icon: Undo2 },
+            { href: '/dashboard/spending', label: 'Spending', icon: AreaChart },
+            { href: '/dashboard/rewards', label: 'Rewards', icon: Medal },
+        ];
+        
+        const programMenuItems = [
+          { href: '/dashboard/seller', label: 'Seller Hub', icon: ShoppingBag, role: 'seller' },
+          { href: '/dashboard/alliances', label: 'My Alliances', icon: UsersIcon, role: 'seller' },
+          { href: '/dashboard/affiliate', label: 'Affiliate Program', icon: LinkIcon, role: 'affiliate' },
+          { href: '/dashboard/shylock', label: 'Lending Program', icon: HandCoins, role: 'shylock' },
+        ].filter(link => link.role === user?.role);
+
+        const generalMenuItems = [
+            { href: '/', label: 'Back to Home', icon: Home },
+        ]
+
+        const MenuCard = ({ items, title }: { items: { href: string, label: string, icon: React.ElementType }[], title: string }) => (
+             <Card>
+                <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
+                <CardContent className="p-0">
+                    <div className="flex flex-col">
+                        {items.map((item, index) => (
+                            <button key={item.href} onClick={() => handleNavigate(item.href)} className="flex items-center justify-between p-4 w-full text-left hover:bg-muted">
+                                <div className="flex items-center gap-4">
+                                    <item.icon className="h-5 w-5 text-muted-foreground" />
+                                    <span className="font-medium">{item.label}</span>
+                                </div>
+                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                            </button>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+        );
+
+        return (
+            <div className="space-y-6">
+                <div className="flex items-center gap-4">
+                     <Avatar className="h-16 w-16">
+                        <AvatarImage src={user?.image || ''} alt={user?.name} />
+                        <AvatarFallback><User className="h-8 w-8" /></AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <h1 className="text-2xl font-bold font-headline">{user?.name}</h1>
+                        <p className="text-muted-foreground capitalize">{user?.role}</p>
+                    </div>
+                </div>
+
+                <MenuCard items={accountMenuItems} title="My Account" />
+                
+                {programMenuItems.length > 0 && (
+                     <MenuCard items={programMenuItems} title="Programs" />
+                )}
+
+                <MenuCard items={generalMenuItems} title="General" />
+
+                <Card>
+                    <CardHeader><CardTitle>Display Theme</CardTitle></CardHeader>
+                    <CardContent>
+                        <RadioGroup value={theme} onValueChange={setTheme} className="space-y-1">
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="light" id="light" />
+                                    <Sun className="h-4 w-4" />
+                                    <span>Light</span>
+                                </Label>
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="dark" id="dark" />
+                                    <Moon className="h-4 w-4" />
+                                    <span>Dark</span>
+                                </Label>
+                                <Label className="flex items-center gap-3 p-2 rounded-md cursor-pointer hover:bg-muted/50">
+                                    <RadioGroupItem value="system" id="system" />
+                                    <MonitorSmartphone className="h-4 w-4" />
+                                    <span>System</span>
+                                </Label>
+                        </RadioGroup>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
+
+    // Desktop View
     return (
         <div className="space-y-8">
             <h1 className="text-3xl font-bold font-headline">My Profile & Settings</h1>
@@ -779,7 +780,7 @@ export default function SettingsPage() {
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
-                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                             PayPal
                                         </TabsTrigger>
                                         <TabsTrigger value="bank">
