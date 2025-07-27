@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { FormDescription } from '@/components/ui/form';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import Link from 'next/link';
 import type { UserRole } from '@/lib/types';
 import { currencies } from '@/lib/currencies';
@@ -69,6 +69,9 @@ export default function SettingsPage() {
     const [businessDetails, setBusinessDetails] = React.useState('');
 
     const [catalogImages, setCatalogImages] = React.useState<string[]>([]);
+    
+    const [language, setLanguage] = React.useState(user?.language || 'English');
+    const [currency, setCurrency] = React.useState(user?.currency || 'KES');
 
     const profileFileInputRef = React.useRef<HTMLInputElement>(null);
     const bannerFileInputRef = React.useRef<HTMLInputElement>(null);
@@ -103,6 +106,8 @@ export default function SettingsPage() {
             setBannerPreview(user.profileBanner || null);
             setMobileNumber(user.mobileNumber || '');
             setCatalogImages(user.businessCatalog || []);
+            setLanguage(user.language || 'English');
+            setCurrency(user.currency || 'KES');
             
             if (user.card?.number) {
                 setCardNumber(user.card.number);
@@ -137,7 +142,8 @@ export default function SettingsPage() {
         } catch (error) {
             // Silently fail on localStorage access error
         }
-    }, [user, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     
     // --- HANDLER FUNCTIONS ---
     const handleProfileImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -313,6 +319,22 @@ export default function SettingsPage() {
         toast({ title: "Business Details Submitted", description: "Your business information has been submitted for review." });
     };
 
+    const handleLanguageChange = (newLanguage: string) => {
+        setLanguage(newLanguage);
+        if (user) {
+          updateUser({ language: newLanguage });
+          toast({ title: "Language Updated", description: `Your default language is now ${newLanguage}.` });
+        }
+    }
+    
+    const handleCurrencyChange = (newCurrency: string) => {
+        setCurrency(newCurrency);
+        if (user) {
+          updateUser({ currency: newCurrency });
+          toast({ title: "Currency Updated", description: `Your default currency is now ${newCurrency}.` });
+        }
+    }
+
     const isKycSubmitted = user?.kyc?.status && user.kyc.status !== 'unverified';
     const isKycFormComplete = idType && idNumber && idDocumentPreview;
     
@@ -411,22 +433,22 @@ export default function SettingsPage() {
                     <CardContent>
                         <RadioGroup value={theme} onValueChange={setTheme} className="space-y-1">
                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="light" id="light" />
-                                    <Label htmlFor="light" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
+                                    <RadioGroupItem value="light" id="light-mobile" />
+                                    <Label htmlFor="light-mobile" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
                                         <Sun className="h-4 w-4" />
                                         <span>Light</span>
                                     </Label>
                                 </div>
                                 <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="dark" id="dark" />
-                                    <Label htmlFor="dark" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
+                                    <RadioGroupItem value="dark" id="dark-mobile" />
+                                    <Label htmlFor="dark-mobile" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
                                         <Moon className="h-4 w-4" />
                                         <span>Dark</span>
                                     </Label>
                                 </div>
                                 <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="system" id="system" />
-                                    <Label htmlFor="system" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
+                                    <RadioGroupItem value="system" id="system-mobile" />
+                                    <Label htmlFor="system-mobile" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
                                         <MonitorSmartphone className="h-4 w-4" />
                                         <span>System</span>
                                     </Label>
@@ -787,7 +809,7 @@ export default function SettingsPage() {
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
-                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                             PayPal
                                         </TabsTrigger>
                                         <TabsTrigger value="bank">
@@ -988,29 +1010,74 @@ export default function SettingsPage() {
                             <CardDescription>Select your preferred color scheme.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <RadioGroup value={theme} onValueChange={setTheme} className="space-y-1">
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="light" id="light" />
-                                    <Label htmlFor="light" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
-                                        <Sun className="h-4 w-4" />
-                                        <span>Light</span>
+                            <RadioGroup value={theme} onValueChange={setTheme} className="grid grid-cols-3 gap-2">
+                                <div>
+                                    <RadioGroupItem value="light" id="light" className="sr-only" />
+                                    <Label htmlFor="light" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground [&:has([data-state=checked])]:border-primary">
+                                       <Sun className="mb-3 h-6 w-6" />
+                                        Light
                                     </Label>
                                 </div>
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="dark" id="dark" />
-                                    <Label htmlFor="dark" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
-                                        <Moon className="h-4 w-4" />
-                                        <span>Dark</span>
+                                 <div>
+                                    <RadioGroupItem value="dark" id="dark" className="sr-only" />
+                                    <Label htmlFor="dark" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground [&:has([data-state=checked])]:border-primary">
+                                       <Moon className="mb-3 h-6 w-6" />
+                                        Dark
                                     </Label>
                                 </div>
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="system" id="system" />
-                                    <Label htmlFor="system" className="flex items-center gap-3 p-2 rounded-md cursor-pointer flex-1">
-                                        <MonitorSmartphone className="h-4 w-4" />
-                                        <span>System</span>
+                                 <div>
+                                    <RadioGroupItem value="system" id="system" className="sr-only" />
+                                    <Label htmlFor="system" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground [&:has([data-state=checked])]:border-primary">
+                                       <MonitorSmartphone className="mb-3 h-6 w-6" />
+                                        System
                                     </Label>
                                 </div>
                             </RadioGroup>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Regional Settings</CardTitle>
+                            <CardDescription>Manage your language and currency preferences.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             <div className="space-y-2">
+                                <Label htmlFor="language">Language</Label>
+                                <Select value={language} onValueChange={handleLanguageChange}>
+                                <SelectTrigger id="language">
+                                    <SelectValue placeholder="Select language" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectGroup>
+                                        {mvpLanguages.map((lang) => (
+                                            <SelectItem key={lang.name} value={lang.name}>
+                                                {lang.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectGroup>
+                                </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="currency">Currency</Label>
+                                <Select value={currency} onValueChange={handleCurrencyChange}>
+                                <SelectTrigger id="currency">
+                                    <SelectValue placeholder="Select currency" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {currencies.map((region) => (
+                                    <SelectGroup key={region.name}>
+                                        <SelectLabel>{region.name}</SelectLabel>
+                                        {region.currencies.map((c) => (
+                                        <SelectItem key={`${c.code}-${c.country}`} value={c.code}>
+                                            {c.code} - {c.name}
+                                        </SelectItem>
+                                        ))}
+                                    </SelectGroup>
+                                    ))}
+                                </SelectContent>
+                                </Select>
+                            </div>
                         </CardContent>
                     </Card>
                 </div>
@@ -1019,4 +1086,3 @@ export default function SettingsPage() {
     );
 }
 
-    
