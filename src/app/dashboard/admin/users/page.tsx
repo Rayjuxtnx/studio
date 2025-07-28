@@ -198,15 +198,120 @@ export default function AdminUsersPage() {
 
     const pendingKyc = allUsers.filter(u => u.kyc?.status === 'pending');
     const pendingBusinessKyc = allUsers.filter(u => u.kyc?.businessStatus === 'pending');
-    
+
+    const UserActionsDropdown = ({ user }: { user: User }) => (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem asChild>
+                    <Link href={`/seller/${user.id}`}>
+                        <Eye className="mr-2 h-4 w-4" />
+                        View Profile
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {user.kyc?.status === 'verified' ? (
+                    <DropdownMenuItem onClick={() => handleKycAction(user.id, 'rejected')}>
+                        <ShieldOff className="mr-2 h-4 w-4" />
+                        Revoke KYC
+                    </DropdownMenuItem>
+                ) : (
+                    <DropdownMenuItem onClick={() => handleKycAction(user.id, 'verified')} disabled={user.kyc?.status === 'verified'}>
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        Grant KYC
+                    </DropdownMenuItem>
+                )}
+                {user.status === 'frozen' ? (
+                    <DropdownMenuItem onClick={() => handleFreezeAction(user.id, 'active')}>
+                        <Unlock className="mr-2 h-4 w-4" />
+                        Unfreeze Account
+                    </DropdownMenuItem>
+                ) : (
+                    <DropdownMenuItem onClick={() => handleFreezeAction(user.id, 'frozen')}>
+                        <UserX className="mr-2 h-4 w-4" />
+                        Freeze Account
+                    </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <DropdownMenuItem
+                            className="text-destructive"
+                            onSelect={(e) => e.preventDefault()}
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete User
+                        </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the user account for
+                                <span className="font-semibold"> {user.name}</span> and remove their data from our servers.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                                className="bg-destructive hover:bg-destructive/90"
+                                onClick={() => handleDeleteUser(user.id)}
+                            >
+                                Yes, delete user
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
     const UserTable = ({ users }: { users: User[] }) => (
+        <div className="md:hidden space-y-4">
+            {users.length > 0 ? (
+                users.map((user: User) => {
+                     const isLocked = user.accountLockedUntil && isAfter(new Date(user.accountLockedUntil), new Date());
+                     const accountStatus = isLocked ? 'Locked' : user.status === 'frozen' ? 'Frozen' : 'Active';
+                     return (
+                        <Card key={user.id}>
+                            <CardContent className="p-4 flex gap-4">
+                                <Avatar className="h-12 w-12">
+                                    <AvatarImage src={user.image} />
+                                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 space-y-1">
+                                    <p className="font-semibold">{user.name}</p>
+                                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                                    <div className="flex items-center gap-2 pt-1">
+                                        <Badge variant={accountStatus === 'Locked' || accountStatus === 'Frozen' ? 'destructive' : 'default'}>{accountStatus}</Badge>
+                                        <Badge variant={user.kyc?.status === 'verified' ? 'default' : 'secondary'}>{user.kyc?.status || 'unverified'}</Badge>
+                                    </div>
+                                </div>
+                                <UserActionsDropdown user={user} />
+                            </CardContent>
+                        </Card>
+                     )
+                })
+            ) : (
+                 <div className="text-center py-10">No users match your search.</div>
+            )}
+        </div>
+    );
+    
+    const UserDesktopTable = ({ users }: { users: User[] }) => (
         <Table>
             <TableHeader>
                 <TableRow>
                     <TableHead>User</TableHead>
-                    <TableHead className="hidden md:table-cell">Role</TableHead>
-                    <TableHead className="hidden sm:table-cell">Account Status</TableHead>
-                    <TableHead className="hidden lg:table-cell">KYC</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Account Status</TableHead>
+                    <TableHead>KYC</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
@@ -226,15 +331,13 @@ export default function AdminUsersPage() {
                                         </Avatar>
                                         <div>
                                             <p className="font-medium">{user.name}</p>
-                                            <p className="text-xs text-muted-foreground md:hidden">{user.role}</p>
+                                            <p className="text-xs text-muted-foreground">{user.email}</p>
                                         </div>
                                     </div>
                                 </TableCell>
-                                <TableCell className="capitalize hidden md:table-cell">{user.role}</TableCell>
-                                <TableCell className="hidden sm:table-cell">
-                                    <Badge variant={
-                                        accountStatus === 'Locked' || accountStatus === 'Frozen' ? 'destructive' : 'default'
-                                    }>
+                                <TableCell className="capitalize">{user.role}</TableCell>
+                                <TableCell>
+                                    <Badge variant={accountStatus === 'Locked' || accountStatus === 'Frozen' ? 'destructive' : 'default'}>
                                         <div className='flex items-center gap-1'>
                                             {accountStatus === 'Locked' && <Lock className="h-3 w-3" />}
                                             {accountStatus === 'Frozen' && <UserX className="h-3 w-3" />}
@@ -242,7 +345,7 @@ export default function AdminUsersPage() {
                                         </div>
                                     </Badge>
                                 </TableCell>
-                                <TableCell className="hidden lg:table-cell">
+                                <TableCell>
                                     <Badge variant={
                                     user.kyc?.status === 'verified' ? 'default' :
                                     user.kyc?.status === 'pending' ? 'secondary' :
@@ -251,77 +354,8 @@ export default function AdminUsersPage() {
                                     {user.kyc?.status || 'unverified'}
                                     </Badge>
                                 </TableCell>
-                                <TableCell className="text-right space-x-1">
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" className="h-8 w-8 p-0">
-                                                <span className="sr-only">Open menu</span>
-                                                <MoreHorizontal className="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem asChild>
-                                                <Link href={`/seller/${user.id}`}>
-                                                    <Eye className="mr-2 h-4 w-4" />
-                                                    View Profile
-                                                </Link>
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            {user.kyc?.status === 'verified' ? (
-                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'rejected')}>
-                                                    <ShieldOff className="mr-2 h-4 w-4" />
-                                                    Revoke KYC
-                                                </DropdownMenuItem>
-                                            ) : (
-                                                <DropdownMenuItem onClick={() => handleKycAction(user.id, 'verified')} disabled={user.kyc?.status === 'verified'}>
-                                                    <ShieldCheck className="mr-2 h-4 w-4" />
-                                                    Grant KYC
-                                                </DropdownMenuItem>
-                                            )}
-                                            {user.status === 'frozen' ? (
-                                                <DropdownMenuItem onClick={() => handleFreezeAction(user.id, 'active')}>
-                                                    <Unlock className="mr-2 h-4 w-4" />
-                                                    Unfreeze Account
-                                                </DropdownMenuItem>
-                                            ) : (
-                                                <DropdownMenuItem onClick={() => handleFreezeAction(user.id, 'frozen')}>
-                                                    <UserX className="mr-2 h-4 w-4" />
-                                                    Freeze Account
-                                                </DropdownMenuItem>
-                                            )}
-                                            <DropdownMenuSeparator />
-                                             <AlertDialog>
-                                                <AlertDialogTrigger asChild>
-                                                    <DropdownMenuItem
-                                                        className="text-destructive"
-                                                        onSelect={(e) => e.preventDefault()}
-                                                    >
-                                                        <Trash2 className="mr-2 h-4 w-4" />
-                                                        Delete User
-                                                    </DropdownMenuItem>
-                                                </AlertDialogTrigger>
-                                                <AlertDialogContent>
-                                                    <AlertDialogHeader>
-                                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>
-                                                            This action cannot be undone. This will permanently delete the user account for
-                                                            <span className="font-semibold"> {user.name}</span> and remove their data from our servers.
-                                                        </AlertDialogDescription>
-                                                    </AlertDialogHeader>
-                                                    <AlertDialogFooter>
-                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction
-                                                            className="bg-destructive hover:bg-destructive/90"
-                                                            onClick={() => handleDeleteUser(user.id)}
-                                                        >
-                                                            Yes, delete user
-                                                        </AlertDialogAction>
-                                                    </AlertDialogFooter>
-                                                </AlertDialogContent>
-                                            </AlertDialog>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                                <TableCell className="text-right">
+                                    <UserActionsDropdown user={user} />
                                 </TableCell>
                             </TableRow>
                         )
@@ -424,6 +458,9 @@ export default function AdminUsersPage() {
                 </div>
                 <TabsContent value="all" className="mt-0">
                     <UserTable users={filteredUsers} />
+                    <div className="hidden md:block">
+                        <UserDesktopTable users={filteredUsers} />
+                    </div>
                 </TabsContent>
                 <TabsContent value="pending_kyc" className="mt-0 p-4 md:p-0">
                     <div className="space-y-4">

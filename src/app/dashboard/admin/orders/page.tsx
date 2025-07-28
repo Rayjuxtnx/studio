@@ -65,71 +65,101 @@ export default function AdminOrdersPage() {
         order.buyerName.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const OrdersTable = ({ orders }: { orders: Order[] }) => (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Order</TableHead>
-                    <TableHead className="hidden sm:table-cell">Date</TableHead>
-                    <TableHead className="hidden md:table-cell">Amount</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {orders.length > 0 ? (
-                    orders.map((order) => (
-                        <TableRow key={order.id}>
-                            <TableCell>
-                                <div className="font-medium font-mono">{order.id}</div>
-                                <div className="text-sm text-muted-foreground">{order.buyerName}</div>
-                            </TableCell>
-                            <TableCell className="hidden sm:table-cell">{new Date(order.date).toLocaleDateString()}</TableCell>
-                            <TableCell className="hidden md:table-cell">KES {order.subtotal.toLocaleString()}</TableCell>
-                            <TableCell>
-                                <Badge variant={statusVariantMap[order.status] || 'default'}>{order.status}</Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                               <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" className="h-8 w-8 p-0">
-                                            <span className="sr-only">Open menu</span>
-                                            <MoreHorizontal className="h-4 w-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                        <DropdownMenuItem disabled>
-                                            <Eye className="mr-2 h-4 w-4" /> View Details
-                                        </DropdownMenuItem>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuSub>
-                                            <DropdownMenuSubTrigger>
-                                                <PackageCheck className="mr-2 h-4 w-4" />
-                                                Update Status
-                                            </DropdownMenuSubTrigger>
-                                            <DropdownMenuSubContent>
-                                                <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Pending')}>Pending</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Shipped')}>Shipped</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Completed')}>Completed</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Cancelled')}>Cancelled</DropdownMenuItem>
-                                            </DropdownMenuSubContent>
-                                        </DropdownMenuSub>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
+    const OrderActionsDropdown = ({ order }: { order: Order }) => (
+         <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem disabled>
+                    <Eye className="mr-2 h-4 w-4" /> View Details
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <PackageCheck className="mr-2 h-4 w-4" />
+                        Update Status
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Pending')}>Pending</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Shipped')}>Shipped</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Completed')}>Completed</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Cancelled')}>Cancelled</DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                </DropdownMenuSub>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
+    const OrdersTable = ({ orders, isMobile = false }: { orders: Order[], isMobile?: boolean }) => {
+        if (isMobile) {
+            return (
+                <div className="space-y-4">
+                    {orders.length > 0 ? (
+                        orders.map((order) => (
+                            <Card key={order.id}>
+                                <CardContent className="p-4 flex items-center justify-between">
+                                    <div className="flex-1 space-y-1">
+                                        <p className="font-semibold font-mono">{order.id}</p>
+                                        <p className="text-sm text-muted-foreground">{order.buyerName}</p>
+                                        <p className="text-xs text-muted-foreground">KES {order.subtotal.toLocaleString()}</p>
+                                        <Badge variant={statusVariantMap[order.status] || 'default'}>{order.status}</Badge>
+                                    </div>
+                                    <OrderActionsDropdown order={order} />
+                                </CardContent>
+                            </Card>
+                        ))
+                    ) : (
+                        <div className="text-center py-10">No orders match your search.</div>
+                    )}
+                </div>
+            );
+        }
+
+        return (
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Order</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Amount</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {orders.length > 0 ? (
+                        orders.map((order) => (
+                            <TableRow key={order.id}>
+                                <TableCell>
+                                    <div className="font-medium font-mono">{order.id}</div>
+                                    <div className="text-sm text-muted-foreground">{order.buyerName}</div>
+                                </TableCell>
+                                <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
+                                <TableCell>KES {order.subtotal.toLocaleString()}</TableCell>
+                                <TableCell>
+                                    <Badge variant={statusVariantMap[order.status] || 'default'}>{order.status}</Badge>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                   <OrderActionsDropdown order={order} />
+                                </TableCell>
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                            <TableCell colSpan={6} className="h-24 text-center">
+                                No orders match your search.
                             </TableCell>
                         </TableRow>
-                    ))
-                ) : (
-                    <TableRow>
-                        <TableCell colSpan={6} className="h-24 text-center">
-                            No orders match your search.
-                        </TableCell>
-                    </TableRow>
-                )}
-            </TableBody>
-        </Table>
-    );
+                    )}
+                </TableBody>
+            </Table>
+        );
+    };
 
   return (
     <div className="space-y-6">
@@ -163,16 +193,20 @@ export default function AdminOrdersPage() {
                     </div>
                 </div>
                 <TabsContent value="all" className="mt-0">
-                    <OrdersTable orders={filteredOrders} />
+                    <div className="md:hidden p-4"><OrdersTable orders={filteredOrders} isMobile /></div>
+                    <div className="hidden md:block"><OrdersTable orders={filteredOrders} /></div>
                 </TabsContent>
                 <TabsContent value="pending" className="mt-0">
-                    <OrdersTable orders={filteredOrders.filter(o => o.status === 'Pending')} />
+                    <div className="md:hidden p-4"><OrdersTable orders={filteredOrders.filter(o => o.status === 'Pending')} isMobile /></div>
+                    <div className="hidden md:block"><OrdersTable orders={filteredOrders.filter(o => o.status === 'Pending')} /></div>
                 </TabsContent>
                 <TabsContent value="shipped" className="mt-0">
-                    <OrdersTable orders={filteredOrders.filter(o => o.status === 'Shipped')} />
+                     <div className="md:hidden p-4"><OrdersTable orders={filteredOrders.filter(o => o.status === 'Shipped')} isMobile /></div>
+                    <div className="hidden md:block"><OrdersTable orders={filteredOrders.filter(o => o.status === 'Shipped')} /></div>
                 </TabsContent>
                 <TabsContent value="completed" className="mt-0">
-                     <OrdersTable orders={filteredOrders.filter(o => o.status === 'Completed')} />
+                    <div className="md:hidden p-4"><OrdersTable orders={filteredOrders.filter(o => o.status === 'Completed')} isMobile /></div>
+                     <div className="hidden md:block"><OrdersTable orders={filteredOrders.filter(o => o.status === 'Completed')} /></div>
                 </TabsContent>
             </Tabs>
         </CardContent>
