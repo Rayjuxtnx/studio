@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -354,6 +355,14 @@ export default function Home() {
         toast({ title: "Shared!", description: "This post has been shared." });
     };
 
+    const contentAreaClass = isAnnouncement
+        ? "p-4 md:p-6" // More padding for announcements
+        : "p-4 pt-0";
+
+    const titleClass = isAnnouncement
+        ? "font-bold text-xl md:text-2xl mb-2" // Bigger title for announcements
+        : "font-semibold text-lg mb-2";
+
     return (
         <Card className="w-full overflow-hidden flex flex-col transition-all group">
             <CardHeader className="p-4">
@@ -385,9 +394,9 @@ export default function Home() {
                     </Link>
                 </div>
             </CardHeader>
-            <CardContent className="p-4 pt-0">
-            <p className="font-semibold text-lg mb-2">{item.name}</p>
-            <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
+            <CardContent className={contentAreaClass}>
+                <p className={titleClass}>{item.name}</p>
+                <p className="text-sm text-muted-foreground line-clamp-3">{item.description}</p>
             </CardContent>
             <div className="aspect-video bg-muted relative">
                  <Link href={isAnnouncement && item.videoUrl ? item.videoUrl : `/products/${item.id}`} className="block w-full h-full" target={isAnnouncement && item.videoUrl ? '_blank' : '_self'}>
