@@ -2,8 +2,8 @@
 'use client';
 
 import * as React from 'react';
-import type { Product, User } from '@/lib/types';
-import { createClient } from '@/lib/supabase/client';
+import type { Product } from '@/lib/types';
+import { getProducts, addProduct as addProductAction } from '@/app/actions/product-actions';
 
 type ProductsState = {
   products: Product[];
@@ -14,38 +14,19 @@ const ProductsContext = React.createContext<ProductsState | undefined>(undefined
 
 export const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
   const [products, setProducts] = React.useState<Product[]>([]);
-  const supabase = createClient();
 
   React.useEffect(() => {
     const fetchProducts = async () => {
-        const { data, error } = await supabase.from('products').select('*');
-        if (data) {
-            setProducts(data as Product[]);
-        }
-        if (error) {
-            console.error("Error fetching products:", error);
-        }
+      const serverProducts = await getProducts();
+      setProducts(serverProducts);
     };
     fetchProducts();
-  }, [supabase]);
+  }, []);
 
   const addProduct = async (productData: Omit<Product, 'id' | 'createdAt'>) => {
-    const newProduct = {
-      ...productData,
-      id: `prod_${Date.now()}`,
-      createdAt: new Date().toISOString(),
-    };
-
-    const { data, error } = await supabase
-        .from('products')
-        .insert([newProduct])
-        .select();
-
-    if (data) {
-      setProducts((currentProducts) => [data[0], ...currentProducts]);
-    }
-    if (error) {
-        console.error("Error adding product:", error);
+    const newProduct = await addProductAction(productData);
+    if (newProduct) {
+      setProducts((currentProducts) => [newProduct, ...currentProducts]);
     }
   };
 
