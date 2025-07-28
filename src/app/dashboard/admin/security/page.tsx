@@ -11,9 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { mockBlockedIPs, mockLogs } from '@/lib/placeholder-data';
 
-const mockLogs: any[] = [];
-const mockBlockedIPs: any[] = [];
 
 export default function AdminSecurityPage() {
     const { toast } = useToast();

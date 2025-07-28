@@ -11,41 +11,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
+import { mockDiscoverAlliances, mockUserAlliances } from '@/lib/placeholder-data';
 
-// Mock data - in a real app, this would come from a database
-const mockUserAlliances = [
-  {
-    id: 'alliance_1',
-    name: 'Nairobi Art Collective',
-    image: 'https://placehold.co/100x100.png',
-    members: 12,
-    role: 'Founder',
-  },
-  {
-    id: 'alliance_2',
-    name: 'East African Leather Artisans',
-    image: 'https://placehold.co/100x100.png',
-    members: 25,
-    role: 'Contributor',
-  },
-];
-
-const mockDiscoverAlliances = [
-    {
-        id: 'alliance_3',
-        name: 'Ghanaian Weavers Guild',
-        image: 'https://placehold.co/100x100.png',
-        members: 42,
-        description: 'Preserving and promoting the art of Kente weaving.'
-    },
-    {
-        id: 'alliance_4',
-        name: 'Lagos Tech Innovators',
-        image: 'https://placehold.co/100x100.png',
-        members: 8,
-        description: 'A network of software developers and designers available for freelance projects.'
-    }
-];
 
 const roleIconMap: { [key: string]: React.ElementType } = {
   Founder: Crown,

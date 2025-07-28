@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { freelancers } from '@/lib/placeholder-data';
 
 type Job = {
     title: string;
@@ -19,33 +20,6 @@ type Job = {
     description: string;
     skills: string[];
 };
-
-const freelancers = [
-    {
-        name: 'Chioma Okoro',
-        title: 'Full-Stack Developer',
-        location: 'Lagos, Nigeria',
-        image: 'https://placehold.co/100x100.png',
-        'data-ai-hint': 'woman portrait tech',
-        rating: '4.9',
-    },
-    {
-        name: 'Kwame Mensah',
-        title: 'Product Photographer',
-        location: 'Nairobi, Kenya',
-        image: 'https://placehold.co/100x100.png',
-        'data-ai-hint': 'man portrait creative',
-        rating: '5.0',
-    },
-    {
-        name: 'Fatima Al-Sayed',
-        title: 'Arabic-English Translator',
-        location: 'Cairo, Egypt',
-        image: 'https://placehold.co/100x100.png',
-        'data-ai-hint': 'woman portrait professional',
-        rating: '4.8',
-    },
-];
 
 
 export default function JobsPage() {

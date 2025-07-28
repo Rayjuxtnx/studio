@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Calendar, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
+import { mockBookings } from '@/lib/placeholder-data';
 
-const mockBookings: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Upcoming: 'default',

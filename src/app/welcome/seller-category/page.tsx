@@ -12,18 +12,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Building2, Car, Home, Landmark, Package, Wrench, HandCoins, Truck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { sellerCategories } from '@/lib/placeholder-data';
 
 
-const sellerCategories = [
-    { value: 'Product Vendor', label: 'Product Vendor', description: 'Physical/digital goods', icon: Package, example: 'Electronics, clothes, art' },
-    { value: 'Real Estate Agent', label: 'Real Estate Agent', description: 'Property sales or rentals', icon: Building2, example: 'House listings, Airbnb hosts' },
-    { value: 'Auto Dealer/Rental', label: 'Auto Dealer/Rental', description: 'Car sales or rentals', icon: Car, example: 'Car yard, private car owners' },
-    { value: 'Service Provider', label: 'Service Provider', description: 'Skill-based work', icon: Wrench, example: 'Barber, tutor, repair experts' },
-    { value: 'Financial Provider', label: 'Financial Provider', description: 'Lending/credit-based services', icon: HandCoins, example: 'Shylocks, lenders, BNPL' },
-    { value: 'Logistic Agent', label: 'Logistic Agent', description: 'Delivery or transportation', icon: Truck, example: 'Bike riders, cargo movers' },
-    { value: 'Hospitality Provider', label: 'Hospitality Provider', description: 'Hotels, guest houses, hostels', icon: Home, example: 'Lodges, resorts' },
-    { value: 'Construction/Repair', label: 'Construction/Repair', description: 'Home improvements', icon: Landmark, example: 'Plumbers, masons, electricians' },
-];
 
 export default function SellerCategoryPage() {
     const { user, updateUser } = useAuth();

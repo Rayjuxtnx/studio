@@ -10,9 +10,8 @@ import { Card } from '@/components/ui/card';
 import { MessageSquare, Paperclip, Send, Search, User, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { mockConversations } from '@/lib/placeholder-data';
 
-const mockConversations: any[] = [];
-const mockMessages: any = {};
 
 export default function ShylockMessagesPage() {
     const [selectedConversation, setSelectedConversation] = React.useState<any>(null);

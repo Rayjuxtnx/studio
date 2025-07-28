@@ -5,21 +5,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Undo2, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
+import { mockReturns } from '@/lib/placeholder-data';
 
-const mockReturns = [
-  // This array is intentionally empty to reflect a new user's dashboard.
-  // Example structure:
-  /*
-  {
-    id: 'RET-001',
-    orderId: 'ORD-001',
-    date: '2024-07-20',
-    item: 'Handwoven Kente Scarf',
-    amount: 3500,
-    status: 'Refunded',
-  },
-  */
-];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Pending: 'outline',

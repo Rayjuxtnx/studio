@@ -2,19 +2,10 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { serviceCategories } from '@/lib/placeholder-data';
 import { Search, Hammer, HeartPulse, Briefcase, Brush, Car, GraduationCap, Utensils, Music } from 'lucide-react';
 import Link from 'next/link';
 
-const serviceCategories = [
-  { name: 'Home & Repair', icon: Hammer, description: 'Plumbers, electricians, cleaners & more.' },
-  { name: 'Wellness & Beauty', icon: HeartPulse, description: 'Salons, spas, fitness trainers, therapists.' },
-  { name: 'Professional', icon: Briefcase, description: 'Lawyers, accountants, consultants.' },
-  { name: 'Creative', icon: Brush, description: 'Designers, writers, photographers.' },
-  { name: 'Transport', icon: Car, description: 'Taxi services, movers, delivery.' },
-  { name: 'Education', icon: GraduationCap, description: 'Tutors, instructors, language lessons.' },
-  { name: 'Events', icon: Music, description: 'DJs, planners, photographers, catering.' },
-  { name: 'Catering', icon: Utensils, description: 'Personal chefs, event catering.' },
-];
 
 export default function ServicesPage() {
   return (

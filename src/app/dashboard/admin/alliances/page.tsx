@@ -26,8 +26,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { mockAlliances } from '@/lib/placeholder-data';
 
-const mockAlliances: any[] = [];
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {
   'Active': 'default',

@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { mockRepayments } from '@/lib/placeholder-data';
 
-const mockRepayments: any[] = [];
 
 export default function RepaymentTrackingPage() {
   return (

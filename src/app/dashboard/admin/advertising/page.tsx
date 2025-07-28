@@ -25,49 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useProducts } from '@/hooks/use-products';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-
-// Mock data, as we don't have a backend for ads yet.
-const mockCampaigns = [
-    { 
-        id: 'ad_1', 
-        productId: 'prod_1', 
-        productName: 'Handwoven Kente Scarf',
-        productImage: 'https://placehold.co/400x400.png',
-        sellerId: 'user_1',
-        sellerName: 'Adjoa Creations',
-        sellerImage: 'https://placehold.co/100x100.png',
-        tier: 'Gold',
-        status: 'Active',
-        views: 12500,
-        clicks: 450,
-    },
-    { 
-        id: 'ad_2', 
-        productId: 'prod_2', 
-        productName: 'Organic Yirgacheffe Coffee Beans',
-        productImage: 'https://placehold.co/400x400.png',
-        sellerId: 'user_2',
-        sellerName: 'Yirgacheffe Gold',
-        sellerImage: 'https://placehold.co/100x100.png',
-        tier: 'Silver',
-        status: 'Pending',
-        views: 0,
-        clicks: 0,
-    },
-    { 
-        id: 'ad_3', 
-        productId: 'prod_3', 
-        productName: 'Recycled Glass Beads Necklace',
-        productImage: 'https://placehold.co/400x400.png',
-        sellerId: 'user_3',
-        sellerName: 'Krobo Beads Co.',
-        sellerImage: 'https://placehold.co/100x100.png',
-        tier: 'Bronze',
-        status: 'Rejected',
-        views: 0,
-        clicks: 0,
-    }
-];
+import { mockCampaigns } from '@/lib/placeholder-data';
 
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' } = {

@@ -4,9 +4,8 @@ import { Bar, BarChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Toolt
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { AreaChart as AreaChartIcon } from 'lucide-react';
+import { monthlySpending, categorySpending } from '@/lib/placeholder-data';
 
-const monthlySpending: any[] = []; // Empty data for new users
-const categorySpending: any[] = []; // Empty data for new users
 
 const chartConfig = {
   spending: {

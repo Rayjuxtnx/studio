@@ -32,6 +32,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { mockNotificationsData } from '@/lib/placeholder-data';
 
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'outline' } = {
@@ -55,8 +56,6 @@ const orderStatusVariantMap: { [key: string]: 'default' | 'secondary' | 'destruc
   Completed: 'default',
   Cancelled: 'destructive',
 };
-
-const mockNotificationsData: any[] = [];
 
 function SubscriptionStatusCard() {
     const { user } = useAuth();

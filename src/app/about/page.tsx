@@ -1,18 +1,9 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { teamMembers, values } from "@/lib/placeholder-data";
 import { Building, Globe, Heart, Users } from "lucide-react";
 
-const teamMembers = [
-    { name: 'Philip Otirno Onyango', role: 'Founder and Developer', image: 'https://placehold.co/100x100.png', 'data-ai-hint': 'man portrait tech' },
-]
-
-const values = [
-    { icon: Users, title: 'Empowerment', description: 'Providing tools and opportunities for individuals and businesses to thrive in the digital economy.' },
-    { icon: Globe, title: 'Unity', description: 'Connecting the continent by breaking down digital and physical barriers to trade and collaboration.' },
-    { icon: Heart, title: 'Trust', description: 'Building a secure and reliable platform where every transaction is handled with integrity and care.' },
-    { icon: Building, title: 'Innovation', description: 'Continuously developing new solutions to meet the unique challenges and opportunities of the African market.' },
-]
 
 export default function AboutPage() {
     return (

@@ -1,34 +1,9 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { jobOpenings } from "@/lib/placeholder-data";
 import { Briefcase, MapPin, Clock } from "lucide-react";
 
-const jobOpenings = [
-    {
-        title: 'Senior Frontend Engineer',
-        location: 'Nairobi, Kenya (Remote)',
-        type: 'Full-time',
-        department: 'Engineering',
-    },
-    {
-        title: 'Head of Product',
-        location: 'Lagos, Nigeria',
-        type: 'Full-time',
-        department: 'Product',
-    },
-    {
-        title: 'Platform Operations Manager',
-        location: 'Accra, Ghana',
-        type: 'Full-time',
-        department: 'Operations',
-    },
-    {
-        title: 'Community Manager (Francophone Africa)',
-        location: 'Dakar, Senegal',
-        type: 'Contract',
-        department: 'Marketing',
-    }
-];
 
 export default function CareersPage() {
     return (
