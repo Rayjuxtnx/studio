@@ -21,30 +21,6 @@ type AuthState = {
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
 
-const getUsersFromStorage = (): User[] => {
-    if (typeof window === 'undefined') return [];
-    try {
-        const users = localStorage.getItem('users');
-        return users ? JSON.parse(users) : [];
-    } catch (error) {
-        return [];
-    }
-}
-
-const setUsersInStorage = (users: User[]) => {
-    if (typeof window === 'undefined') return;
-    try {
-        localStorage.setItem('users', JSON.stringify(users));
-        // Dispatch a storage event to notify other tabs AND the current tab's listeners
-        window.dispatchEvent(new StorageEvent('storage', {
-            key: 'users',
-            newValue: JSON.stringify(users),
-        }));
-    } catch (error) {
-        console.warn('Error writing users to localStorage', error);
-    }
-}
-
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
   const [user, setUser] = React.useState<User | null>(null);
@@ -72,8 +48,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
             if (profileError || !userProfile) {
                 console.error('Error fetching user profile or profile not found:', profileError);
-                // This case can happen if the user exists in auth but not in public.users.
-                // We should probably log them out to force a clean state.
                 await supabase.auth.signOut();
                 setIsLoggedIn(false);
                 setUser(null);
@@ -119,7 +93,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const loginWithPasskey = (passkey: string) => {
     if (passkey === "245224") {
-        // This is a mock admin login and doesn't represent a real Supabase user
         const adminUser: User = {
             id: 'admin_session',
             name: 'Admin',
@@ -160,17 +133,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        if (signUpData.user) {
-            // The trigger in the database will automatically create the public.users record.
-            // We just need to check if the user needs to go through the welcome flow.
-            if (signUpData.user.user_metadata.role === 'seller') {
-                router.push('/welcome/seller-category');
-            } else {
-                router.push('/welcome/profile');
-            }
-        } else {
-            toast({ title: 'Sign Up Incomplete', description: 'Please check your email to verify your account.', duration: 10000 });
-        }
+        // After a successful signup, Supabase sends a confirmation email.
+        // The user is NOT logged in yet.
+        // We should inform them and redirect them to the login page.
+        toast({ 
+            title: 'Account Created!', 
+            description: 'Please check your email for a confirmation link to activate your account.',
+            duration: 10000 // Make toast last longer
+        });
+        router.push('/login');
+
 
     } else {
         // --- Standard Login Flow ---
@@ -180,12 +152,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
 
         const { data: { user: authUser, session }, error } = await supabase.auth.signInWithPassword({
-            email: userData.identifier, // Supabase signIn requires email, but we handle ID lookup on our end if needed.
+            email: userData.identifier, 
             password: userData.password,
         });
 
         if (error) {
-            toast({ title: 'Login Failed', description: error.message, variant: 'destructive' });
+            // Check for "Email not confirmed" error specifically
+            if (error.message.includes("Email not confirmed")) {
+                 toast({ 
+                    title: 'Email Not Confirmed', 
+                    description: 'Please check your inbox for the confirmation link we sent you.', 
+                    variant: 'destructive',
+                    duration: 10000 
+                });
+            } else {
+                toast({ title: 'Login Failed', description: error.message, variant: 'destructive' });
+            }
             return;
         }
 
@@ -208,7 +190,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 await supabase.auth.signOut(); // Sign out after redirecting
                 return;
             }
-            performLogin(userProfile as User);
+            
+            const { from_welcome_flow } = router.query || {};
+            if (from_welcome_flow) {
+                router.push('/dashboard');
+            } else if (userProfile.role === 'seller' && !userProfile.sellerCategory) {
+                 router.push('/welcome/seller-category');
+            } else if (!userProfile.bio && !userProfile.businessName && !userProfile.image) {
+                router.push('/welcome/profile');
+            } else {
+                performLogin(userProfile as User);
+            }
         }
     }
   };
@@ -262,9 +254,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(updatedUser as User);
         toast({ title: isFollowing ? "Unfollowed" : "Followed!", description: `Your follow status has been updated.`});
     }
-
-    // Note: Updating the target user's follower count would ideally be a database function for atomicity.
-    // For now, this client-side update works for the prototype.
   };
 
   const value = { isLoggedIn, login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };

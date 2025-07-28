@@ -92,11 +92,11 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="identifier" className="text-white/90">Email or National ID</Label>
+              <Label htmlFor="identifier" className="text-white/90">Email</Label>
               <Input 
                 id="identifier" 
-                type="text" 
-                placeholder="Email or National ID" 
+                type="email" 
+                placeholder="Email address" 
                 required 
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
