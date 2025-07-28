@@ -89,19 +89,9 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, isLoggedIn, logout } = useAuth();
   const { startLoading } = useLoading();
-  const [isCheckingAuth, setIsCheckingAuth] = React.useState(true);
   const isMobile = useIsMobile();
-
-  React.useEffect(() => {
-    const authStatus = typeof window !== 'undefined' ? localStorage.getItem('isLoggedIn') : null;
-    if (authStatus !== 'true') {
-      router.replace('/login');
-    } else {
-      setIsCheckingAuth(false);
-    }
-  }, [router, user]);
 
   const handleNavigate = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
@@ -162,7 +152,7 @@ export default function DashboardLayout({
     
   const isAdmin = user?.role === 'admin';
 
-  if (isCheckingAuth || !user) {
+  if (!isLoggedIn) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="w-full max-w-md p-8 space-y-4">

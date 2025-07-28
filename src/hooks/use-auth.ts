@@ -83,12 +83,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (_event === 'SIGNED_OUT') {
             setIsLoggedIn(false);
             setUser(null);
+            router.push('/login');
         }
     });
     return () => {
       authListener?.subscription.unsubscribe();
     };
-  }, [checkUser, supabase]);
+  }, [checkUser, supabase, router]);
   
   const performRedirect = (userToRedirect: User) => {
      if (userToRedirect.role === 'admin') {
@@ -188,14 +189,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (session) {
             // The onAuthStateChange listener will handle the rest
-            router.push('/dashboard');
+            const { data: userProfile } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', session.user.id)
+                .single();
+            if (userProfile) {
+                performRedirect(userProfile as User);
+            } else {
+                 router.push('/dashboard');
+            }
         }
     }
   };
 
   const logout = async () => {
     await supabase.auth.signOut();
-    router.push('/login');
   };
   
   const updateUser = async (newUserData: Partial<User>) => {
