@@ -2,7 +2,7 @@
 // In a production environment, this data would be fetched from a database or API.
 
 import type { User, Product, Order, Report, Transaction, PublicRequest, Post, UserLoan, LendingPackage, LoanRequest, Notification } from '@/lib/types';
-import { Briefcase, Building, Clock, Globe, Heart, MapPin, Users, PackageCheck, XCircle, ShoppingCart } from 'lucide-react';
+import { Briefcase, Building, Clock, Globe, Heart, Users, PackageCheck, XCircle, ShoppingCart } from 'lucide-react';
 
 
 // --- src/app/about/page.tsx ---
@@ -235,18 +235,6 @@ export const freelancers = [
     },
 ];
 
-// --- src/app/services/page.tsx ---
-export const serviceCategories = [
-  { name: 'Home & Repair', icon: Hammer, description: 'Plumbers, electricians, cleaners & more.' },
-  { name: 'Wellness & Beauty', icon: HeartPulse, description: 'Salons, spas, fitness trainers, therapists.' },
-  { name: 'Professional', icon: Briefcase, description: 'Lawyers, accountants, consultants.' },
-  { name: 'Creative', icon: Brush, description: 'Designers, writers, photographers.' },
-  { name: 'Transport', icon: Car, description: 'Taxi services, movers, delivery.' },
-  { name: 'Education', icon: GraduationCap, description: 'Tutors, instructors, language lessons.' },
-  { name: 'Events', icon: Music, description: 'DJs, planners, photographers, catering.' },
-  { name: 'Catering', icon: Utensils, description: 'Personal chefs, event catering.' },
-];
-
 // --- src/app/dashboard/seller/page.tsx ---
 export const mockNotificationsData: Notification[] = [
     {
@@ -286,15 +274,3 @@ export const mockNotificationsData: Notification[] = [
 // --- /src/app/dashboard/spending/page.tsx ---
 export const monthlySpending: any[] = [];
 export const categorySpending: any[] = [];
-
-// --- src/app/welcome/seller-category/page.tsx ---
-export const sellerCategories = [
-    { value: 'Product Vendor', label: 'Product Vendor', description: 'Physical/digital goods', icon: Package, example: 'Electronics, clothes, art' },
-    { value: 'Real Estate Agent', label: 'Real Estate Agent', description: 'Property sales or rentals', icon: Building2, example: 'House listings, Airbnb hosts' },
-    { value: 'Auto Dealer/Rental', label: 'Auto Dealer/Rental', description: 'Car sales or rentals', icon: Car, example: 'Car yard, private car owners' },
-    { value: 'Service Provider', label: 'Service Provider', description: 'Skill-based work', icon: Wrench, example: 'Barber, tutor, repair experts' },
-    { value: 'Financial Provider', label: 'Financial Provider', description: 'Lending/credit-based services', icon: HandCoins, example: 'Shylocks, lenders, BNPL' },
-    { value: 'Logistic Agent', label: 'Logistic Agent', description: 'Delivery or transportation', icon: Truck, example: 'Bike riders, cargo movers' },
-    { value: 'Hospitality Provider', label: 'Hospitality Provider', description: 'Hotels, guest houses, hostels', icon: Home, example: 'Lodges, resorts' },
-    { value: 'Construction/Repair', label: 'Construction/Repair', description: 'Home improvements', icon: Landmark, example: 'Plumbers, masons, electricians' },
-];
