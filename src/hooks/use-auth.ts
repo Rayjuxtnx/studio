@@ -9,7 +9,15 @@ import { createClient } from '@/lib/supabase/client';
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string, location?: string }, isNewUser?: boolean) => void;
+  login: (userData: { 
+    identifier: string; 
+    password?: string; 
+    name?: string; 
+    role?: UserRole, 
+    email?: string, 
+    location?: string,
+    emailRedirectTo?: string,
+  }, isNewUser?: boolean) => void;
   loginWithPasskey: (passkey: string) => void;
   logout: () => void;
   user: User | null;
@@ -106,7 +114,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const login = async (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string, location?: string }, isNewUser: boolean = false) => {
+  const login = async (userData: { 
+    identifier: string; 
+    password?: string; 
+    name?: string; 
+    role?: UserRole, 
+    email?: string, 
+    location?: string,
+    emailRedirectTo?: string,
+  }, isNewUser: boolean = false) => {
     
     if (isNewUser) {
         if (!userData.email || !userData.password || !userData.name || !userData.role) {
@@ -123,7 +139,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     role: userData.role,
                     location: userData.location,
                 },
-                emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL,
+                emailRedirectTo: userData.emailRedirectTo || process.env.NEXT_PUBLIC_SITE_URL,
             }
         });
 

@@ -36,7 +36,16 @@ export default function SignUpPage() {
     e.preventDefault();
     const location = city && country ? `${city}, ${country}` : city || country;
     // Fix: Pass email as identifier and also as email for the signup data.
-    login({ identifier: email, email, password, name, role, location }, true);
+    login({ 
+      identifier: email, 
+      email, 
+      password, 
+      name, 
+      role, 
+      location, 
+      // Explicitly pass the site URL for email confirmation
+      emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL 
+    }, true);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
