@@ -5,7 +5,6 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import type { User, UserRole, Notification } from '@/lib/types';
-import { isAfter } from 'date-fns';
 import { createClient } from '@/lib/supabase/client';
 
 type AuthState = {
@@ -16,10 +15,12 @@ type AuthState = {
   user: User | null;
   updateUser: (newUserData: Partial<User>) => void;
   toggleFollow: (targetUserId: string) => void;
-  checkUser: () => void; // Expose checkUser
+  checkUser: () => void;
 };
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
+
+const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
@@ -30,14 +31,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const checkUser = React.useCallback(async () => {
     try {
-        const { data: { session }, error } = await supabase.auth.getSession();
-        
-        if (error) {
-            console.error('Error fetching session:', error);
-            setIsLoggedIn(false);
-            setUser(null);
-            return;
-        }
+        const { data: { session } } = await supabase.auth.getSession();
         
         if (session) {
             const { data: userProfile, error: profileError } = await supabase
@@ -47,13 +41,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 .single();
 
             if (profileError || !userProfile) {
-                console.error('Error fetching user profile or profile not found:', profileError);
+                if (profileError) console.error('Error fetching user profile:', profileError);
                 await supabase.auth.signOut();
                 setIsLoggedIn(false);
                 setUser(null);
             } else {
-                setUser(userProfile as User);
-                setIsLoggedIn(true);
+                if (userProfile.status === 'frozen') {
+                    setUser(userProfile as User);
+                    router.push('/account-frozen');
+                    await supabase.auth.signOut();
+                } else {
+                    setUser(userProfile as User);
+                    setIsLoggedIn(true);
+                }
             }
         } else {
             setIsLoggedIn(false);
@@ -64,32 +64,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsLoggedIn(false);
         setUser(null);
     }
-  }, [supabase]);
-
+  }, [supabase, router]);
 
   React.useEffect(() => {
     checkUser();
-    
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
         checkUser();
     });
-    
     return () => {
       authListener?.subscription.unsubscribe();
     };
-
   }, [checkUser, supabase]);
-
-  const performLogin = (userToLogin: User) => {
-    setUser(userToLogin);
-    setIsLoggedIn(true);
-    
-    if (userToLogin.role === 'admin') {
+  
+  const performRedirect = (userToRedirect: User) => {
+     if (userToRedirect.role === 'admin') {
          router.push('/dashboard/admin/overview');
+    } else if (userToRedirect.role === 'seller' && !userToRedirect.sellerCategory) {
+        router.push('/welcome/seller-category');
+    } else if (!userToRedirect.bio && !userToRedirect.businessName && !userToRedirect.image) {
+        router.push('/welcome/profile');
     } else {
         router.push('/dashboard');
     }
   };
+
 
   const loginWithPasskey = (passkey: string) => {
     if (passkey === "245224") {
@@ -124,7 +122,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     name: userData.name,
                     role: userData.role,
                     location: userData.location,
-                }
+                },
+                emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard`,
             }
         });
 
@@ -133,31 +132,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
-        // After a successful signup, Supabase sends a confirmation email.
-        // The user is NOT logged in yet.
-        // We should inform them and redirect them to the login page.
         toast({ 
             title: 'Account Created!', 
             description: 'Please check your email for a confirmation link to activate your account.',
-            duration: 10000 // Make toast last longer
+            duration: 10000
         });
         router.push('/login');
 
-
     } else {
-        // --- Standard Login Flow ---
         if (!userData.identifier || !userData.password) {
             toast({ title: 'Login Failed', description: 'Please provide both email/ID and password.', variant: 'destructive' });
             return;
         }
 
-        const { data: { user: authUser, session }, error } = await supabase.auth.signInWithPassword({
+        const { data: { session }, error } = await supabase.auth.signInWithPassword({
             email: userData.identifier, 
             password: userData.password,
         });
 
         if (error) {
-            // Check for "Email not confirmed" error specifically
             if (error.message.includes("Email not confirmed")) {
                  toast({ 
                     title: 'Email Not Confirmed', 
@@ -171,36 +164,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
 
-        if (session && authUser) {
-            const { data: userProfile, error: profileError } = await supabase
-                .from('users')
-                .select('*')
-                .eq('id', authUser.id)
-                .single();
-            
-            if (profileError || !userProfile) {
-                toast({ title: 'Login Failed', description: 'Could not find your user profile.', variant: 'destructive' });
-                await supabase.auth.signOut();
-                return;
-            }
-
-            if (userProfile.status === 'frozen') {
-                setUser(userProfile as User); // Set user to show correct info on frozen page
-                router.push('/account-frozen');
-                await supabase.auth.signOut(); // Sign out after redirecting
-                return;
-            }
-            
-            const { from_welcome_flow } = router.query || {};
-            if (from_welcome_flow) {
-                router.push('/dashboard');
-            } else if (userProfile.role === 'seller' && !userProfile.sellerCategory) {
-                 router.push('/welcome/seller-category');
-            } else if (!userProfile.bio && !userProfile.businessName && !userProfile.image) {
-                router.push('/welcome/profile');
-            } else {
-                performLogin(userProfile as User);
-            }
+        if (session) {
+            // Give the trigger a moment to run
+            await delay(1000); 
+            await checkUser();
+            router.push('/dashboard');
         }
     }
   };
