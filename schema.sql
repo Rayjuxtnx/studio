@@ -1,209 +1,231 @@
--- Create custom types
-create type "user_role" as enum ('buyer', 'seller', 'affiliate', 'shylock', 'admin');
-create type "user_status" as enum ('active', 'frozen');
-create type "kyc_status" as enum ('unverified', 'pending', 'verified', 'rejected');
-create type "order_status" as enum ('Pending', 'Shipped', 'Completed', 'Cancelled');
-create type "payment_method" as enum ('card', 'mobile_money', 'loan', 'virtual');
-create type "seller_category" as enum ('Product Vendor', 'Real Estate Agent', 'Auto Dealer/Rental', 'Service Provider', 'Financial Provider', 'Logistic Agent', 'Hospitality Provider', 'Construction/Repair');
-create type "loan_status" as enum ('unpaid', 'paid');
-create type "loan_request_status" as enum ('pending', 'approved', 'rejected');
-create type "report_status" as enum ('Pending', 'Resolved');
-create type "report_type" as enum ('User', 'Product', 'Order', 'Message');
-create type "request_category" as enum ('Product', 'Service', 'Accommodation');
-create type "notification_type" as enum ('like', 'comment', 'order', 'system');
-
-
--- Create users table (managed by Supabase Auth, but we define the public part)
-create table "users" (
-    "id" uuid not null references auth.users on delete cascade,
-    "name" text not null,
-    "email" text not null,
-    "role" user_role not null default 'buyer',
-    "status" user_status not null default 'active',
-    "image" text,
-    "profileBanner" text,
-    "bio" text,
-    "businessName" text,
-    "location" text,
-    "contactEmail" text,
-    "website" text,
-    "businessCatalog" jsonb,
-    "mobileNumber" text,
-    "walletBalance" numeric,
-    "virtualAccountNumber" text,
-    "language" text,
-    "currency" text,
-    "createdAt" timestamp with time zone not null default now(),
-    "card" jsonb,
-    "sellerPayout" jsonb,
-    "kyc" jsonb,
-    "subscriptionEndDate" timestamp with time zone,
-    "adSubscriptionEndDate" timestamp with time zone,
-    "loginAttempts" smallint,
-    "accountLockedUntil" timestamp with time zone,
-    "lastIpAddress" text,
-    "followedCategories" text[],
-    "following" text[],
-    "followers" text[],
-    "posts" jsonb,
-    "lendingPackages" jsonb,
-    "loans" jsonb,
-    "notifications" jsonb,
-    primary key (id)
-);
-
--- Enable RLS for users table
-alter table "users" enable row level security;
-
--- Policies for users table
-create policy "Users are visible to everyone." on users for select using (true);
-create policy "Users can update their own profile." on users for update with check (auth.uid() = id);
-
+-- Create users table
+create table if not exists
+  public.users (
+    id uuid not null,
+    created_at timestamptz not null default now(),
+    name text null,
+    email text null,
+    image text null,
+    role text null,
+    status text null,
+    "profileBanner" text null,
+    bio text null,
+    "businessName" text null,
+    location text null,
+    "contactEmail" text null,
+    website text null,
+    "businessCatalog" text[] null,
+    "mobileNumber" text null,
+    "walletBalance" numeric null,
+    "virtualAccountNumber" text null,
+    language text null,
+    currency text null,
+    card jsonb null,
+    "sellerPayout" jsonb null,
+    kyc jsonb null,
+    "subscriptionEndDate" timestamptz null,
+    "adSubscriptionEndDate" timestamptz null,
+    "loginAttempts" smallint null,
+    "accountLockedUntil" timestamptz null,
+    "lastIpAddress" text null,
+    "followedCategories" text[] null,
+    following text[] null,
+    followers text[] null,
+    posts jsonb null,
+    "lendingPackages" jsonb null,
+    loans jsonb null,
+    notifications jsonb null,
+    constraint users_pkey primary key (id),
+    constraint users_id_fkey foreign key (id) references auth.users (id) on delete cascade
+  ) tablespace pg_default;
 
 -- Create products table
-create table "products" (
-    "id" text not null primary key,
-    "name" text not null,
-    "description" text,
-    "price" numeric not null,
-    "image" text,
-    "category" text,
-    "data-ai-hint" text,
-    "negotiable" boolean default false,
-    "sellerId" uuid not null references users(id),
-    "sellerName" text,
-    "sellerImage" text,
-    "stock" integer,
-    "status" text,
-    "rating" real,
-    "reviewCount" integer,
-    "isFeatured" boolean default false,
-    "createdAt" timestamp with time zone default now(),
-    "videoUrl" text,
-    "isAd" boolean default false
-);
-
--- Enable RLS for products table
-alter table "products" enable row level security;
-
--- Policies for products table
-create policy "Products are visible to everyone." on products for select using (true);
-create policy "Sellers can manage their own products." on products for all using (auth.uid() = "sellerId");
-
+create table if not exists
+  public.products (
+    id text not null,
+    created_at timestamptz not null default now(),
+    name text null,
+    description text null,
+    price numeric null,
+    image text null,
+    category text null,
+    "data-ai-hint" text null,
+    negotiable boolean null,
+    "sellerId" text null,
+    "sellerName" text null,
+    "sellerImage" text null,
+    stock integer null,
+    status text null,
+    rating numeric null,
+    "reviewCount" integer null,
+    "isFeatured" boolean null,
+    "videoUrl" text null,
+    "isAd" boolean null,
+    constraint products_pkey primary key (id)
+  ) tablespace pg_default;
 
 -- Create orders table
-create table "orders" (
-    "id" text not null primary key,
-    "date" timestamp with time zone not null default now(),
-    "items" jsonb not null,
-    "subtotal" numeric not null,
-    "status" order_status not null default 'Pending',
-    "paymentMethod" payment_method not null default 'virtual',
-    "buyerId" uuid not null references users(id),
-    "buyerName" text
-);
-
--- Enable RLS for orders table
-alter table "orders" enable row level security;
-
--- Policies for orders table
-create policy "Users can see their own orders." on orders for select using (auth.uid() = "buyerId");
-create policy "Users can create orders." on orders for insert with check (auth.uid() = "buyerId");
-create policy "Sellers can view orders for their products." on orders for select using (
-    exists (
-        select 1
-        from jsonb_array_elements(items) as item
-        where (item->'product'->>'sellerId')::uuid = auth.uid()
-    )
-);
-
+create table if not exists
+  public.orders (
+    id text not null,
+    created_at timestamptz not null default now(),
+    date timestamptz null,
+    items jsonb null,
+    subtotal numeric null,
+    status text null,
+    "paymentMethod" text null,
+    "buyerId" text null,
+    "buyerName" text null,
+    constraint orders_pkey primary key (id)
+  ) tablespace pg_default;
 
 -- Create requests table
-create table "requests" (
-    "id" text not null primary key,
-    "requester" jsonb not null,
-    "title" text not null,
-    "description" text,
-    "category" request_category,
-    "location" text,
-    "budget" numeric,
-    "timeline" text,
-    "attachments" jsonb,
-    "createdAt" timestamp with time zone not null default now()
-);
-
--- Enable RLS for requests table
-alter table "requests" enable row level security;
-
--- Policies for requests table
-create policy "Requests are visible to everyone." on requests for select using (true);
-create policy "Authenticated users can create requests." on requests for insert with check (auth.role() = 'authenticated');
-
+create table if not exists
+  public.requests (
+    id text not null,
+    created_at timestamptz not null default now(),
+    requester jsonb null,
+    title text null,
+    description text null,
+    category text null,
+    location text null,
+    budget numeric null,
+    timeline text null,
+    attachments jsonb null,
+    constraint requests_pkey primary key (id)
+  ) tablespace pg_default;
 
 -- Create reports table
-create table "reports" (
-    "id" text not null primary key,
-    "type" report_type,
-    "reason" text not null,
-    "details" text,
-    "reporterId" uuid not null references users(id),
-    "reporterName" text,
-    "targetId" text not null,
-    "targetName" text,
-    "targetImage" text,
-    "date" timestamp with time zone not null default now(),
-    "status" report_status not null default 'Pending'
-);
-
--- Enable RLS for reports table
-alter table "reports" enable row level security;
-
--- Policies for reports table
-create policy "Authenticated users can create reports." on reports for insert with check (auth.role() = 'authenticated');
--- Note: Admin access to reports is typically handled by bypassing RLS using the service_role key on the server.
-
+create table if not exists
+  public.reports (
+    id text not null,
+    created_at timestamptz not null default now(),
+    type text null,
+    reason text null,
+    details text null,
+    "reporterId" text null,
+    "reporterName" text null,
+    "targetId" text null,
+    "targetName" text null,
+    "targetImage" text null,
+    date timestamptz null,
+    status text null,
+    reporter jsonb null,
+    "reportedUser" jsonb null,
+    "order" jsonb null,
+    constraint reports_pkey primary key (id)
+  ) tablespace pg_default;
 
 -- Create transactions table
-create table "transactions" (
-    "id" text not null primary key,
-    "userId" uuid not null references users(id),
-    "userName" text,
-    "amount" numeric not null,
-    "type" text,
-    "status" text,
-    "method" text,
-    "date" timestamp with time zone not null default now(),
-    "recipientId" uuid,
-    "recipientName" text
-);
-
--- Enable RLS for transactions table
-alter table "transactions" enable row level security;
-
--- Policies for transactions table
-create policy "Users can view their own transactions." on transactions for select using (auth.uid() = "userId" or auth.uid() = "recipientId");
-create policy "Users can create their own transactions." on transactions for insert with check (auth.uid() = "userId");
-
+create table if not exists
+  public.transactions (
+    id text not null,
+    created_at timestamptz not null default now(),
+    "userId" text null,
+    "userName" text null,
+    amount numeric null,
+    type text null,
+    status text null,
+    method text null,
+    date timestamptz null,
+    "recipientId" text null,
+    "recipientName" text null,
+    constraint transactions_pkey primary key (id)
+  ) tablespace pg_default;
 
 -- Create loan_requests table
-create table "loan_requests" (
-    "id" text not null primary key,
-    "borrowerId" uuid not null references users(id),
-    "borrowerName" text,
-    "borrowerImage" text,
-    "lenderId" uuid not null references users(id),
-    "packageId" text,
-    "packageName" text,
-    "requestedAmount" numeric not null,
-    "repaymentPeriodDays" integer not null,
-    "status" loan_request_status not null default 'pending',
-    "createdAt" timestamp with time zone not null default now()
-);
+create table if not exists
+  public.loan_requests (
+    id text not null,
+    created_at timestamptz not null default now(),
+    "borrowerId" text null,
+    "borrowerName" text null,
+    "borrowerImage" text null,
+    "lenderId" text null,
+    "packageId" text null,
+    "packageName" text null,
+    "requestedAmount" numeric null,
+    "repaymentPeriodDays" integer null,
+    status text null,
+    constraint loan_requests_pkey primary key (id)
+  ) tablespace pg_default;
 
--- Enable RLS for loan_requests table
-alter table "loan_requests" enable row level security;
+-- Create jobs table
+create table if not exists
+  public.jobs (
+    id uuid not null default gen_random_uuid (),
+    created_at timestamptz not null default now(),
+    title text null,
+    company text null,
+    location text null,
+    type text null,
+    description text null,
+    skills text[] null,
+    "posterId" text null,
+    constraint jobs_pkey primary key (id)
+  ) tablespace pg_default;
 
--- Policies for loan_requests table
-create policy "Users can view their own loan requests." on loan_requests for select using (auth.uid() = "borrowerId" or auth.uid() = "lenderId");
-create policy "Authenticated users can create loan requests." on loan_requests for insert with check (auth.uid() = "borrowerId");
-create policy "Lenders can update their loan requests." on loan_requests for update using (auth.uid() = "lenderId");
+--
+-- RLS (Row Level Security) POLICIES
+--
+
+-- USERS table
+-- 1. Enable RLS
+alter table public.users enable row level security;
+-- 2. Allow public read access
+create policy "Public users are viewable by everyone." on public.users for select using (true);
+-- 3. Allow users to update their own profile
+create policy "Users can update their own profile." on public.users for update using (auth.uid () = id) with check (auth.uid () = id);
+
+-- PRODUCTS table
+-- 1. Enable RLS
+alter table public.products enable row level security;
+-- 2. Allow public read access
+create policy "Products are viewable by everyone." on public.products for select using (true);
+-- 3. Allow authenticated users to insert
+create policy "Authenticated users can create products." on public.products for insert with check (auth.role () = 'authenticated');
+-- 4. Allow users to update their own products
+create policy "Users can update their own products." on public.products for update using (auth.uid()::text = "sellerId") with check (auth.uid()::text = "sellerId");
+
+-- ORDERS table
+-- 1. Enable RLS
+alter table public.orders enable row level security;
+-- 2. Allow users to see their own orders
+create policy "Users can view their own orders." on public.orders for select using (auth.uid()::text = "buyerId");
+-- 3. Allow authenticated users to create orders
+create policy "Authenticated users can create orders." on public.orders for insert with check (auth.role () = 'authenticated');
+
+-- REQUESTS table
+-- 1. Enable RLS
+alter table public.requests enable row level security;
+-- 2. Allow public read access
+create policy "Requests are viewable by everyone." on public.requests for select using (true);
+-- 3. Allow authenticated users to insert
+create policy "Authenticated users can create requests." on public.requests for insert with check (auth.role () = 'authenticated');
+
+-- All other tables will be managed by service_role key, so no RLS needed for them yet.
+
+--
+-- TRIGGER to sync auth.users with public.users
+--
+
+-- 1. Create the function
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  insert into public.users (id, email, name, role)
+  values (new.id, new.email, new.raw_user_meta_data->>'name', new.raw_user_meta_data->>'role');
+  return new;
+end;
+$$;
+
+-- 2. Create the trigger
+-- Drop the trigger if it already exists to avoid errors on re-run
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
