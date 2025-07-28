@@ -42,7 +42,7 @@ export default function SignUpPage() {
       name, 
       role, 
       location, 
-      emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL 
+      emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL
     }, true);
   };
 
