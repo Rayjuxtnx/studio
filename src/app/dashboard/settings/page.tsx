@@ -24,10 +24,11 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { FormDescription } from '@/components/ui/form';
-import { useIsMobile } from '@/hooks/use-is-mobile';
+import { useIsMobile } from '@/hooks/use-mobile';
 import Link from 'next/link';
 import type { UserRole } from '@/lib/types';
 import { currencies } from '@/lib/currencies';
+import { mvpLanguages } from '@/lib/languages';
 
 
 export default function SettingsPage() {
@@ -70,8 +71,8 @@ export default function SettingsPage() {
 
     const [catalogImages, setCatalogImages] = React.useState<string[]>([]);
     
-    const [language, setLanguage] = React.useState(user?.language || 'English');
-    const [currency, setCurrency] = React.useState(user?.currency || 'KES');
+    const [language, setLanguage] = React.useState('English');
+    const [currency, setCurrency] = React.useState('KES');
 
     const profileFileInputRef = React.useRef<HTMLInputElement>(null);
     const bannerFileInputRef = React.useRef<HTMLInputElement>(null);
@@ -84,18 +85,8 @@ export default function SettingsPage() {
     }
     
     React.useEffect(() => {
-        if(user) {
-            checkUser();
-        }
-    }, [user, checkUser]);
-
-    React.useEffect(() => {
         if (user) {
-            if (user.role === 'admin') {
-                router.replace('/dashboard/admin/settings');
-                return;
-            }
-
+            checkUser();
             setName(user.name);
             setBio(user.bio || '');
             setBusinessName(user.businessName || '');
@@ -108,7 +99,7 @@ export default function SettingsPage() {
             setCatalogImages(user.businessCatalog || []);
             setLanguage(user.language || 'English');
             setCurrency(user.currency || 'KES');
-            
+
             if (user.card?.number) {
                 setCardNumber(user.card.number);
                 setCardExpiry(user.card.expiry);
@@ -133,17 +124,18 @@ export default function SettingsPage() {
                 setBusinessLocation(user.kyc.businessLocation || '');
                 setBusinessDetails(user.kyc.businessDetails || '');
             }
-        }
-        try {
-            const savedInstructions = localStorage.getItem('deliveryInstructions');
-            if (savedInstructions) {
-                setInstructions(savedInstructions);
+             try {
+                const savedInstructions = localStorage.getItem('deliveryInstructions');
+                if (savedInstructions) {
+                    setInstructions(savedInstructions);
+                }
+            } catch (error) {
+                // Silently fail on localStorage access error
             }
-        } catch (error) {
-            // Silently fail on localStorage access error
+        } else {
+             router.replace('/login');
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [user, router, checkUser]);
     
     // --- HANDLER FUNCTIONS ---
     const handleProfileImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -501,7 +493,7 @@ export default function SettingsPage() {
                             <div className="flex items-start gap-6">
                                 <div className="relative">
                                     <Avatar className="h-24 w-24">
-                                        <AvatarImage src={imagePreview || ''} alt={user?.name} />
+                                        <AvatarImage src={imagePreview || ''} alt={name} />
                                         <AvatarFallback>
                                             <User className="h-12 w-12" />
                                         </AvatarFallback>
@@ -809,7 +801,7 @@ export default function SettingsPage() {
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
-                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24-.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
+                                            <svg role="img" viewBox="0 0 24 24" className="h-4 w-4 mr-2 fill-current"><path d="M7.418 16.46H4.63c-.3 0-.54.24-.54.54v.63c0 .3.24.54.54.54h2.443c.24 0 .433-.133.52-.327L9.63 4.84H7.38c-.3 0-.54.24-.54.54v10.54c0 .3.24.54.54.54h2.24l-1.9-10.197zM20.187 8.167c-.327-.9-.9-1.553-1.747-1.947-1.04-.48-2.227-.48-3.32-.48H12.9c-.3 0-.54.24-.54.54l.7 4.54c0 .3.24.54.54.54h.54c.3 0 .54-.24.54-.54l-.42-2.907c.867.047 1.527.32 1.947.88.42.56.513 1.347.28 2.227l-1.12 4.147c-.107.4-.4.653-.787.653h-.04l-2.426-.013c-.3 0-.54.24-.54.54v.633c0 .3.24.54.54.54h2.44c1.233 0 2.327-.68 2.76-1.84l1.12-4.147c.213-.8.14-1.68-.22-2.387zm-4.62-3.32h2.227c.3 0 .54-.24.54-.54V3.68c0-.3-.24-.54-.54-.54h-2.227c-.3 0-.54.24-.54.54v.627c0 .3.24.54.54.54z"></path></svg>
                                             PayPal
                                         </TabsTrigger>
                                         <TabsTrigger value="bank">
