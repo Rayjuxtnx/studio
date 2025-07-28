@@ -35,7 +35,6 @@ export default function SignUpPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const location = city && country ? `${city}, ${country}` : city || country;
-    // Fix: Pass email as identifier and also as email for the signup data.
     login({ 
       identifier: email, 
       email, 
