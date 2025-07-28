@@ -1,231 +1,230 @@
--- Create users table
-create table if not exists
-  public.users (
-    id uuid not null,
-    created_at timestamptz not null default now(),
-    name text null,
-    email text null,
-    image text null,
-    role text null,
-    status text null,
-    "profileBanner" text null,
-    bio text null,
-    "businessName" text null,
-    location text null,
-    "contactEmail" text null,
-    website text null,
-    "businessCatalog" text[] null,
-    "mobileNumber" text null,
-    "walletBalance" numeric null,
-    "virtualAccountNumber" text null,
-    language text null,
-    currency text null,
-    card jsonb null,
-    "sellerPayout" jsonb null,
-    kyc jsonb null,
-    "subscriptionEndDate" timestamptz null,
-    "adSubscriptionEndDate" timestamptz null,
-    "loginAttempts" smallint null,
-    "accountLockedUntil" timestamptz null,
-    "lastIpAddress" text null,
-    "followedCategories" text[] null,
-    following text[] null,
-    followers text[] null,
-    posts jsonb null,
-    "lendingPackages" jsonb null,
-    loans jsonb null,
-    notifications jsonb null,
-    constraint users_pkey primary key (id),
-    constraint users_id_fkey foreign key (id) references auth.users (id) on delete cascade
-  ) tablespace pg_default;
+-- Create Users Table
+CREATE TABLE
+  users (
+    id UUID PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE,
+    role TEXT DEFAULT 'buyer',
+    status TEXT DEFAULT 'active',
+    image TEXT,
+    profile_banner TEXT,
+    bio TEXT,
+    business_name TEXT,
+    location TEXT,
+    contact_email TEXT,
+    website TEXT,
+    business_catalog JSONB,
+    mobile_number TEXT,
+    wallet_balance NUMERIC (10, 2) DEFAULT 0.00,
+    virtual_account_number TEXT UNIQUE,
+    language TEXT DEFAULT 'English',
+    currency TEXT DEFAULT 'KES',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    card JSONB,
+    seller_payout JSONB,
+    kyc JSONB,
+    subscription_end_date TIMESTAMPTZ,
+    ad_subscription_end_date TIMESTAMPTZ,
+    login_attempts INT DEFAULT 0,
+    account_locked_until TIMESTAMPTZ,
+    last_ip_address TEXT,
+    followed_categories TEXT[],
+    following UUID[],
+    followers UUID[],
+    posts JSONB,
+    lending_packages JSONB,
+    loans JSONB,
+    notifications JSONB,
+    seller_category TEXT
+  );
 
--- Create products table
-create table if not exists
-  public.products (
-    id text not null,
-    created_at timestamptz not null default now(),
-    name text null,
-    description text null,
-    price numeric null,
-    image text null,
-    category text null,
-    "data-ai-hint" text null,
-    negotiable boolean null,
-    "sellerId" text null,
-    "sellerName" text null,
-    "sellerImage" text null,
-    stock integer null,
-    status text null,
-    rating numeric null,
-    "reviewCount" integer null,
-    "isFeatured" boolean null,
-    "videoUrl" text null,
-    "isAd" boolean null,
-    constraint products_pkey primary key (id)
-  ) tablespace pg_default;
+-- Create Products Table
+CREATE TABLE
+  products (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT,
+    price NUMERIC(10, 2) NOT NULL,
+    image TEXT,
+    category TEXT,
+    "data-ai-hint" TEXT,
+    negotiable BOOLEAN,
+    seller_id UUID REFERENCES users (id),
+    seller_name TEXT,
+    seller_image TEXT,
+    stock INT,
+    status TEXT,
+    rating NUMERIC(2, 1),
+    review_count INT,
+    is_featured BOOLEAN,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    video_url TEXT,
+    is_ad BOOLEAN
+  );
 
--- Create orders table
-create table if not exists
-  public.orders (
-    id text not null,
-    created_at timestamptz not null default now(),
-    date timestamptz null,
-    items jsonb null,
-    subtotal numeric null,
-    status text null,
-    "paymentMethod" text null,
-    "buyerId" text null,
-    "buyerName" text null,
-    constraint orders_pkey primary key (id)
-  ) tablespace pg_default;
+-- Create Orders Table
+CREATE TABLE
+  orders (
+    id TEXT PRIMARY KEY,
+    date TIMESTAMPTZ DEFAULT NOW(),
+    items JSONB,
+    subtotal NUMERIC(10, 2),
+    status TEXT,
+    payment_method TEXT,
+    buyer_id UUID REFERENCES users (id),
+    buyer_name TEXT
+  );
 
--- Create requests table
-create table if not exists
-  public.requests (
-    id text not null,
-    created_at timestamptz not null default now(),
-    requester jsonb null,
-    title text null,
-    description text null,
-    category text null,
-    location text null,
-    budget numeric null,
-    timeline text null,
-    attachments jsonb null,
-    constraint requests_pkey primary key (id)
-  ) tablespace pg_default;
+-- Create Requests Table
+CREATE TABLE
+  requests (
+    id TEXT PRIMARY KEY,
+    requester JSONB,
+    title TEXT NOT NULL,
+    description TEXT,
+    category TEXT,
+    location TEXT,
+    budget NUMERIC(10, 2),
+    timeline TEXT,
+    attachments JSONB,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
 
--- Create reports table
-create table if not exists
-  public.reports (
-    id text not null,
-    created_at timestamptz not null default now(),
-    type text null,
-    reason text null,
-    details text null,
-    "reporterId" text null,
-    "reporterName" text null,
-    "targetId" text null,
-    "targetName" text null,
-    "targetImage" text null,
-    date timestamptz null,
-    status text null,
-    reporter jsonb null,
-    "reportedUser" jsonb null,
-    "order" jsonb null,
-    constraint reports_pkey primary key (id)
-  ) tablespace pg_default;
+-- Create Reports Table
+CREATE TABLE
+  reports (
+    id TEXT PRIMARY KEY,
+    type TEXT,
+    reason TEXT,
+    details TEXT,
+    reporter_id UUID REFERENCES users (id),
+    reporter_name TEXT,
+    target_id TEXT,
+    target_name TEXT,
+    target_image TEXT,
+    date TIMESTAMPTZ DEFAULT NOW(),
+    status TEXT
+  );
 
--- Create transactions table
-create table if not exists
-  public.transactions (
-    id text not null,
-    created_at timestamptz not null default now(),
-    "userId" text null,
-    "userName" text null,
-    amount numeric null,
-    type text null,
-    status text null,
-    method text null,
-    date timestamptz null,
-    "recipientId" text null,
-    "recipientName" text null,
-    constraint transactions_pkey primary key (id)
-  ) tablespace pg_default;
+-- Create Transactions Table
+CREATE TABLE
+  transactions (
+    id TEXT PRIMARY KEY,
+    user_id UUID REFERENCES users (id),
+    user_name TEXT,
+    amount NUMERIC(10, 2),
+    type TEXT,
+    status TEXT,
+    method TEXT,
+    date TIMESTAMPTZ DEFAULT NOW(),
+    recipient_id UUID,
+    recipient_name TEXT
+  );
 
--- Create loan_requests table
-create table if not exists
-  public.loan_requests (
-    id text not null,
-    created_at timestamptz not null default now(),
-    "borrowerId" text null,
-    "borrowerName" text null,
-    "borrowerImage" text null,
-    "lenderId" text null,
-    "packageId" text null,
-    "packageName" text null,
-    "requestedAmount" numeric null,
-    "repaymentPeriodDays" integer null,
-    status text null,
-    constraint loan_requests_pkey primary key (id)
-  ) tablespace pg_default;
+-- Create Loan Requests Table
+CREATE TABLE
+  loan_requests (
+    id TEXT PRIMARY KEY,
+    borrower_id UUID REFERENCES users (id),
+    borrower_name TEXT,
+    borrower_image TEXT,
+    lender_id UUID REFERENCES users (id),
+    package_id TEXT,
+    package_name TEXT,
+    requested_amount NUMERIC(10, 2),
+    repayment_period_days INT,
+    status TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
 
--- Create jobs table
-create table if not exists
-  public.jobs (
-    id uuid not null default gen_random_uuid (),
-    created_at timestamptz not null default now(),
-    title text null,
-    company text null,
-    location text null,
-    type text null,
-    description text null,
-    skills text[] null,
-    "posterId" text null,
-    constraint jobs_pkey primary key (id)
-  ) tablespace pg_default;
+-- Create Jobs Table
+CREATE TABLE
+  jobs (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    company TEXT,
+    location TEXT,
+    type TEXT,
+    description TEXT,
+    skills TEXT[],
+    poster_id UUID REFERENCES users(id),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  );
 
---
--- RLS (Row Level Security) POLICIES
---
+-- Function to create a public user profile when a new user signs up in auth.
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.users (id, name, email, role, location)
+  VALUES (
+    NEW.id,
+    NEW.raw_user_meta_data->>'name',
+    NEW.email,
+    NEW.raw_user_meta_data->>'role',
+    NEW.raw_user_meta_data->>'location'
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- USERS table
--- 1. Enable RLS
-alter table public.users enable row level security;
--- 2. Allow public read access
-create policy "Public users are viewable by everyone." on public.users for select using (true);
--- 3. Allow users to update their own profile
-create policy "Users can update their own profile." on public.users for update using (auth.uid () = id) with check (auth.uid () = id);
+-- Trigger to call the function on new user signup
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+AFTER INSERT ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
--- PRODUCTS table
--- 1. Enable RLS
-alter table public.products enable row level security;
--- 2. Allow public read access
-create policy "Products are viewable by everyone." on public.products for select using (true);
--- 3. Allow authenticated users to insert
-create policy "Authenticated users can create products." on public.products for insert with check (auth.role () = 'authenticated');
--- 4. Allow users to update their own products
-create policy "Users can update their own products." on public.products for update using (auth.uid()::text = "sellerId") with check (auth.uid()::text = "sellerId");
-
--- ORDERS table
--- 1. Enable RLS
-alter table public.orders enable row level security;
--- 2. Allow users to see their own orders
-create policy "Users can view their own orders." on public.orders for select using (auth.uid()::text = "buyerId");
--- 3. Allow authenticated users to create orders
-create policy "Authenticated users can create orders." on public.orders for insert with check (auth.role () = 'authenticated');
-
--- REQUESTS table
--- 1. Enable RLS
-alter table public.requests enable row level security;
--- 2. Allow public read access
-create policy "Requests are viewable by everyone." on public.requests for select using (true);
--- 3. Allow authenticated users to insert
-create policy "Authenticated users can create requests." on public.requests for insert with check (auth.role () = 'authenticated');
-
--- All other tables will be managed by service_role key, so no RLS needed for them yet.
-
---
--- TRIGGER to sync auth.users with public.users
---
-
--- 1. Create the function
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer set search_path = public
-as $$
-begin
-  insert into public.users (id, email, name, role)
-  values (new.id, new.email, new.raw_user_meta_data->>'name', new.raw_user_meta_data->>'role');
-  return new;
-end;
+-- Function to allow user deletion
+CREATE OR REPLACE FUNCTION delete_user(user_id_to_delete UUID)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+BEGIN
+  -- This will cascade and delete the user from public.users as well
+  DELETE FROM auth.users WHERE id = user_id_to_delete;
+END;
 $$;
 
--- 2. Create the trigger
--- Drop the trigger if it already exists to avoid errors on re-run
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute procedure public.handle_new_user();
 
+-- RLS Policies
+-- Users
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read access to users" ON users FOR SELECT USING (true);
+CREATE POLICY "Allow users to update their own profile" ON users FOR UPDATE USING (auth.uid() = id);
+
+-- Products
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read access to products" ON products FOR SELECT USING (true);
+CREATE POLICY "Allow authenticated users to insert products" ON products FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Allow sellers to update their own products" ON products FOR UPDATE USING (auth.uid() = seller_id);
+CREATE POLICY "Allow sellers to delete their own products" ON products FOR DELETE USING (auth.uid() = seller_id);
+
+-- Orders
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow users to view their own orders" ON orders FOR SELECT USING (auth.uid() = buyer_id);
+CREATE POLICY "Allow users to create orders" ON orders FOR INSERT WITH CHECK (auth.uid() = buyer_id);
+
+-- Requests
+ALTER TABLE requests ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read access to requests" ON requests FOR SELECT USING (true);
+CREATE POLICY "Allow authenticated users to create requests" ON requests FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+
+-- Reports
+ALTER TABLE reports ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow users to create reports" ON reports FOR INSERT WITH CHECK (auth.uid() = reporter_id);
+-- Admin access to reports should be handled by using the service_role key on the server.
+
+-- Transactions
+ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow users to view their own transactions" ON transactions FOR SELECT USING (auth.uid() = user_id OR auth.uid() = recipient_id);
+CREATE POLICY "Allow users to create transactions" ON transactions FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- Loan Requests
+ALTER TABLE loan_requests ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow users to view requests they made or received" ON loan_requests FOR SELECT USING (auth.uid() = borrower_id OR auth.uid() = lender_id);
+CREATE POLICY "Allow authenticated users to create loan requests" ON loan_requests FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+
+-- Jobs
+ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read access to jobs" ON jobs FOR SELECT USING (true);
+CREATE POLICY "Allow authenticated users to create jobs" ON jobs FOR INSERT WITH CHECK (auth.role() = 'authenticated');

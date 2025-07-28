@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUser(null);
         }
     } catch (error) {
-        console.error('An unexpected error occurred during auth check:', error);
+        console.error("Error in checkUser:", error);
         setIsLoggedIn(false);
         setUser(null);
     }
@@ -123,7 +123,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     role: userData.role,
                     location: userData.location,
                 },
-                emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard`,
+                emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL,
             }
         });
 
