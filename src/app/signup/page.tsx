@@ -42,7 +42,6 @@ export default function SignUpPage() {
       name, 
       role, 
       location, 
-      // Explicitly pass the site URL for email confirmation
       emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL 
     }, true);
   };
