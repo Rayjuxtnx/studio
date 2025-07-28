@@ -1,8 +1,8 @@
 // This file contains placeholder data that is used throughout the application.
 // In a production environment, this data would be fetched from a database or API.
 
-import type { User, Product, Order, Report, Transaction, PublicRequest, Post, UserLoan, LendingPackage, LoanRequest } from '@/lib/types';
-import { Briefcase, Building, Clock, Globe, Heart, MapPin, Users } from 'lucide-react';
+import type { User, Product, Order, Report, Transaction, PublicRequest, Post, UserLoan, LendingPackage, LoanRequest, Notification } from '@/lib/types';
+import { Briefcase, Building, Clock, Globe, Heart, MapPin, Users, PackageCheck, XCircle, ShoppingCart } from 'lucide-react';
 
 
 // --- src/app/about/page.tsx ---
@@ -248,7 +248,40 @@ export const serviceCategories = [
 ];
 
 // --- src/app/dashboard/seller/page.tsx ---
-export const mockNotificationsData: any[] = [];
+export const mockNotificationsData: Notification[] = [
+    {
+        type: 'order',
+        message: "You have a new order (#ORD-12345) for Handwoven Kente Scarf.",
+        createdAt: new Date(new Date().getTime() - 1000 * 60 * 5).toISOString(),
+        isRead: false,
+        icon: ShoppingCart,
+        iconColor: 'text-green-500'
+    },
+    {
+        type: 'system',
+        message: "Your payout of KES 5,000 has been processed successfully.",
+        createdAt: new Date(new Date().getTime() - 1000 * 60 * 60 * 3).toISOString(),
+        isRead: false,
+        icon: CheckCircle,
+        iconColor: 'text-primary'
+    },
+    {
+        type: 'review',
+        message: "A customer left a 5-star review on your Organic Coffee Beans.",
+        createdAt: new Date(new Date().getTime() - 1000 * 60 * 60 * 24).toISOString(),
+        isRead: true,
+        icon: Users,
+        iconColor: 'text-blue-500'
+    },
+    {
+        type: 'warning',
+        message: "Your subscription will expire in 3 days. Renew now to avoid service interruption.",
+        createdAt: new Date(new Date().getTime() - 1000 * 60 * 60 * 48).toISOString(),
+        isRead: true,
+        icon: Clock,
+        iconColor: 'text-orange-500'
+    },
+] as any; // Cast as any to add icon properties not in the base type
 
 // --- /src/app/dashboard/spending/page.tsx ---
 export const monthlySpending: any[] = [];
