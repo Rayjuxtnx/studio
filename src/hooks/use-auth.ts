@@ -139,7 +139,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     role: userData.role,
                     location: userData.location,
                 },
-                emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL,
+                emailRedirectTo: userData.emailRedirectTo,
             }
         });
 
