@@ -139,7 +139,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     role: userData.role,
                     location: userData.location,
                 },
-                emailRedirectTo: userData.emailRedirectTo || process.env.NEXT_PUBLIC_SITE_URL,
+                emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL,
             }
         });
 
@@ -193,7 +193,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     await supabase.auth.signOut();
     setIsLoggedIn(false);
     setUser(null);
-    router.push('/');
+    router.push('/login');
   };
   
   const updateUser = async (newUserData: Partial<User>) => {
