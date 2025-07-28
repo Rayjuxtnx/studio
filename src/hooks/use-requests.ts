@@ -5,7 +5,8 @@ import * as React from 'react';
 import type { PublicRequest } from '@/lib/types';
 import { useToast } from './use-toast';
 import { useAuth } from './use-auth';
-import { createClient } from '@/lib/supabase/client';
+import { getRequests, addRequest as addRequestAction } from '@/app/actions/request-actions';
+
 
 type RequestsState = {
   requests: PublicRequest[];
@@ -18,23 +19,14 @@ export const RequestsProvider = ({ children }: { children: React.ReactNode }) =>
   const [requests, setRequests] = React.useState<PublicRequest[]>([]);
   const { user } = useAuth();
   const { toast } = useToast();
-  const supabase = createClient();
 
   React.useEffect(() => {
     const fetchRequests = async () => {
-        const { data, error } = await supabase
-            .from('requests')
-            .select('*')
-            .order('createdAt', { ascending: false });
-        if(data) {
-            setRequests(data as PublicRequest[]);
-        }
-        if (error) {
-            console.error("Error fetching requests:", error);
-        }
+        const serverRequests = await getRequests();
+        setRequests(serverRequests);
     };
     fetchRequests();
-  }, [supabase]);
+  }, []);
 
   const addRequest = async (requestData: Omit<PublicRequest, 'id' | 'createdAt' | 'requester'>) => {
     if (!user) {
@@ -42,26 +34,11 @@ export const RequestsProvider = ({ children }: { children: React.ReactNode }) =>
         return;
     }
 
-    const newRequest: Omit<PublicRequest, 'id'> = {
-        requester: {
-            id: user.id,
-            name: user.name,
-            image: user.image,
-        },
-        ...requestData,
-        createdAt: new Date().toISOString(),
-    };
+    const newRequest = await addRequestAction(requestData, user);
 
-    const { data, error } = await supabase
-        .from('requests')
-        .insert([newRequest])
-        .select();
-    
-    if (data) {
-        setRequests((currentRequests) => [data[0] as PublicRequest, ...currentRequests]);
-    }
-    if(error){
-        console.error("Error adding request:", error);
+    if (newRequest) {
+        setRequests((currentRequests) => [newRequest, ...currentRequests]);
+    } else {
         toast({ title: 'Error', description: 'Could not post your request.', variant: 'destructive' });
     }
   };
