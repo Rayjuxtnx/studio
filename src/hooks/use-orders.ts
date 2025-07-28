@@ -3,8 +3,7 @@
 
 import * as React from 'react';
 import type { Order } from '@/lib/types';
-import { useAuth } from './use-auth';
-import { createClient } from '@/lib/supabase/client';
+import { getOrders, addOrder as addOrderAction, updateOrderStatus as updateOrderStatusAction } from '@/app/actions/order-actions';
 
 type OrdersState = {
   orders: Order[];
@@ -15,49 +14,31 @@ type OrdersState = {
 const OrdersContext = React.createContext<OrdersState | undefined>(undefined);
 
 export const OrdersProvider = ({ children }: { children: React.ReactNode }) => {
-  const { user } = useAuth();
-  const supabase = createClient();
   const [allOrders, setAllOrders] = React.useState<Order[]>([]);
 
   React.useEffect(() => {
     const fetchOrders = async () => {
-        const { data, error } = await supabase.from('orders').select('*');
-        if (data) {
-            setAllOrders(data as Order[]);
-        }
-        if (error) {
-            console.error("Error fetching orders:", error);
-        }
+        const serverOrders = await getOrders();
+        setAllOrders(serverOrders);
     };
     fetchOrders();
-  }, [supabase]);
+  }, []);
   
   const addOrder = async (orderData: Order) => {
-    const { data, error } = await supabase.from('orders').insert([orderData]).select();
-    if (data) {
-        setAllOrders((currentOrders) => [data[0] as Order, ...currentOrders]);
-    }
-    if (error) {
-        console.error("Error adding order:", error);
+    const newOrder = await addOrderAction(orderData);
+    if (newOrder) {
+        setAllOrders((currentOrders) => [newOrder, ...currentOrders]);
     }
   };
   
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
-    const { data, error } = await supabase
-        .from('orders')
-        .update({ status })
-        .eq('id', orderId)
-        .select();
-
-    if (data) {
+    const updatedOrder = await updateOrderStatusAction(orderId, status);
+    if (updatedOrder) {
         setAllOrders((currentOrders) =>
           currentOrders.map((order) =>
-            order.id === orderId ? { ...order, status } : order
+            order.id === orderId ? updatedOrder : order
           )
         );
-    }
-    if(error){
-        console.error("Error updating order status:", error);
     }
   };
   
