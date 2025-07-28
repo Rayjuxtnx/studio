@@ -35,7 +35,8 @@ export default function SignUpPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const location = city && country ? `${city}, ${country}` : city || country;
-    login({ name: name || 'New User', email, password, role, location }, true);
+    // Fix: Pass email as identifier and also as email for the signup data.
+    login({ identifier: email, email, password, name, role, location }, true);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
