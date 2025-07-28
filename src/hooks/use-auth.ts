@@ -9,7 +9,7 @@ import { isAfter } from 'date-fns';
 
 type AuthState = {
   isLoggedIn: boolean;
-  login: (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string }, isNewUser?: boolean) => void;
+  login: (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string, location?: string }, isNewUser?: boolean) => void;
   loginWithPasskey: (passkey: string) => void;
   logout: () => void;
   user: User | null;
@@ -145,7 +145,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const login = (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string }, isNewUser: boolean = false) => {
+  const login = (userData: { identifier: string; password?: string; name?: string; role?: UserRole, email?: string, location?: string }, isNewUser: boolean = false) => {
     const users = getUsersFromStorage();
     
     if (isNewUser) {
@@ -174,6 +174,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             email: userData.email,
             name: userData.name,
             role: userData.role!,
+            location: userData.location,
             status: 'active',
             createdAt: new Date().toISOString(),
             walletBalance: 0,

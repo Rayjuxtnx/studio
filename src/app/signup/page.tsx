@@ -21,6 +21,8 @@ export default function SignUpPage() {
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [role, setRole] = React.useState<UserRole>('buyer');
+  const [country, setCountry] = React.useState('');
+  const [city, setCity] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const { isDataSaver } = useDataSaver();
   const [isMounted, setIsMounted] = React.useState(false);
@@ -31,7 +33,8 @@ export default function SignUpPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    login({ name: name || 'New User', email, role }, true);
+    const location = city && country ? `${city}, ${country}` : city || country;
+    login({ name: name || 'New User', email, role, location }, true);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
@@ -96,20 +99,33 @@ export default function SignUpPage() {
                 <Input id="phone" type="tel" placeholder="712 345 678" required className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary" />
               </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="country" className="text-white/90">Country</Label>
-              <Select required>
-                <SelectTrigger id="country" className="bg-white/10 border-white/20 text-white focus:ring-primary [&>span]:text-white/90">
-                  <SelectValue placeholder="Select your country" />
-                </SelectTrigger>
-                <SelectContent>
-                  {africanCountries.map((country) => (
-                    <SelectItem key={country.value} value={country.value}>
-                      {country.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div className="space-y-2">
+                  <Label htmlFor="country" className="text-white/90">Country</Label>
+                  <Select required onValueChange={setCountry}>
+                    <SelectTrigger id="country" className="bg-white/10 border-white/20 text-white focus:ring-primary [&>span]:text-white/90">
+                      <SelectValue placeholder="Select country" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {africanCountries.map((country) => (
+                        <SelectItem key={country.value} value={country.name}>
+                          {country.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="city" className="text-white/90">City</Label>
+                    <Input
+                        id="city"
+                        placeholder="e.g., Nairobi"
+                        required
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"
+                    />
+                </div>
             </div>
             <div className="space-y-2 relative">
               <Label htmlFor="password" className="text-white/90">Password</Label>
