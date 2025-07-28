@@ -77,7 +77,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   React.useEffect(() => {
     checkUser();
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-        checkUser();
+        if (_event === 'SIGNED_IN' && session) {
+            checkUser();
+        }
+        if (_event === 'SIGNED_OUT') {
+            setIsLoggedIn(false);
+            setUser(null);
+        }
     });
     return () => {
       authListener?.subscription.unsubscribe();
@@ -181,9 +187,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
 
         if (session) {
-            // Give the trigger a moment to run
-            await delay(1000); 
-            await checkUser();
+            // The onAuthStateChange listener will handle the rest
             router.push('/dashboard');
         }
     }
@@ -191,8 +195,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     await supabase.auth.signOut();
-    setIsLoggedIn(false);
-    setUser(null);
     router.push('/login');
   };
   
