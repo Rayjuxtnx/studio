@@ -1,75 +1,71 @@
+
 'use client';
 
 import * as React from 'react';
 import type { Order } from '@/lib/types';
 import { useAuth } from './use-auth';
+import { createClient } from '@/lib/supabase/client';
 
 type OrdersState = {
   orders: Order[];
-  addOrder: (order: Order) => void;
-  updateOrderStatus: (orderId: string, status: Order['status']) => void;
+  addOrder: (order: Order) => Promise<void>;
+  updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
 };
 
 const OrdersContext = React.createContext<OrdersState | undefined>(undefined);
 
-const getInitialState = (): Order[] => {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-  try {
-    const item = window.localStorage.getItem('orders');
-    return item ? JSON.parse(item) : [];
-  } catch (error) {
-    console.warn('Error reading orders from localStorage', error);
-    return [];
-  }
-};
-
 export const OrdersProvider = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
-  const [allOrders, setAllOrders] = React.useState<Order[]>(getInitialState);
+  const supabase = createClient();
+  const [allOrders, setAllOrders] = React.useState<Order[]>([]);
 
   React.useEffect(() => {
-    try {
-      window.localStorage.setItem('orders', JSON.stringify(allOrders));
-    } catch (error) {
-      console.warn('Error writing orders to localStorage', error);
-    }
-  }, [allOrders]);
+    const fetchOrders = async () => {
+        const { data, error } = await supabase.from('orders').select('*');
+        if (data) {
+            setAllOrders(data as Order[]);
+        }
+        if (error) {
+            console.error("Error fetching orders:", error);
+        }
+    };
+    fetchOrders();
+  }, [supabase]);
   
-  const addOrder = (order: Order) => {
-    setAllOrders((currentOrders) => [order, ...currentOrders]);
+  const addOrder = async (orderData: Order) => {
+    const { data, error } = await supabase.from('orders').insert([orderData]).select();
+    if (data) {
+        setAllOrders((currentOrders) => [data[0] as Order, ...currentOrders]);
+    }
+    if (error) {
+        console.error("Error adding order:", error);
+    }
   };
   
-  const updateOrderStatus = (orderId: string, status: Order['status']) => {
-    setAllOrders((currentOrders) =>
-      currentOrders.map((order) =>
-        order.id === orderId ? { ...order, status } : order
-      )
-    );
+  const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+    const { data, error } = await supabase
+        .from('orders')
+        .update({ status })
+        .eq('id', orderId)
+        .select();
+
+    if (data) {
+        setAllOrders((currentOrders) =>
+          currentOrders.map((order) =>
+            order.id === orderId ? { ...order, status } : order
+          )
+        );
+    }
+    if(error){
+        console.error("Error updating order status:", error);
+    }
   };
   
-  const orders = React.useMemo(() => {
-    if (!user) return [];
-    
-    // Buyers see orders they created.
-    if (user.role === 'buyer') {
-        return allOrders.filter(order => order.buyerId === user.id);
-    }
-    
-    // Sellers see orders containing their products.
-    if (user.role === 'seller') {
-        return allOrders.filter(order => order.items.some(item => item.product.sellerId === user.id));
-    }
-
-    // Other roles might have different logic in the future. For now, they see nothing.
-    return [];
-
-  }, [allOrders, user]);
+  const value = { orders: allOrders, addOrder, updateOrderStatus };
 
   return React.createElement(
     OrdersContext.Provider,
-    { value: { orders: allOrders, addOrder, updateOrderStatus } },
+    { value },
     children
   );
 };

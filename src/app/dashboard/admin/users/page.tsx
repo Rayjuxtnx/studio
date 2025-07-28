@@ -38,6 +38,7 @@ import { isAfter } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { createClient } from '@/lib/supabase/client';
 
 
 export default function AdminUsersPage() {
@@ -54,34 +55,27 @@ export default function AdminUsersPage() {
     const [newUserEmail, setNewUserEmail] = React.useState('');
     const [newUserPassword, setNewUserPassword] = React.useState('');
     const [newUserRole, setNewUserRole] = React.useState<UserRole>('buyer');
+    const supabase = createClient();
 
 
-    React.useEffect(() => {
+    const fetchUsers = React.useCallback(async () => {
         try {
-            const usersFromStorage = localStorage.getItem('users');
-            if (usersFromStorage) {
-                // Filter out any potential admin users from the display list
-                const regularUsers = JSON.parse(usersFromStorage).filter((u: User) => u.role !== 'admin');
-                setAllUsers(regularUsers);
+            const { data, error } = await supabase.from('users').select('*').neq('role', 'admin');
+            if (error) throw error;
+            if (data) {
+                setAllUsers(data as User[]);
             }
         } catch (error) {
-            console.error("Failed to load users from storage", error);
+            console.error("Failed to load users from supabase", error);
+            toast({ title: "Error fetching users", variant: "destructive" });
         }
-    }, []);
+    }, [supabase, toast]);
     
-    const persistUsers = (users: User[]) => {
-        // We only persist non-admin users.
-        const usersToStore = users.filter(u => u.role !== 'admin');
-        localStorage.setItem('users', JSON.stringify(usersToStore));
-    };
-
-    const updateUserInStateAndStorage = (updatedUser: User) => {
-        const newUsers = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
-        setAllUsers(newUsers);
-        persistUsers(newUsers);
-    };
+    React.useEffect(() => {
+        fetchUsers();
+    }, [fetchUsers]);
     
-    const handleAddUser = (e: React.FormEvent) => {
+    const handleAddUser = async (e: React.FormEvent) => {
         e.preventDefault();
         
         if (!newUserName || !newUserEmail || !newUserPassword || !newUserRole) {
@@ -89,104 +83,88 @@ export default function AdminUsersPage() {
             return;
         }
 
-        const usersFromStorage = JSON.parse(localStorage.getItem('users') || '[]');
-        const userExists = usersFromStorage.some((u: User) => u.email === newUserEmail);
+        const { data, error } = await supabase.auth.signUp({
+            email: newUserEmail,
+            password: newUserPassword,
+            options: {
+                data: {
+                    name: newUserName,
+                    role: newUserRole,
+                }
+            }
+        });
 
-        if (userExists) {
-            toast({ title: "User Exists", description: "A user with this email already exists.", variant: "destructive"});
+        if (error) {
+            toast({ title: "User creation failed", description: error.message, variant: 'destructive'});
             return;
         }
 
-        const newUser: User = {
-            id: `user_${Date.now().toString().slice(-6)}`,
-            email: newUserEmail,
-            name: newUserName,
-            role: newUserRole,
-            status: 'active',
-            walletBalance: 0,
-            virtualAccountNumber: Math.floor(100000000000 + Math.random() * 900000000000).toString(),
-            loginAttempts: 0,
-        };
-        
-        const updatedUsers = [...usersFromStorage, newUser];
-        setAllUsers(updatedUsers.filter(u => u.role !== 'admin'));
-        persistUsers(updatedUsers);
-
-        toast({ title: "User Created!", description: `${newUser.name} has been added to the system.` });
-
-        // Reset form and close dialog
-        setNewUserName('');
-        setNewUserEmail('');
-        setNewUserPassword('');
-        setNewUserRole('buyer');
-        setIsAddUserDialogOpen(false);
+        if (data.user) {
+            await fetchUsers();
+            toast({ title: "User Created!", description: `${newUserName} has been added to the system.` });
+            setIsAddUserDialogOpen(false);
+            setNewUserName('');
+            setNewUserEmail('');
+            setNewUserPassword('');
+            setNewUserRole('buyer');
+        }
     }
 
-    const handleDeleteUser = (userId: string) => {
-        const userToDelete = allUsers.find(u => u.id === userId);
-        if (userToDelete) {
-             const newUsers = allUsers.filter(u => u.id !== userId);
-             setAllUsers(newUsers);
-             persistUsers(newUsers);
-             toast({
-                title: 'User Deleted',
-                description: `User "${userToDelete.name}" has been removed from the system.`,
-                variant: 'destructive'
-            });
+    const handleDeleteUser = async (userId: string) => {
+        const { error } = await supabase.rpc('delete_user', { user_id_to_delete: userId });
+
+        if (error) {
+            toast({ title: "Error deleting user", description: error.message, variant: "destructive" });
+        } else {
+            toast({ title: "User Deleted", description: "The user has been removed from the system." });
+            await fetchUsers();
         }
     };
     
-    const handleKycAction = (userId: string, newStatus: 'verified' | 'rejected') => {
+    const handleKycAction = async (userId: string, newStatus: 'verified' | 'rejected') => {
+        const { data, error } = await supabase
+            .from('users')
+            .update({ kyc: { status: newStatus } } as any) // Using any to bypass strict type checking for partial JSONB update
+            .eq('id', userId)
+            .select()
+            .single();
+        
+        if (error) {
+            toast({ title: 'Error updating KYC', description: error.message, variant: 'destructive' });
+        } else if (data) {
+            await fetchUsers();
+            toast({ title: `User KYC ${newStatus}`, description: `${(data as User).name}'s KYC status has been updated.` });
+        }
+    };
+    
+    const handleBusinessKycAction = async (userId: string, newStatus: 'verified' | 'rejected') => {
         const user = allUsers.find(u => u.id === userId);
         if (user) {
-            const updatedUser: User = {
-                ...user,
-                kyc: {
-                    ...user.kyc,
-                    idType: user.kyc?.idType || 'national_id',
-                    idNumber: user.kyc?.idNumber || 'N/A',
-                    documentUrl: user.kyc?.documentUrl || '',
-                    status: newStatus,
-                }
-            };
-            updateUserInStateAndStorage(updatedUser);
-            toast({
-                title: `User KYC ${newStatus}`,
-                description: `${user.name}'s KYC status has been updated.`,
-            });
+             const updatedKyc = { ...user.kyc, businessStatus: newStatus };
+             const { data, error } = await supabase.from('users').update({ kyc: updatedKyc }).eq('id', userId);
+             if (error) {
+                 toast({ title: 'Error updating Business KYC', variant: 'destructive' });
+             } else {
+                 await fetchUsers();
+                 toast({ title: `Business KYC ${newStatus}`, description: `${user.name}'s business KYC has been updated.`});
+             }
         }
     };
 
-    const handleBusinessKycAction = (userId: string, newStatus: 'verified' | 'rejected') => {
-        const user = allUsers.find(u => u.id === userId);
-        if (user) {
-            const updatedUser: User = {
-                ...user,
-                kyc: {
-                    ...user.kyc,
-                    businessStatus: newStatus,
-                }
-            };
-            updateUserInStateAndStorage(updatedUser);
-            toast({
-                title: `Business KYC ${newStatus}`,
-                description: `${user.name}'s business KYC has been updated.`,
-            });
-        }
-    };
 
-    const handleFreezeAction = (userId: string, newStatus: 'active' | 'frozen') => {
-        const user = allUsers.find(u => u.id === userId);
-        if (user) {
-            const updatedUser: User = {
-                ...user,
-                status: newStatus,
-            };
-            updateUserInStateAndStorage(updatedUser);
-            toast({
-                title: `User Account ${newStatus === 'frozen' ? 'Frozen' : 'Unfrozen'}`,
-                description: `${user.name}'s account has been ${newStatus}.`,
-            });
+    const handleFreezeAction = async (userId: string, newStatus: 'active' | 'frozen') => {
+        const { data, error } = await supabase
+            .from('users')
+            .update({ status: newStatus })
+            .eq('id', userId)
+            .select()
+            .single();
+        
+        if (error) {
+             toast({ title: 'Error updating user status', description: error.message, variant: 'destructive' });
+        } else if (data) {
+            await fetchUsers();
+            toast({ title: `User Account ${newStatus}`, description: `${(data as User).name}'s account has been ${newStatus}.`});
         }
     };
 

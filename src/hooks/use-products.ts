@@ -1,86 +1,59 @@
 
-
 'use client';
 
 import * as React from 'react';
 import type { Product, User } from '@/lib/types';
+import { createClient } from '@/lib/supabase/client';
 
 type ProductsState = {
   products: Product[];
-  addProduct: (product: Product) => void;
+  addProduct: (product: Omit<Product, 'id' | 'createdAt'>) => Promise<void>;
 };
 
 const ProductsContext = React.createContext<ProductsState | undefined>(undefined);
 
-const getInitialState = (): Product[] => {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-  try {
-    const item = window.localStorage.getItem('products');
-    const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-    const products: Product[] = item ? JSON.parse(item) : [];
-
-    // Hydrate products with seller images
-    return products.map(product => {
-        const seller = users.find(u => u.id === product.sellerId);
-        return {
-            ...product,
-            sellerImage: seller?.image,
-        };
-    });
-
-  } catch (error) {
-    console.warn('Error reading products from localStorage', error);
-    return [];
-  }
-};
-
 export const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
-  const [products, setProducts] = React.useState<Product[]>(getInitialState);
+  const [products, setProducts] = React.useState<Product[]>([]);
+  const supabase = createClient();
 
   React.useEffect(() => {
-    // This effect listens for changes in localStorage from other tabs/windows
-    const handleStorageChange = (event: StorageEvent) => {
-        if (event.key === 'products' || event.key === 'users') {
-            setProducts(getInitialState());
+    const fetchProducts = async () => {
+        const { data, error } = await supabase.from('products').select('*');
+        if (data) {
+            setProducts(data as Product[]);
+        }
+        if (error) {
+            console.error("Error fetching products:", error);
         }
     };
-    
-    window.addEventListener('storage', handleStorageChange);
-    
-    return () => {
-        window.removeEventListener('storage', handleStorageChange);
-    };
-  }, []);
+    fetchProducts();
+  }, [supabase]);
 
-  React.useEffect(() => {
-    try {
-      const existingData = localStorage.getItem('products');
-      // We stringify a version without the sellerImage to avoid recursive storage updates
-      const coreProductData = products.map(({sellerImage, ...rest}) => rest);
-      if (JSON.stringify(coreProductData) !== existingData) {
-        localStorage.setItem('products', JSON.stringify(coreProductData));
-      }
-    } catch (error) {
-      console.warn('Error writing products to localStorage', error);
-    }
-  }, [products]);
-
-  const addProduct = (productData: Omit<Product, 'createdAt'>) => {
-    const newProduct: Product = {
+  const addProduct = async (productData: Omit<Product, 'id' | 'createdAt'>) => {
+    const newProduct = {
       ...productData,
-      createdAt: new Date().toISOString(), // Add timestamp on creation
+      id: `prod_${Date.now()}`,
+      createdAt: new Date().toISOString(),
     };
-    setProducts((currentProducts) => {
-      // Add new product to the beginning of the array
-      return [newProduct, ...currentProducts];
-    });
+
+    const { data, error } = await supabase
+        .from('products')
+        .insert([newProduct])
+        .select();
+
+    if (data) {
+      setProducts((currentProducts) => [data[0], ...currentProducts]);
+    }
+    if (error) {
+        console.error("Error adding product:", error);
+    }
   };
+
+  const value = { products, addProduct };
 
   return React.createElement(
     ProductsContext.Provider,
-    { value: { products, addProduct } },
+    { value },
     children
   );
 };
