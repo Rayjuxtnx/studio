@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon, LayoutDashboard, Package, HandCoins, Heart, Undo2, AreaChart, Medal, Users as UsersIcon, Megaphone, Link as LinkIcon, ShoppingBag, Settings as SettingsIcon, Home, ChevronRight, Calendar } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon, LayoutDashboard, Package, HandCoins, Heart, Undo2, AreaChart, Medal, Users as UsersIcon, Megaphone, Link as LinkIcon, ShoppingBag, Settings as SettingsIcon, Home, ChevronRight, Calendar, Share2, QrCode, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -29,6 +29,7 @@ import Link from 'next/link';
 import type { UserRole } from '@/lib/types';
 import { currencies } from '@/lib/currencies';
 import { mvpLanguages } from '@/lib/languages';
+import QRCode from 'qrcode.react';
 
 
 export default function SettingsPage() {
@@ -73,11 +74,15 @@ export default function SettingsPage() {
     
     const [language, setLanguage] = React.useState('English');
     const [currency, setCurrency] = React.useState('KES');
+    
+    const profileUrl = typeof window !== 'undefined' ? `${window.location.origin}/seller/${user?.id}` : '';
 
     const profileFileInputRef = React.useRef<HTMLInputElement>(null);
     const bannerFileInputRef = React.useRef<HTMLInputElement>(null);
     const idFileInputRef = React.useRef<HTMLInputElement>(null);
     const catalogFileInputRef = React.useRef<HTMLInputElement>(null);
+    const qrCodeRef = React.useRef<HTMLDivElement>(null);
+
 
     // --- LOGIC & EFFECTS ---
     const handleNavigate = (href: string) => {
@@ -327,6 +332,24 @@ export default function SettingsPage() {
           toast({ title: "Currency Updated", description: `Your default currency is now ${newCurrency}.` });
         }
     }
+
+    const handleCopyUrl = () => {
+        navigator.clipboard.writeText(profileUrl);
+        toast({ title: "Link Copied!", description: "Your profile URL is on your clipboard." });
+    };
+
+    const handleDownloadQrCode = () => {
+        const qrCodeCanvas = qrCodeRef.current?.querySelector('canvas');
+        if (qrCodeCanvas) {
+            const dataUrl = qrCodeCanvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = `${user?.name?.split(' ').join('_') || 'profile'}_qrcode.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
 
     const isKycSubmitted = user?.kyc?.status && user.kyc.status !== 'unverified';
     const isKycFormComplete = idType && idNumber && idDocumentPreview;
@@ -885,18 +908,31 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="lg:col-span-1 space-y-8">
-                     {/* VirtualPay Balance */}
+                    {/* Share Profile */}
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Wallet className="h-5 w-5" /> VirtualPay Balance</CardTitle>
-                            <CardDescription>Your Gateway to Shop ZA Africa.</CardDescription>
+                            <CardTitle className="flex items-center gap-2"><Share2 className="h-5 w-5" /> Share Your Profile</CardTitle>
+                            <CardDescription>Easily share your profile with a link or QR code.</CardDescription>
                         </CardHeader>
-                        <CardContent>
-                            <div className="text-3xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</div>
-                            <p className="text-xs text-muted-foreground mt-1">Your available account balance.</p>
+                        <CardContent className="space-y-4">
+                            <div ref={qrCodeRef} className="p-4 bg-muted rounded-lg flex justify-center">
+                                <QRCode value={profileUrl} size={160} bgColor="hsl(var(--muted))" fgColor="hsl(var(--foreground))" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="profile-url">Your Profile Link</Label>
+                                <div className="flex items-center gap-2">
+                                    <Input id="profile-url" readOnly value={profileUrl} />
+                                    <Button size="icon" variant="outline" onClick={handleCopyUrl}><LinkIcon className="h-4 w-4" /></Button>
+                                </div>
+                            </div>
                         </CardContent>
+                        <CardFooter>
+                            <Button variant="outline" className="w-full" onClick={handleDownloadQrCode}>
+                                <Download className="mr-2 h-4 w-4" /> Download QR Code
+                            </Button>
+                        </CardFooter>
                     </Card>
-
+                    
                     {/* Payment Methods */}
                     <Card>
                         <CardHeader>
