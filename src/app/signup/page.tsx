@@ -20,6 +20,7 @@ export default function SignUpPage() {
   const { login } = useAuth();
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const [role, setRole] = React.useState<UserRole>('buyer');
   const [country, setCountry] = React.useState('');
   const [city, setCity] = React.useState('');
@@ -34,7 +35,7 @@ export default function SignUpPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const location = city && country ? `${city}, ${country}` : city || country;
-    login({ name: name || 'New User', email, role, location }, true);
+    login({ name: name || 'New User', email, password, role, location }, true);
   };
 
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
@@ -129,7 +130,7 @@ export default function SignUpPage() {
             </div>
             <div className="space-y-2 relative">
               <Label htmlFor="password" className="text-white/90">Password</Label>
-              <Input id="password" type={showPassword ? 'text' : 'password'} required placeholder="Enter your password" className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"/>
+              <Input id="password" type={showPassword ? 'text' : 'password'} required placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} className="bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"/>
               <Button
                 type="button"
                 variant="ghost"
