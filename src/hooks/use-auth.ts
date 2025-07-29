@@ -67,7 +67,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             .eq('user_id', session.user.id)
             .single();
 
-        if (error && error.code !== 'PGRST116') {
+        if (error && error.code !== 'PGRST116') { // Ignore "No rows found" error
              console.error('Error fetching profile:', error);
              logout();
         } else {
@@ -79,6 +79,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(null);
         setAuthState('unauthenticated');
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);
   
   React.useEffect(() => {
@@ -164,13 +165,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             toast({ title: 'Sign Up Failed', description: signUpError.message, variant: 'destructive' });
             return;
         }
-        
-        toast({ 
-            title: 'Account Created!', 
-            description: 'Please check your email for a confirmation link to activate your account.',
-            duration: 10000
-        });
-        router.push('/login');
+
+        if (signUpData.user) {
+            // Create a profile entry client-side, bypassing the faulty trigger
+            const { error: profileError } = await supabase
+                .from('profiles')
+                .insert({ user_id: signUpData.user.id });
+
+            if (profileError) {
+                toast({ title: 'Profile Creation Failed', description: profileError.message, variant: 'destructive' });
+                // Consider deleting the auth user here for cleanup
+                return;
+            }
+
+            toast({ 
+                title: 'Account Created!', 
+                description: 'Please check your email for a confirmation link to activate your account.',
+                duration: 10000
+            });
+            router.push('/login');
+        }
 
     } else {
         if (!userData.identifier || !userData.password) {
@@ -206,35 +220,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const updateUser = async (newUserData: Partial<User>) => {
     if (authState !== 'authenticated' || !user) return;
     
-    // Separate auth data from profile data
-    const { name, image, ...otherData } = newUserData;
+    const { name, image, business_name, ...otherProfileData } = newUserData;
     const authUpdate: { data?: { [key: string]: any } } = { data: {} };
     const profileUpdate: { [key:string]: any } = {};
 
+    // Prepare auth user metadata update
     if (name) authUpdate.data!.name = name;
-    if (image) authUpdate.data!.image = image; // Use a consistent key
+    if (image) authUpdate.data!.image = image;
     
-    // Update Supabase auth user metadata
     if (Object.keys(authUpdate.data!).length > 0) {
-        const { data: updatedAuthUser, error: authError } = await supabase.auth.updateUser(authUpdate);
+        const { error: authError } = await supabase.auth.updateUser(authUpdate);
         if (authError) {
             toast({ title: "Auth Update Failed", description: authError.message, variant: "destructive" });
             return;
         }
     }
     
-    // Update public profile data
-    if (otherData.business_name) {
-        profileUpdate.business_name = otherData.business_name;
-    }
+    // Prepare public profile update
+    if (business_name) profileUpdate.business_name = business_name;
+    Object.assign(profileUpdate, otherProfileData);
     
     if (Object.keys(profileUpdate).length > 0) {
-        const { data: updatedProfile, error: profileError } = await supabase
+        const { error: profileError } = await supabase
             .from('profiles')
             .update(profileUpdate)
-            .eq('user_id', user.id)
-            .select()
-            .single();
+            .eq('user_id', user.id);
 
         if (profileError) {
             toast({ title: "Profile Update Failed", description: profileError.message, variant: "destructive" });
@@ -242,7 +252,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }
 
-    // After all updates, refetch the user to update the state
     await checkUser();
 };
 

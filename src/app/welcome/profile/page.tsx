@@ -66,7 +66,6 @@ export default function ProfileSetupPage() {
             description: 'Your profile information has been saved.',
         });
 
-        // For sellers/shylocks/affiliates, go to next step. For buyers, go to dashboard.
         if (user?.role === 'seller' && !user.seller_category) {
             router.push('/welcome/seller-category');
         } else if (user?.role === 'seller' && user.seller_category) {
@@ -141,5 +140,3 @@ export default function ProfileSetupPage() {
         </div>
     );
 }
-
-    

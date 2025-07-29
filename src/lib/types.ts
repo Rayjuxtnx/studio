@@ -1,11 +1,10 @@
 
 
-
-
 export type Profile = {
   user_id: string;
   business_name?: string;
   created_at: string;
+  seller_category?: SellerCategory;
 };
 
 export type Notification = {
@@ -24,15 +23,15 @@ export type Product = {
   category: string;
   'data-ai-hint'?: string;
   negotiable?: boolean;
-  seller_id: string; // Corresponds to user_id in profiles
+  seller_id: string; 
   sellerName: string;
-  sellerImage?: string; // Added to link product with seller avatar
+  sellerImage?: string; 
   stock?: number;
   status?: 'Active' | 'Inactive' | 'Out of Stock' | 'Pending' | 'Rejected';
   rating?: number;
   review_count?: number;
   isFeatured?: boolean;
-  created_at?: string; // Added for tracking new products
+  created_at?: string; 
   videoUrl?: string;
   is_ad?: boolean;
 };
@@ -58,7 +57,7 @@ export type UserLoan = {
   lenderId: string;
   borrowerId: string;
   amount: number;
-  interestRate: number; // The rate at which the loan was given
+  interestRate: number; 
   dueDate: string;
   status: 'unpaid' | 'paid';
   repaymentDate?: string;
@@ -165,7 +164,6 @@ export type Post = {
     comments: PostComment[];
 };
 
-// Represents the combined user data from auth.users and public.profiles
 export type User = {
   id:string;
   name: string;
@@ -270,5 +268,3 @@ export type Transaction = {
   recipient_id?: string;
   recipient_name?: string;
 };
-
-    
