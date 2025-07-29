@@ -27,13 +27,13 @@ import {
 
 
 export default function ReportDetailsPage({ params }: { params: { reportId: string } }) {
-    const reportId = params.reportId;
     const [report, setReport] = React.useState<Report | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
     const { toast } = useToast();
     const router = useRouter();
 
     const loadData = React.useCallback(() => {
+        const reportId = params.reportId;
         if (!reportId) return;
         try {
             const allReports: Report[] = JSON.parse(localStorage.getItem('reports') || '[]');
@@ -73,13 +73,14 @@ export default function ReportDetailsPage({ params }: { params: { reportId: stri
         } finally {
             setIsLoading(false);
         }
-    }, [reportId]);
+    }, [params.reportId]);
     
     React.useEffect(() => {
         loadData();
     }, [loadData]);
     
     const updateReportStatus = (newStatus: 'Resolved' | 'Pending') => {
+        const reportId = params.reportId;
         const allReports: Report[] = JSON.parse(localStorage.getItem('reports') || '[]');
         const updatedReports = allReports.map(r => r.id === reportId ? { ...r, status: newStatus } : r);
         localStorage.setItem('reports', JSON.stringify(updatedReports));

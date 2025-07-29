@@ -21,7 +21,6 @@ import Image from 'next/image';
 
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
-  const sellerId = params.sellerId;
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
   
@@ -30,6 +29,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   const [isLoading, setIsLoading] = React.useState(true);
 
   const loadData = React.useCallback(() => {
+    const sellerId = params.sellerId;
     if (sellerId) {
         setIsLoading(true);
         try {
@@ -53,7 +53,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
             setIsLoading(false);
         }
     }
-  }, [sellerId]);
+  }, [params.sellerId]);
 
   React.useEffect(() => {
     loadData();
@@ -80,6 +80,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   };
 
   const handleFollow = () => {
+    const sellerId = params.sellerId;
     if (!currentUser) {
         toast({ title: "Login Required", description: "You must be logged in to follow a seller.", variant: "destructive" });
         return;
@@ -87,8 +88,8 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
     toggleFollow(sellerId);
   }
 
-  const isFollowing = currentUser?.following?.includes(sellerId) ?? false;
-  const isOwnProfile = currentUser?.id === sellerId;
+  const isFollowing = currentUser?.following?.includes(params.sellerId) ?? false;
+  const isOwnProfile = currentUser?.id === params.sellerId;
 
   if (isLoading) {
     return (
@@ -172,11 +173,11 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
                   <Users className="mr-2 h-4 w-4" />{isFollowing ? 'Following' : 'Follow'}
                 </Button>
                 {isLender ? (
-                  <Button asChild disabled={isFrozen}><Link href={`/loans/${seller.id}`}><HandCoins className="mr-2 h-4 w-4" />Request Loan</Link></Button>
+                  <Button asChild disabled={isFrozen}><Link href={`/loans/${params.sellerId}`}><HandCoins className="mr-2 h-4 w-4" />Request Loan</Link></Button>
                 ) : (
                   <Button onClick={handleMessageSeller} disabled={isFrozen}><MessageSquare className="mr-2 h-4 w-4" />Message</Button>
                 )}
-                <Button asChild variant="outline" disabled={isFrozen}><Link href={`/seller/${seller.id}/products`}><Package className="mr-2 h-4 w-4"/>View Products</Link></Button>
+                <Button asChild variant="outline" disabled={isFrozen}><Link href={`/seller/${params.sellerId}/products`}><Package className="mr-2 h-4 w-4"/>View Products</Link></Button>
               </div>
             )}
           </div>

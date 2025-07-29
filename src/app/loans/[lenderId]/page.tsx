@@ -16,7 +16,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Link from 'next/link';
 
 export default function LenderLoanApplicationPage({ params }: { params: { lenderId: string } }) {
-    const lenderId = params.lenderId;
     const { user: currentUser } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
@@ -27,6 +26,7 @@ export default function LenderLoanApplicationPage({ params }: { params: { lender
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     React.useEffect(() => {
+        const lenderId = params.lenderId;
         if (lenderId) {
             try {
                 const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
@@ -39,10 +39,11 @@ export default function LenderLoanApplicationPage({ params }: { params: { lender
                 console.error("Failed to load lender data", error);
             }
         }
-    }, [lenderId]);
+    }, [params.lenderId]);
 
     const handleApply = (e: React.FormEvent) => {
         e.preventDefault();
+        const lenderId = params.lenderId;
         if (!currentUser) {
             toast({ title: "Please log in", description: "You must be logged in to apply for a loan.", variant: "destructive" });
             router.push('/login');
@@ -106,7 +107,7 @@ export default function LenderLoanApplicationPage({ params }: { params: { lender
         <div className="bg-muted/40 min-h-screen py-12">
             <div className="container mx-auto px-4">
                  <Button variant="ghost" asChild className="mb-4">
-                    <Link href={`/seller/${lenderId}`}>
+                    <Link href={`/seller/${params.lenderId}`}>
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Lender's Profile
                     </Link>

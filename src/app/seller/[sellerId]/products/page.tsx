@@ -11,12 +11,12 @@ import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SellerProductsPage({ params }: { params: { sellerId: string } }) {
-    const sellerId = params.sellerId;
     const [seller, setSeller] = React.useState<User | null>(null);
     const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
 
     React.useEffect(() => {
+        const sellerId = params.sellerId;
         if (sellerId) {
             try {
                 const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
@@ -36,7 +36,7 @@ export default function SellerProductsPage({ params }: { params: { sellerId: str
                 setIsLoading(false);
             }
         }
-    }, [sellerId]);
+    }, [params.sellerId]);
 
     if (isLoading) {
         return (
@@ -62,7 +62,7 @@ export default function SellerProductsPage({ params }: { params: { sellerId: str
     return (
         <div className="container mx-auto px-4 py-12">
             <Button variant="ghost" asChild className="mb-8">
-                <Link href={`/seller/${sellerId}`}>
+                <Link href={`/seller/${params.sellerId}`}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Profile
                 </Link>

@@ -16,7 +16,6 @@ import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
 export default function ProductDetailPage({ params }: { params: { productId: string } }) {
-    const productId = params.productId;
     const [product, setProduct] = React.useState<Product | null>(null);
     const [seller, setSeller] = React.useState<User | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);
@@ -24,6 +23,7 @@ export default function ProductDetailPage({ params }: { params: { productId: str
     const { toast } = useToast();
 
     React.useEffect(() => {
+        const productId = params.productId;
         if (productId) {
             try {
                 const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
@@ -43,7 +43,7 @@ export default function ProductDetailPage({ params }: { params: { productId: str
                 setIsLoading(false);
             }
         }
-    }, [productId]);
+    }, [params.productId]);
 
     if (isLoading) {
         return (
