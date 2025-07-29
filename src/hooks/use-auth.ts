@@ -48,7 +48,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 .eq('id', session.user.id)
                 .single();
             
-            if (profileError && profileError.code !== 'PGRST116') { // Ignore "No rows found" error during initial signup
+            if (profileError && profileError.code !== 'PGRST116') { 
                 console.error('Error fetching user profile:', profileError);
                 await supabase.auth.signOut();
                 setUser(null);
@@ -90,7 +90,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     setAuthState('authenticated');
                     performRedirect(userProfile as User);
                 } else {
-                    // This can happen briefly after signup, wait for profile creation.
                     setAuthState('loading');
                 }
             } catch (error) {
@@ -108,7 +107,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => {
       authListener.subscription.unsubscribe();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
   const performRedirect = (userToRedirect: User) => {
@@ -116,7 +114,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     if (userToRedirect.role === 'admin') {
         router.push('/dashboard/admin/overview');
-    } else if (!hasCompletedProfile) {
+    } else if (!userToRedirect.bio && !userToRedirect.businessName) { // A simpler check for first-time setup
         router.push('/welcome/profile');
     } else if (userToRedirect.role === 'seller' && !userToRedirect.sellerCategory) {
         router.push('/welcome/seller-category');

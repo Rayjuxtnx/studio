@@ -34,8 +34,7 @@ export default function SellerCategoryPage() {
     const [selectedCategory, setSelectedCategory] = React.useState<SellerCategory | null>(null);
 
     React.useEffect(() => {
-        // Redirect if not logged in or not a seller
-        if (!user || user.role !== 'seller') {
+        if (!user) {
             router.replace('/login');
         }
     }, [user, router]);

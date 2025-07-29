@@ -25,7 +25,6 @@ export default function ProfileSetupPage() {
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
     React.useEffect(() => {
-        // Redirect if not logged in or user is somehow null
         if (!user) {
             router.replace('/login');
         } else {
@@ -64,10 +63,10 @@ export default function ProfileSetupPage() {
             description: 'Your profile information has been saved.',
         });
 
-        // For sellers/shylocks/affiliates, go to payout setup. For buyers, go to dashboard.
-        if (user?.role === 'seller' && !user.sellerCategory) {
+        // For sellers/shylocks/affiliates, go to next step. For buyers, go to dashboard.
+        if (user?.role === 'seller') {
             router.push('/welcome/seller-category');
-        } else if (user?.role === 'seller' || user?.role === 'shylock' || user?.role === 'affiliate') {
+        } else if (user?.role === 'shylock' || user?.role === 'affiliate') {
             router.push('/welcome/payouts');
         } else {
             router.push('/dashboard');
