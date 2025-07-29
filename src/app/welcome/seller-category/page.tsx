@@ -57,11 +57,11 @@ export default function SellerCategoryPage() {
             description: `You are now set up as a ${selectedCategory}.`,
         });
 
-        router.push('/welcome/profile');
+        router.push('/welcome/payouts');
     };
     
      const handleSkip = () => {
-        router.push('/welcome/profile');
+        router.push('/welcome/payouts');
     };
 
     return (

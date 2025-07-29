@@ -65,12 +65,10 @@ export default function ProfileSetupPage() {
         });
 
         // For sellers/shylocks/affiliates, go to payout setup. For buyers, go to dashboard.
-        if (user?.role === 'seller' || user?.role === 'shylock' || user?.role === 'affiliate') {
-             if (user.role === 'seller' && !user.sellerCategory) {
-                router.push('/welcome/seller-category');
-            } else {
-                router.push('/welcome/payouts');
-            }
+        if (user?.role === 'seller' && !user.sellerCategory) {
+            router.push('/welcome/seller-category');
+        } else if (user?.role === 'seller' || user?.role === 'shylock' || user?.role === 'affiliate') {
+            router.push('/welcome/payouts');
         } else {
             router.push('/dashboard');
         }
