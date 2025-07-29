@@ -60,9 +60,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 setUser(userProfile as User);
                 setAuthState('authenticated');
             } else {
-                 // Still loading profile, or it's a new user without a profile entry yet.
-                 // Let's keep it loading until the auth state change triggers another check.
-                 setAuthState('loading');
+                 setAuthState('unauthenticated');
             }
         } else {
             setUser(null);
@@ -114,12 +112,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
   
   const performRedirect = (userToRedirect: User) => {
-     if (userToRedirect.role === 'admin') {
-         router.push('/dashboard/admin/overview');
+    const hasCompletedProfile = userToRedirect.bio !== undefined || userToRedirect.businessName !== undefined || userToRedirect.image !== undefined;
+
+    if (userToRedirect.role === 'admin') {
+        router.push('/dashboard/admin/overview');
+    } else if (!hasCompletedProfile) {
+        router.push('/welcome/profile');
     } else if (userToRedirect.role === 'seller' && !userToRedirect.sellerCategory) {
         router.push('/welcome/seller-category');
-    } else if (!userToRedirect.bio && !userToRedirect.businessName && !userToRedirect.image) {
-        router.push('/welcome/profile');
     } else {
         router.push('/dashboard');
     }
@@ -229,10 +229,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     delete updateData[key];
                 }
             }
-        }
-        
-        if (updateData.seller_category) {
-            updateData['seller_category'] = updateData.seller_category;
         }
 
         const { data, error } = await supabase
