@@ -7,8 +7,10 @@ import { useToast } from '@/hooks/use-toast';
 import type { User, UserRole, Notification } from '@/lib/types';
 import { createClient } from '@/lib/supabase/client';
 
+type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
+
 type AuthState = {
-  isLoggedIn: boolean;
+  authState: AuthStatus;
   login: (userData: { 
     identifier: string; 
     password?: string; 
@@ -31,7 +33,7 @@ const AuthContext = React.createContext<AuthState | undefined>(undefined);
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isLoggedIn, setIsLoggedIn] = React.useState(false);
+  const [authState, setAuthState] = React.useState<AuthStatus>('loading');
   const [user, setUser] = React.useState<User | null>(null);
   const router = useRouter();
   const { toast } = useToast();
@@ -51,25 +53,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             if (profileError || !userProfile) {
                 if (profileError) console.error('Error fetching user profile:', profileError);
                 await supabase.auth.signOut();
-                setIsLoggedIn(false);
+                setAuthState('unauthenticated');
                 setUser(null);
             } else {
                 if (userProfile.status === 'frozen') {
                     setUser(userProfile as User);
                     router.push('/account-frozen');
                     await supabase.auth.signOut();
+                    setAuthState('unauthenticated');
                 } else {
                     setUser(userProfile as User);
-                    setIsLoggedIn(true);
+                    setAuthState('authenticated');
                 }
             }
         } else {
-            setIsLoggedIn(false);
+            setAuthState('unauthenticated');
             setUser(null);
         }
     } catch (error) {
         console.error("Error in checkUser:", error);
-        setIsLoggedIn(false);
+        setAuthState('unauthenticated');
         setUser(null);
     }
   }, [supabase, router]);
@@ -81,7 +84,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             checkUser();
         }
         if (_event === 'SIGNED_OUT') {
-            setIsLoggedIn(false);
+            setAuthState('unauthenticated');
             setUser(null);
             router.push('/login');
         }
@@ -114,7 +117,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             status: 'active',
         };
         setUser(adminUser);
-        setIsLoggedIn(true);
+        setAuthState('authenticated');
         router.push('/dashboard/admin/overview');
     } else {
         toast({ title: 'Login Failed', description: 'Invalid passkey.', variant: 'destructive' });
@@ -208,7 +211,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
   
   const updateUser = async (newUserData: Partial<User>) => {
-    if (isLoggedIn && user) {
+    if (authState === 'authenticated' && user) {
       const { data, error } = await supabase
         .from('users')
         .update(newUserData)
@@ -251,7 +254,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const value = { isLoggedIn, login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };
+  const value = { authState, login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };

@@ -89,7 +89,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoggedIn, logout } = useAuth();
+  const { user, authState, logout } = useAuth();
   const { startLoading } = useLoading();
   const isMobile = useIsMobile();
 
@@ -152,7 +152,13 @@ export default function DashboardLayout({
     
   const isAdmin = user?.role === 'admin';
 
-  if (!isLoggedIn) {
+  React.useEffect(() => {
+    if (authState === 'unauthenticated') {
+      router.replace('/login');
+    }
+  }, [authState, router]);
+
+  if (authState === 'loading' || !user) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="w-full max-w-md p-8 space-y-4">
