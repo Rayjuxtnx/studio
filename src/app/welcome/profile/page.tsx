@@ -47,7 +47,7 @@ export default function ProfileSetupPage() {
         }
     };
     
-    const handleContinue = () => {
+    const handleContinue = async () => {
         if (!name.trim()) {
             toast({
                 title: 'Name Required',
@@ -57,7 +57,7 @@ export default function ProfileSetupPage() {
             return;
         }
 
-        updateUser({ name, bio, businessName, image: imagePreview || undefined });
+        await updateUser({ name, bio, businessName, image: imagePreview || undefined });
         
         toast({
             title: 'Profile Updated!',
@@ -66,7 +66,11 @@ export default function ProfileSetupPage() {
 
         // For sellers/shylocks/affiliates, go to payout setup. For buyers, go to dashboard.
         if (user?.role === 'seller' || user?.role === 'shylock' || user?.role === 'affiliate') {
-            router.push('/welcome/payouts');
+             if (user.role === 'seller' && !user.sellerCategory) {
+                router.push('/welcome/seller-category');
+            } else {
+                router.push('/welcome/payouts');
+            }
         } else {
             router.push('/dashboard');
         }

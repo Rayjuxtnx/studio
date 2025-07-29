@@ -48,17 +48,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 .eq('id', session.user.id)
                 .single();
             
-            if (profileError || !userProfile) {
-                if (profileError) console.error('Error fetching user profile:', profileError);
+            if (profileError && profileError.code !== 'PGRST116') { // Ignore "No rows found" error during initial signup
+                console.error('Error fetching user profile:', profileError);
                 await supabase.auth.signOut();
                 setUser(null);
                 setAuthState('unauthenticated');
-            } else {
+                return;
+            }
+
+            if (userProfile) {
                 setUser(userProfile as User);
                 setAuthState('authenticated');
-                if (userProfile.status === 'frozen') {
-                    router.replace('/account-frozen');
-                }
+            } else {
+                 // Still loading profile, or it's a new user without a profile entry yet.
+                 // Let's keep it loading until the auth state change triggers another check.
+                 setAuthState('loading');
             }
         } else {
             setUser(null);
@@ -69,14 +73,32 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(null);
         setAuthState('unauthenticated');
     }
-  }, [supabase, router]);
+  }, [supabase]);
 
   React.useEffect(() => {
     checkUser();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
         if (event === 'SIGNED_IN') {
-            checkUser();
+             try {
+                const { data: userProfile } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('id', session!.user.id)
+                    .single();
+
+                if (userProfile) {
+                    setUser(userProfile as User);
+                    setAuthState('authenticated');
+                    performRedirect(userProfile as User);
+                } else {
+                    // This can happen briefly after signup, wait for profile creation.
+                    setAuthState('loading');
+                }
+            } catch (error) {
+                console.error('Error fetching profile on SIGNED_IN:', error);
+                setAuthState('unauthenticated');
+            }
         }
         if (event === 'SIGNED_OUT') {
             setUser(null);
@@ -88,7 +110,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => {
       authListener.subscription.unsubscribe();
     };
-  }, [checkUser, supabase, router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   
   const performRedirect = (userToRedirect: User) => {
      if (userToRedirect.role === 'admin') {
@@ -185,21 +208,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
             return;
         }
-
-        if (session) {
-            const { data: userProfile } = await supabase
-                .from('users')
-                .select('*')
-                .eq('id', session.user.id)
-                .single();
-            if (userProfile) {
-                setUser(userProfile as User);
-                setAuthState('authenticated');
-                performRedirect(userProfile as User);
-            } else {
-                 router.push('/dashboard');
-            }
-        }
     }
   };
 
@@ -222,6 +230,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 }
             }
         }
+        
+        if (updateData.seller_category) {
+            updateData['seller_category'] = updateData.seller_category;
+        }
 
         const { data, error } = await supabase
             .from('users')
@@ -234,7 +246,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             toast({ title: "Update Failed", description: error.message, variant: "destructive" });
         } else if (data) {
             setUser(data as User);
-            toast({ title: "Profile Updated", description: "Your information has been saved." });
         }
     }
 };

@@ -158,7 +158,7 @@ export default function DashboardLayout({
     }
   }, [authState, router]);
 
-  if (authState === 'loading' || !user) {
+  if (authState === 'loading') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="w-full max-w-md p-8 space-y-4">
@@ -172,6 +172,19 @@ export default function DashboardLayout({
       </div>
     );
   }
+
+  if (authState === 'unauthenticated' || !user) {
+    // This state will be brief as the useEffect above will redirect.
+    // Returning a loader is a good practice to prevent flashing content.
+     return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="w-full max-w-md p-8 space-y-4">
+            <h1 className='text-2xl font-headline text-center'>Redirecting to login...</h1>
+        </div>
+      </div>
+    );
+  }
+
 
   if (isAdmin) {
     return (
