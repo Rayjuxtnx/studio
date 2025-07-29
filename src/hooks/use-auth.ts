@@ -60,7 +60,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 setUser(userProfile as User);
                 setAuthState('authenticated');
             } else {
-                 setAuthState('unauthenticated');
+                 // This case happens if a user is in auth.users but not public.users yet
+                 // It's a transient state during signup, so we can treat it as loading.
+                 setAuthState('loading');
             }
         } else {
             setUser(null);
@@ -73,11 +75,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [supabase]);
 
+  const performRedirect = (userToRedirect: User) => {
+    if (userToRedirect.role === 'admin') {
+        router.push('/dashboard/admin/overview');
+    } else if (!userToRedirect.bio && !userToRedirect.businessName && !userToRedirect.image) {
+        router.push('/welcome/profile');
+    } else if (userToRedirect.role === 'seller' && !userToRedirect.seller_category) {
+        router.push('/welcome/seller-category');
+    } else {
+        router.push('/dashboard');
+    }
+  };
+  
   React.useEffect(() => {
     checkUser();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN') {
+        if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
              try {
                 const { data: userProfile } = await supabase
                     .from('users')
@@ -86,14 +100,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     .single();
 
                 if (userProfile) {
-                    setUser(userProfile as User);
+                    const currentUser = userProfile as User;
+                    setUser(currentUser);
                     setAuthState('authenticated');
-                    performRedirect(userProfile as User);
+                    if(event === 'SIGNED_IN') {
+                        performRedirect(currentUser);
+                    }
                 } else {
-                    setAuthState('loading');
+                     // This can happen right after signup, before the trigger creates the public user.
+                     // We wait a bit and re-check.
+                     setTimeout(() => checkUser(), 1000);
                 }
             } catch (error) {
-                console.error('Error fetching profile on SIGNED_IN:', error);
+                console.error('Error fetching profile on state change:', error);
                 setAuthState('unauthenticated');
             }
         }
@@ -107,21 +126,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => {
       authListener.subscription.unsubscribe();
     };
-  }, []);
-  
-  const performRedirect = (userToRedirect: User) => {
-    const hasCompletedProfile = userToRedirect.bio !== undefined || userToRedirect.businessName !== undefined || userToRedirect.image !== undefined;
-
-    if (userToRedirect.role === 'admin') {
-        router.push('/dashboard/admin/overview');
-    } else if (!userToRedirect.bio && !userToRedirect.businessName) { // A simpler check for first-time setup
-        router.push('/welcome/profile');
-    } else if (userToRedirect.role === 'seller' && !userToRedirect.sellerCategory) {
-        router.push('/welcome/seller-category');
-    } else {
-        router.push('/dashboard');
-    }
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkUser, supabase]);
 
 
   const loginWithPasskey = (passkey: string) => {
@@ -132,7 +138,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             email: 'admin@platform.com',
             role: 'admin',
             status: 'active',
-        };
+        } as User;
         setUser(adminUser);
         setAuthState('authenticated');
         router.push('/dashboard/admin/overview');
@@ -215,17 +221,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   const updateUser = async (newUserData: Partial<User>) => {
     if (authState === 'authenticated' && user) {
-        let updateData: { [key: string]: any } = { ...newUserData };
-
+        
         const camelToSnakeCase = (str: string) => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+        let updateData: { [key: string]: any } = {};
 
-        for (const key in updateData) {
-            if (Object.prototype.hasOwnProperty.call(updateData, key)) {
+        for (const key in newUserData) {
+            if (Object.prototype.hasOwnProperty.call(newUserData, key)) {
                 const snakeKey = camelToSnakeCase(key);
-                if (snakeKey !== key) {
-                    updateData[snakeKey] = updateData[key];
-                    delete updateData[key];
-                }
+                updateData[snakeKey] = (newUserData as any)[key];
             }
         }
 

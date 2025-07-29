@@ -29,7 +29,7 @@ export default function ProfileSetupPage() {
             router.replace('/login');
         } else {
             setName(user.name);
-            setBusinessName(user.businessName || '');
+            setBusinessName(user.business_name || '');
             setBio(user.bio || '');
             setImagePreview(user.image || null);
         }
@@ -64,8 +64,10 @@ export default function ProfileSetupPage() {
         });
 
         // For sellers/shylocks/affiliates, go to next step. For buyers, go to dashboard.
-        if (user?.role === 'seller') {
+        if (user?.role === 'seller' && !user.seller_category) {
             router.push('/welcome/seller-category');
+        } else if (user?.role === 'seller' && user.seller_category) {
+             router.push('/dashboard');
         } else if (user?.role === 'shylock' || user?.role === 'affiliate') {
             router.push('/welcome/payouts');
         } else {
