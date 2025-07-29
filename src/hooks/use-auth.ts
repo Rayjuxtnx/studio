@@ -151,12 +151,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
             email: userData.email,
             password: userData.password,
+            phone: userData.phone,
             options: {
                 data: {
                     name: userData.name, // This goes into raw_user_meta_data for the trigger
                     role: userData.role,
                     location: userData.location,
-                    phone: userData.phone, // Pass phone here for the trigger as well if needed
                 },
                  emailRedirectTo: `${window.location.origin}/auth/callback`
             }
@@ -209,20 +209,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (authState !== 'authenticated' || !user) return;
     
     // Separate auth data from profile data
-    const { name, image, ...profileData } = newUserData;
-    const authUpdate: { data: { [key: string]: any } } = { data: {} };
-    const profileUpdate: { [key: string]: any } = {};
+    const { name, image, business_name, ...otherProfileData } = newUserData;
+    const authUpdate: { data?: { [key: string]: any }, password?: string, email?: string, phone?: string } = { data: {} };
+    const profileUpdate: { [key:string]: any } = {};
 
-    if (name) authUpdate.data.name = name;
-    if (image) authUpdate.data.avatar_url = image;
+    if (name) authUpdate.data!.name = name;
+    if (image) authUpdate.data!.avatar_url = image;
     
-    // This is a simplified assumption. For a real app, you would map `newUserData` keys
-    // to their respective tables (auth.users.user_metadata or public.profiles)
-    if (profileData.business_name) profileUpdate.business_name = profileData.business_name;
-    // Add other profile fields here as needed
+    if (Object.keys(authUpdate.data!).length === 0) {
+        delete authUpdate.data;
+    }
+    
+    if (business_name) profileUpdate.business_name = business_name;
     
     // --- Update Auth User Metadata ---
-    if (Object.keys(authUpdate.data).length > 0) {
+    if (Object.keys(authUpdate).length > 0) {
         const { data: updatedAuthUser, error: authError } = await supabase.auth.updateUser(authUpdate);
         if (authError) {
             toast({ title: "Auth Update Failed", description: authError.message, variant: "destructive" });
