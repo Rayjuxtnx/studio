@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { User, LendingPackage } from '@/lib/types';
+import { createClient } from '@/lib/supabase/client';
 
 
 const mockPropertyData: any[] = [];
@@ -97,24 +98,25 @@ const MarketplaceTable = ({ data, type }: { data: any[], type: string }) => {
 
 export default function AdminMarketplacesPage() {
   const [lendingPackages, setLendingPackages] = React.useState<LendingPackage[]>([]);
+  const supabase = createClient();
+  const { toast } = useToast();
   
-  const loadData = React.useCallback(() => {
+  const loadData = React.useCallback(async () => {
     try {
-        const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-        const allPackages = users.flatMap(user => user.lendingPackages || []);
+        const { data, error } = await supabase.from('users').select('lending_packages').not('lending_packages', 'is', null);
+        if (error) throw error;
+        
+        const allPackages = data.flatMap(user => user.lending_packages || []);
         setLendingPackages(allPackages);
     } catch (e) {
         console.error("Failed to load marketplace data", e);
+        toast({ title: "Error", description: "Could not load lending packages." });
     }
-  }, []);
+  }, [supabase, toast]);
 
 
   React.useEffect(() => {
     loadData();
-    window.addEventListener('storage', loadData);
-    return () => {
-        window.removeEventListener('storage', loadData);
-    }
   }, [loadData]);
 
   return (

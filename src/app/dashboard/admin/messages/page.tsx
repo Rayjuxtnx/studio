@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { User as AppUser, Post, PostComment } from '@/lib/types';
 import { TimeAgo } from '@/components/shared/time-ago';
+import { createClient } from '@/lib/supabase/client';
 
 type ConversationView = {
     id: string; // post id
@@ -43,33 +44,45 @@ export default function AdminMessagesPage() {
     const [conversations, setConversations] = React.useState<ConversationView[]>([]);
     const [selectedConversation, setSelectedConversation] = React.useState<ConversationView | null>(null);
     const { toast } = useToast();
+    const supabase = createClient();
 
     React.useEffect(() => {
-        try {
-            const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
-            const allPostsWithComments = allUsers.flatMap(user =>
-                (user.posts || []).filter(post => post.comments && post.comments.length > 0).map(post => ({...post, author: user}))
-            );
-            
-            const convs: ConversationView[] = allPostsWithComments.map(post => ({
-                id: post.id,
-                participant: {
-                    id: post.author.id,
-                    name: post.author.name,
-                    image: post.author.image,
-                },
-                lastMessage: { text: post.comments[post.comments.length - 1].text },
-                messages: post.comments,
-                status: 'normal', // Can be enhanced with flagging logic later
-                postText: post.text
-            }));
-            
-            setConversations(convs.sort((a, b) => new Date(b.messages[b.messages.length - 1].createdAt).getTime() - new Date(a.messages[a.messages.length - 1].createdAt).getTime()));
+        const fetchPostsWithComments = async () => {
+            try {
+                const { data: usersWithPosts, error } = await supabase
+                    .from('users')
+                    .select('id, name, image, posts')
+                    .not('posts', 'is', null);
 
-        } catch (e) {
-            console.error("Failed to load posts for moderation", e);
-        }
-    }, []);
+                if (error) throw error;
+                
+                const allPostsWithComments = usersWithPosts.flatMap(user =>
+                    (user.posts || []).filter(post => post.comments && post.comments.length > 0).map(post => ({...post, author: user}))
+                );
+                
+                const convs: ConversationView[] = allPostsWithComments.map(post => ({
+                    id: post.id,
+                    participant: {
+                        id: post.author.id,
+                        name: post.author.name,
+                        image: post.author.image,
+                    },
+                    lastMessage: { text: post.comments[post.comments.length - 1].text },
+                    messages: post.comments,
+                    status: 'normal', // Can be enhanced with flagging logic later
+                    postText: post.text
+                }));
+                
+                setConversations(convs.sort((a, b) => new Date(b.messages[b.messages.length - 1].createdAt).getTime() - new Date(a.messages[a.messages.length - 1].createdAt).getTime()));
+
+            } catch (e) {
+                console.error("Failed to load posts for moderation", e);
+                toast({ title: 'Error', description: 'Could not fetch comment threads.' });
+            }
+        };
+
+        fetchPostsWithComments();
+    }, [supabase, toast]);
     
     const handleModerationAction = (action: string) => {
         toast({

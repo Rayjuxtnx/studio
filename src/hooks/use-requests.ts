@@ -6,7 +6,7 @@ import type { PublicRequest } from '@/lib/types';
 import { useToast } from './use-toast';
 import { useAuth } from './use-auth';
 import { getRequests, addRequest as addRequestAction } from '@/app/actions/request-actions';
-
+import { createClient } from '@/lib/supabase/client';
 
 type RequestsState = {
   requests: PublicRequest[];
@@ -19,14 +19,28 @@ export const RequestsProvider = ({ children }: { children: React.ReactNode }) =>
   const [requests, setRequests] = React.useState<PublicRequest[]>([]);
   const { user } = useAuth();
   const { toast } = useToast();
+  const supabase = createClient();
+
+  const fetchRequests = React.useCallback(async () => {
+      const serverRequests = await getRequests();
+      setRequests(serverRequests);
+    }, []);
 
   React.useEffect(() => {
-    const fetchRequests = async () => {
-        const serverRequests = await getRequests();
-        setRequests(serverRequests);
-    };
     fetchRequests();
-  }, []);
+    
+    const channel = supabase
+      .channel('requests_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, (payload) => {
+          console.log('Requests change received!', payload);
+          fetchRequests();
+      })
+      .subscribe();
+
+    return () => {
+        supabase.removeChannel(channel);
+    };
+  }, [supabase, fetchRequests]);
 
   const addRequest = async (requestData: Omit<PublicRequest, 'id' | 'createdAt' | 'requester'>) => {
     if (!user) {

@@ -20,7 +20,7 @@ import type { LoanRequest, User as AppUser, Order, UserLoan } from '@/lib/types'
 import { addDays, formatDistanceToNow, differenceInMonths } from 'date-fns';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Badge } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
+import { createClient } from '@/lib/supabase/client';
 
 type BorrowerFactSheet = {
     userId: string;
@@ -40,121 +40,100 @@ export default function BorrowerRequestsPage() {
     const [selectedRequest, setSelectedRequest] = React.useState<LoanRequest | null>(null);
     const [factSheet, setFactSheet] = React.useState<BorrowerFactSheet | null>(null);
     const [isAssessing, setIsAssessing] = React.useState(false);
+    const supabase = createClient();
 
 
-    const loadRequests = React.useCallback(() => {
+    const loadRequests = React.useCallback(async () => {
         if (!lenderUser) return;
         try {
-            const allRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
-            const myRequests = allRequests.filter(req => req.lenderId === lenderUser.id && req.status === 'pending');
-            setRequests(myRequests);
+            const { data, error } = await supabase
+                .from('loan_requests')
+                .select('*')
+                .eq('lender_id', lenderUser.id)
+                .eq('status', 'pending');
+            
+            if (error) throw error;
+            setRequests(data as LoanRequest[]);
+
         } catch (error) {
             console.error('Failed to load loan requests', error);
         }
-    }, [lenderUser]);
+    }, [lenderUser, supabase]);
 
     React.useEffect(() => {
         loadRequests();
     }, [loadRequests]);
 
-    const handleAction = (request: LoanRequest, action: 'Approved' | 'Declined') => {
+    const handleAction = async (request: LoanRequest, action: 'Approved' | 'Declined') => {
         if (!lenderUser) return;
 
         try {
-            const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
-            
             if (action === 'Approved') {
-                const lenderIndex = allUsers.findIndex(u => u.id === lenderUser.id);
-                const borrowerIndex = allUsers.findIndex(u => u.id === request.borrowerId);
+                const { error: rpcError } = await supabase
+                    .rpc('approve_loan', {
+                        request_id: request.id,
+                        p_lender_id: lenderUser.id,
+                        p_borrower_id: request.borrowerId,
+                        p_package_id: request.packageId,
+                        p_amount: request.requestedAmount,
+                        p_repayment_days: request.repaymentPeriodDays
+                    });
 
-                if (lenderIndex === -1 || borrowerIndex === -1) {
-                    toast({ title: "Error", description: "Lender or borrower not found.", variant: 'destructive' });
-                    return;
-                }
-                
-                const lender = allUsers[lenderIndex];
-                const borrower = allUsers[borrowerIndex];
-
-                if ((lender.walletBalance || 0) < request.requestedAmount) {
-                    toast({ title: "Insufficient Funds", description: "Your lending wallet balance is too low to approve this loan.", variant: 'destructive' });
-                    return;
+                if (rpcError) {
+                    throw new Error(rpcError.message);
                 }
 
-                const lenderPackage = lender.lendingPackages?.find(p => p.id === request.packageId);
-                if (!lenderPackage) {
-                    toast({ title: "Error", description: "Lending package not found.", variant: 'destructive' });
-                    return;
-                }
-
-                // Update balances
-                const updatedLender = { ...lender, walletBalance: (lender.walletBalance || 0) - request.requestedAmount };
-                
-                // Add loan record to borrower
-                const newLoan: UserLoan = {
-                    orderId: `loan_${request.id}`,
-                    lenderId: lenderUser.id,
-                    borrowerId: borrower.id,
-                    amount: request.requestedAmount,
-                    interestRate: lenderPackage.interestRate,
-                    dueDate: addDays(new Date(), request.repaymentPeriodDays).toISOString(),
-                    status: 'unpaid',
-                };
-                
-                const updatedBorrower = {
-                     ...borrower,
-                     walletBalance: (borrower.walletBalance || 0) + request.requestedAmount,
-                     loans: [...(borrower.loans || []), newLoan]
-                };
-                
-                // Update lender's state in the Auth context
-                updateLender({ walletBalance: updatedLender.walletBalance });
-
-                // Update the master user list with both updated users
-                allUsers[lenderIndex] = updatedLender;
-                allUsers[borrowerIndex] = updatedBorrower;
-                localStorage.setItem('users', JSON.stringify(allUsers));
-                window.dispatchEvent(new StorageEvent('storage', {key: 'users'}));
+                // Optimistically update lender's balance in the UI
+                updateLender({ wallet_balance: (lenderUser.wallet_balance || 0) - request.requestedAmount });
+            } else { // Declined
+                 const { error } = await supabase
+                    .from('loan_requests')
+                    .update({ status: 'rejected' })
+                    .eq('id', request.id);
+                 if (error) throw error;
             }
 
-            const allRequests: LoanRequest[] = JSON.parse(localStorage.getItem('loan_requests') || '[]');
-            const updatedRequests = allRequests.map(r => 
-                r.id === request.id ? { ...r, status: action === 'Approved' ? 'approved' : 'rejected' } : r
-            );
-            localStorage.setItem('loan_requests', JSON.stringify(updatedRequests));
-
             setRequests(prev => prev.filter(r => r.id !== request.id));
-
             toast({
                 title: `Request ${action}`,
                 description: `The loan request has been ${action.toLowerCase()}.`,
             });
             
-        } catch (error) {
-            toast({ title: "Error", description: "An error occurred while processing the request.", variant: 'destructive' });
+        } catch (error: any) {
+            toast({ title: "Error", description: error.message || "An error occurred.", variant: 'destructive' });
             console.error(error);
         }
     };
     
-    const handleViewDetails = (request: LoanRequest) => {
+    const handleViewDetails = async (request: LoanRequest) => {
         setSelectedRequest(request);
         setIsAssessing(true);
         setFactSheet(null);
         
         try {
-            const allUsers: AppUser[] = JSON.parse(localStorage.getItem('users') || '[]');
-            const borrower = allUsers.find(u => u.id === request.borrowerId);
-            if (!borrower) {
+            const { data: borrower, error: borrowerError } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', request.borrowerId)
+                .single();
+
+            if (borrowerError || !borrower) {
                 toast({ title: 'User not found.', variant: 'destructive' });
+                setIsAssessing(false);
                 return;
             }
 
-            const allOrders: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
-            const userOrders = allOrders.filter((o: any) => o.buyerId === borrower.id);
+            const { count: orderCount, error: orderError } = await supabase
+                .from('orders')
+                .select('*', { count: 'exact', head: true })
+                .eq('buyer_id', borrower.id);
+
+            if (orderError) throw orderError;
 
             const paidLoanCount = borrower.loans?.filter(l => l.status === 'paid').length || 0;
             const totalLoanCount = borrower.loans?.length || 0;
             
-            const timeOnPlatform = differenceInMonths(new Date(), new Date(borrower.createdAt || Date.now()));
+            const timeOnPlatform = differenceInMonths(new Date(), new Date(borrower.created_at || Date.now()));
             const kycStatus = borrower.kyc?.status || 'unverified';
 
             setFactSheet({
@@ -162,7 +141,7 @@ export default function BorrowerRequestsPage() {
                 userName: borrower.name,
                 kycStatus,
                 timeOnPlatform,
-                orderCount: userOrders.length,
+                orderCount: orderCount || 0,
                 paidLoanCount,
                 totalLoanCount
             });

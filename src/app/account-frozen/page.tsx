@@ -10,24 +10,36 @@ import { useRouter } from 'next/navigation';
 import { ShieldAlert, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
+import { createClient } from '@/lib/supabase/client';
+import type { Report } from '@/lib/types';
 
 export default function AccountFrozenPage() {
     const { user } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
+    const supabase = createClient();
     const [appealMessage, setAppealMessage] = React.useState('');
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     React.useEffect(() => {
         // Redirect if there's no user or the user is not frozen
-        if (!user || user.status !== 'frozen') {
+        if (user && user.status !== 'frozen') {
             router.replace('/dashboard');
+        }
+         if (!user) {
+            router.replace('/login');
         }
     }, [user, router]);
 
-    const handleSubmitAppeal = (e: React.FormEvent) => {
+    const handleSubmitAppeal = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
+
+        if (!user) {
+            toast({ title: "Not logged in", variant: "destructive"});
+            setIsSubmitting(false);
+            return;
+        }
 
         if (appealMessage.trim().length < 20) {
             toast({
@@ -39,37 +51,33 @@ export default function AccountFrozenPage() {
             return;
         }
 
-        try {
-            const existingReports = JSON.parse(localStorage.getItem('reports') || '[]');
-            const newReport = {
-                id: `rep_${Date.now()}`,
-                type: 'User',
-                reason: 'Account Suspension Appeal',
-                details: appealMessage,
-                reporterId: user?.id,
-                reporterName: user?.name,
-                targetId: user?.id, // The user is reporting about themselves
-                targetName: user?.name,
-                targetImage: user?.image,
-                date: new Date().toISOString(),
-                status: 'Pending',
-            };
-            localStorage.setItem('reports', JSON.stringify([...existingReports, newReport]));
-        
-            toast({
-                title: 'Appeal Submitted',
-                description: 'Your appeal is under review. Please check back after 24 hours.',
-            });
+        const newReport: Omit<Report, 'id' | 'date'> = {
+            type: 'User',
+            reason: 'Account Suspension Appeal',
+            details: appealMessage,
+            reporter_id: user.id,
+            reporter_name: user.name,
+            target_id: user.id, // The user is reporting about themselves
+            target_name: user.name,
+            target_image: user.image,
+            status: 'Pending',
+        };
 
-            // Redirect to homepage after submission
-            router.push('/');
-        } catch (error) {
+        const { error } = await supabase.from('reports').insert([newReport]);
+        
+        if (error) {
              toast({
                 title: 'Error',
                 description: 'Could not submit your appeal. Please try again.',
                 variant: 'destructive',
             });
             setIsSubmitting(false);
+        } else {
+            toast({
+                title: 'Appeal Submitted',
+                description: 'Your appeal is under review. Please check back after 24 hours.',
+            });
+            router.push('/');
         }
     };
 

@@ -22,6 +22,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent
 } from '@/components/ui/dropdown-menu';
+import { useOrders } from '@/hooks/use-orders';
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Completed: 'default',
@@ -32,35 +33,18 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive'
 
 export default function AdminOrdersPage() {
     const { toast } = useToast();
-    const [allOrders, setAllOrders] = React.useState<Order[]>([]);
+    const { orders, updateOrderStatus } = useOrders();
     const [searchTerm, setSearchTerm] = React.useState('');
 
-    const loadOrders = () => {
-         try {
-            const ordersFromStorage = localStorage.getItem('orders');
-            if (ordersFromStorage) {
-                setAllOrders(JSON.parse(ordersFromStorage).sort((a: Order, b: Order) => new Date(b.date).getTime() - new Date(a.date).getTime()));
-            }
-        } catch (error) {
-            console.error("Failed to load orders from storage", error);
-        }
-    };
-    
-    React.useEffect(() => {
-        loadOrders();
-    }, []);
-
-    const updateOrderStatus = (orderId: string, newStatus: Order['status']) => {
-        const updatedOrders = allOrders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
-        setAllOrders(updatedOrders);
-        localStorage.setItem('orders', JSON.stringify(updatedOrders));
+    const handleUpdateStatus = (orderId: string, newStatus: Order['status']) => {
+        updateOrderStatus(orderId, newStatus);
         toast({
             title: `Order Updated`,
             description: `Order #${orderId} has been marked as ${newStatus}.`,
         });
     };
     
-    const filteredOrders = allOrders.filter(order => 
+    const filteredOrders = orders.filter(order => 
         order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
         order.buyerName.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -85,10 +69,10 @@ export default function AdminOrdersPage() {
                         Update Status
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
-                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Pending')}>Pending</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Shipped')}>Shipped</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Completed')}>Completed</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => updateOrderStatus(order.id, 'Cancelled')}>Cancelled</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'Pending')}>Pending</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'Shipped')}>Shipped</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'Completed')}>Completed</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'Cancelled')}>Cancelled</DropdownMenuItem>
                     </DropdownMenuSubContent>
                 </DropdownMenuSub>
             </DropdownMenuContent>

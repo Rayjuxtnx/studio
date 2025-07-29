@@ -6,15 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Activity, CreditCard, DollarSign, Users, ArrowUpRight, ShieldAlert } from 'lucide-react';
-import type { User, Order } from '@/lib/types';
+import type { User, Order, Report } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { createClient } from '@/lib/supabase/client';
 
 export default function AdminOverviewPage() {
+    const supabase = createClient();
     const [stats, setStats] = React.useState({
         totalRevenue: 0,
         subscriptions: 0,
@@ -28,48 +30,55 @@ export default function AdminOverviewPage() {
     const [salesData, setSalesData] = React.useState<any[]>([]);
 
     React.useEffect(() => {
-        // In a real app, this data would be fetched from APIs.
-        // For now, we simulate this by reading from localStorage.
-        try {
-            const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-            const orders: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
-
-            const totalRevenue = orders.reduce((sum, order) => sum + order.subtotal, 0);
-            const subscriptions = users.filter(u => u.subscriptionEndDate).length * 500; // Assuming 500 KES per sub
-            
-            setStats({
-                totalRevenue,
-                subscriptions,
-                totalUsers: users.length,
-                pendingVerifications: users.filter(u => u.kyc?.status === 'pending').length,
-                reportedListings: 0, // Mock data for now, will be implemented later
-                flaggedUsers: 0, // Mock data for now, will be implemented later
-            });
-
-            setRecentSales(orders.slice(0, 5));
-            setRecentUsers(users.slice(-5).reverse());
-
-            const weeklySales = Array.from({ length: 7 }).map((_, i) => {
-                const date = new Date();
-                date.setDate(date.getDate() - i);
-                const dateString = date.toISOString().split('T')[0];
+        const fetchData = async () => {
+            try {
+                const { data: users, error: usersError } = await supabase.from('users').select('*');
+                if (usersError) throw usersError;
                 
-                const dailySales = orders
-                    .filter(order => new Date(order.date).toISOString().split('T')[0] === dateString)
-                    .reduce((sum, order) => sum + order.subtotal, 0);
+                const { data: orders, error: ordersError } = await supabase.from('orders').select('*');
+                if (ordersError) throw ordersError;
 
-                return {
-                    name: date.toLocaleDateString('en-US', { weekday: 'short' }),
-                    total: dailySales,
-                };
-            }).reverse();
+                const { data: reports, error: reportsError } = await supabase.from('reports').select('*', { count: 'exact' }).eq('status', 'Pending');
+                if (reportsError) throw reportsError;
 
-            setSalesData(weeklySales);
+                const totalRevenue = orders.reduce((sum, order) => sum + order.subtotal, 0);
+                const subscriptions = (users.filter(u => u.subscription_end_date).length * 500); // Assuming 500 KES per sub
+                
+                setStats({
+                    totalRevenue,
+                    subscriptions,
+                    totalUsers: users.length,
+                    pendingVerifications: users.filter(u => u.kyc?.status === 'pending').length,
+                    reportedListings: reports.filter(r => r.type === 'Listing' || r.type === 'Product').length,
+                    flaggedUsers: reports.filter(r => r.type === 'User').length,
+                });
 
-        } catch (error) {
-            console.error("Failed to load admin data from storage", error);
+                setRecentSales(orders.slice(0, 5));
+                setRecentUsers(users.slice(-5).reverse());
+
+                const weeklySales = Array.from({ length: 7 }).map((_, i) => {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateString = date.toISOString().split('T')[0];
+                    
+                    const dailySales = orders
+                        .filter(order => order.date.startsWith(dateString))
+                        .reduce((sum, order) => sum + order.subtotal, 0);
+
+                    return {
+                        name: date.toLocaleDateString('en-US', { weekday: 'short' }),
+                        total: dailySales,
+                    };
+                }).reverse();
+
+                setSalesData(weeklySales);
+
+            } catch (error) {
+                console.error("Failed to load admin data from supabase", error);
+            }
         }
-    }, []);
+        fetchData();
+    }, [supabase]);
 
     const chartConfig = {
         total: {
@@ -130,7 +139,7 @@ export default function AdminOverviewPage() {
                 <CardContent className="grid gap-4 md:grid-cols-2">
                      <Alert variant="destructive">
                         <ShieldAlert className="h-4 w-4" />
-                        <AlertTitle>Reported Listings</AlertTitle>
+                        <AlertTitle>Reported Items</AlertTitle>
                         <AlertDescription>
                             {stats.reportedListings > 0 ? (
                                 <>
@@ -152,7 +161,7 @@ export default function AdminOverviewPage() {
                                 <>
                                 <span className="font-bold">{stats.flaggedUsers}</span> users have been flagged for suspicious activity.
                                 <Button asChild variant="link" className="p-0 h-auto ml-2">
-                                    <Link href="/dashboard/admin/users">Investigate</Link>
+                                    <Link href="/dashboard/admin/reports">Investigate</Link>
                                 </Button>
                                 </>
                             ) : (
@@ -278,5 +287,3 @@ export default function AdminOverviewPage() {
         </main>
     )
 }
-
-    

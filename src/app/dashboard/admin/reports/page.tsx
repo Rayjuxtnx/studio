@@ -8,20 +8,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { MoreHorizontal, Eye, Gavel, Trash2, ShieldAlert, MessageCircle, User, Package, Undo2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import Image from 'next/image';
-import type { Order } from '@/lib/types';
-
+import type { Report } from '@/lib/types';
+import { createClient } from '@/lib/supabase/client';
 
 const statusVariantMap: { [key: string]: 'secondary' | 'default' } = {
   Pending: 'secondary',
@@ -37,69 +28,24 @@ const typeIconMap: { [key: string]: React.ElementType } = {
 
 export default function AdminReportsPage() {
   const { toast } = useToast();
-  const [reports, setReports] = React.useState<any[]>([]);
+  const supabase = createClient();
+  const [reports, setReports] = React.useState<Report[]>([]);
 
-  const loadReports = () => {
+  const loadReports = React.useCallback(async () => {
     try {
-      const storedReports = localStorage.getItem('reports');
-      if (storedReports) {
-        setReports(JSON.parse(storedReports));
-      }
+      const { data, error } = await supabase.from('reports').select('*').order('date', { ascending: false });
+      if (error) throw error;
+      setReports(data as Report[]);
     } catch (error) {
       console.error("Failed to load reports", error);
+      toast({ title: "Error", description: "Could not fetch reports."});
     }
-  };
+  }, [supabase, toast]);
 
   React.useEffect(() => {
     loadReports();
-  }, []);
+  }, [loadReports]);
 
-  const handleAction = (reportId: string, action: string, orderId?: string) => {
-    const report = reports.find((r) => r.id === reportId);
-    if (report) {
-      if (action === 'Refund Order' && orderId) {
-        try {
-            const allOrders: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
-            const allUsers: any[] = JSON.parse(localStorage.getItem('users') || '[]');
-            
-            const orderToRefund = allOrders.find(o => o.id === orderId);
-            if (!orderToRefund) {
-                toast({ title: 'Error', description: 'Order not found for refund.', variant: 'destructive' });
-                return;
-            }
-
-            const buyer = allUsers.find(u => u.id === orderToRefund.buyerId);
-            if (!buyer) {
-                toast({ title: 'Error', description: 'Buyer not found for refund.', variant: 'destructive' });
-                return;
-            }
-
-            // Update order status
-            const updatedOrders = allOrders.map(o => o.id === orderId ? { ...o, status: 'Cancelled' } : o);
-            localStorage.setItem('orders', JSON.stringify(updatedOrders));
-            
-            // Refund amount to buyer's wallet
-            const updatedUsers = allUsers.map(u => u.id === buyer.id ? { ...u, walletBalance: (u.walletBalance || 0) + orderToRefund.subtotal } : u);
-            localStorage.setItem('users', JSON.stringify(updatedUsers));
-
-             toast({
-                title: 'Order Refunded',
-                description: `Order #${orderId} has been refunded to ${buyer.name}'s wallet.`,
-            });
-
-        } catch (e) {
-            toast({ title: 'Error processing refund.', variant: 'destructive' });
-        }
-      } else {
-         toast({
-            title: `Report Action: ${action}`,
-            description: `Report against "${report.targetName}" handled.`,
-        });
-      }
-
-      setReports(reports.map(r => r.id === reportId ? {...r, status: 'Resolved'} : r));
-    }
-  };
 
   const ReportsTable = ({ reportsToShow }: { reportsToShow: any[] }) => (
     <Table>
@@ -121,9 +67,9 @@ export default function AdminReportsPage() {
               <TableRow key={report.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    {report.targetImage ? (
+                    {report.target_image ? (
                       <Avatar>
-                        <AvatarImage src={report.targetImage} />
+                        <AvatarImage src={report.target_image} />
                         <AvatarFallback>
                           <Icon className="h-4 w-4" />
                         </AvatarFallback>
@@ -134,13 +80,13 @@ export default function AdminReportsPage() {
                       </div>
                     )}
                     <div>
-                      <p className="font-medium">{report.targetName}</p>
+                      <p className="font-medium">{report.target_name}</p>
                       <p className="text-xs text-muted-foreground">{report.type}</p>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>{report.reason}</TableCell>
-                <TableCell>{report.reporterName}</TableCell>
+                <TableCell>{report.reporter_name}</TableCell>
                 <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
                 <TableCell>
                   <Badge variant={statusVariantMap[report.status]}>{report.status}</Badge>

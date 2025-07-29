@@ -19,12 +19,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { TimeAgo } from '@/components/shared/time-ago';
 import { isPast } from 'date-fns';
 import { useRouter } from 'next/navigation';
-
+import { createClient } from '@/lib/supabase/client';
 
 export default function ShylockPage() {
     const { user, updateUser } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
+    const supabase = createClient();
     
     // State for wallet dialogs
     const [topUpAmount, setTopUpAmount] = React.useState('');
@@ -45,32 +46,32 @@ export default function ShylockPage() {
     const pendingRepayments = myLoans.filter(l => l.status === 'unpaid').reduce((sum, l) => sum + (l.amount * (1 + l.interestRate / 100)), 0);
     const overdueLoansCount = myLoans.filter(l => l.status === 'unpaid' && isPast(new Date(l.dueDate))).length;
     
-    const loadData = React.useCallback(() => {
+    const loadData = React.useCallback(async () => {
         if (!user) return;
         try {
             setShylockStatus(user.kyc?.shylockStatus || 'unverified');
             setPosts(user.posts || []);
 
             // Find all loans issued by the current user
-            const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const { data: allUsers, error: usersError } = await supabase.from('users').select('loans');
+            if (usersError) throw usersError;
+
             const allIssuedLoans: UserLoan[] = allUsers.flatMap(u => u.loans || []).filter(l => l.lenderId === user.id);
             setMyLoans(allIssuedLoans);
         } catch(e) {
             console.error("Failed to load shylock data", e);
         }
-    }, [user]);
+    }, [user, supabase]);
 
     React.useEffect(() => {
         loadData();
-        window.addEventListener('storage', loadData);
-        return () => window.removeEventListener('storage', loadData);
     }, [loadData]);
 
 
     const MINIMUM_TOPUP_AMOUNT = 100;
     const MINIMUM_WITHDRAWAL_AMOUNT = 50;
     
-     const handleTopUp = () => {
+     const handleTopUp = async () => {
         const amount = parseFloat(topUpAmount);
         if (!user || !amount || amount < MINIMUM_TOPUP_AMOUNT) {
             toast({
@@ -81,35 +82,29 @@ export default function ShylockPage() {
             return;
         }
 
-        try {
-            const newTransaction: Transaction = {
-                id: `txn_${Date.now()}`,
-                userId: user.id,
-                userName: user.name,
-                amount: amount,
-                type: 'Top-up' as const,
-                status: 'Pending' as const,
-                method: topUpMethod,
-                date: new Date().toISOString(),
-            };
+        const newTransaction: Omit<Transaction, 'id' | 'date'> = {
+            userId: user.id,
+            userName: user.name,
+            amount: amount,
+            type: 'Top-up' as const,
+            status: 'Pending' as const,
+            method: topUpMethod,
+        };
+        
+        const { error } = await supabase.from('transactions').insert([newTransaction]);
 
-            const existingTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
-            const updatedTransactions = [...existingTransactions, newTransaction];
-            localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
-            
+        if (error) {
+             toast({ title: "Error", description: "Could not submit top-up request.", variant: "destructive"});
+        } else {
             toast({
                 title: 'Top-up Request Submitted',
                 description: `Your request to top up KES ${amount.toLocaleString()} is now pending review. This may take up to 24 hours.`
             });
-
-        } catch (e) {
-            toast({ title: "Error", description: "Could not submit top-up request.", variant: "destructive"});
+            setTopUpAmount('');
         }
-
-        setTopUpAmount('');
     };
     
-    const handleRequestWithdrawal = () => {
+    const handleRequestWithdrawal = async () => {
         if (!user) return;
         const withdrawalAmountNum = parseFloat(withdrawalAmount) || 0;
         
@@ -117,7 +112,7 @@ export default function ShylockPage() {
             toast({ title: "Amount Too Low", description: `Minimum withdrawal amount is KES ${MINIMUM_WITHDRAWAL_AMOUNT}.`, variant: "destructive" });
             return;
         }
-        if (withdrawalAmountNum > (user.walletBalance || 0)) {
+        if (withdrawalAmountNum > (user.wallet_balance || 0)) {
             toast({ title: "Insufficient Funds", description: "Your withdrawal request exceeds your available balance.", variant: "destructive" });
             return;
         }
@@ -125,36 +120,28 @@ export default function ShylockPage() {
             toast({ title: "Destination Required", description: "Please enter your withdrawal destination details.", variant: "destructive" });
             return;
         }
+        
+        const newBalance = (user.wallet_balance || 0) - withdrawalAmountNum;
 
-        try {
-            const newTransaction: Transaction = {
-                id: `txn_${Date.now()}`,
-                userId: user.id,
-                userName: user.name,
-                amount: withdrawalAmountNum,
-                type: 'Withdrawal' as const,
-                status: 'Pending' as const,
-                method: withdrawalMethod,
-                date: new Date().toISOString(),
-            };
+        const { error } = await supabase.rpc('create_withdrawal', {
+            p_user_id: user.id,
+            p_user_name: user.name,
+            p_amount: withdrawalAmountNum,
+            p_method: withdrawalMethod,
+            p_new_balance: newBalance,
+        });
 
-            const existingTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
-            const updatedTransactions = [...existingTransactions, newTransaction];
-            localStorage.setItem('transactions', JSON.stringify(updatedTransactions));
-
-            const newBalance = (user.walletBalance || 0) - withdrawalAmountNum;
-            updateUser({ walletBalance: newBalance });
-
-            toast({
+        if (error) {
+            toast({ title: "Error", description: "Could not submit withdrawal request.", variant: "destructive"});
+        } else {
+             updateUser({ wallet_balance: newBalance });
+             toast({
                 title: "Withdrawal Request Submitted",
                 description: `Your request to withdraw KES ${withdrawalAmountNum.toLocaleString()} via ${withdrawalMethod} is now pending admin approval.`
             });
-
-            setWithdrawalAmount('');
+             setWithdrawalAmount('');
             setWithdrawalMethod('mobile_money');
             setWithdrawalDestination('');
-        } catch (e) {
-            toast({ title: "Error", description: "Could not submit withdrawal request.", variant: "destructive"});
         }
     };
     
@@ -168,11 +155,11 @@ export default function ShylockPage() {
         const newPost: Post = {
             id: `post_${Date.now()}`,
             authorId: user.id,
-            authorName: user.businessName || user.name,
+            authorName: user.business_name || user.name,
             authorImage: user.image,
             text: postContent,
             createdAt: new Date().toISOString(),
-            likes: 0,
+            likes: [],
             comments: [],
         };
         
@@ -264,7 +251,7 @@ export default function ShylockPage() {
             <HandCoins className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">KES {(user?.walletBalance || 0).toLocaleString()}</div>
+            <div className="text-2xl font-bold">KES {(user?.wallet_balance || 0).toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">Your lending capital</p>
           </CardContent>
         </Card>
@@ -278,7 +265,7 @@ export default function ShylockPage() {
             <CardContent className="flex items-center justify-between">
                 <div>
                     <Label>Current Balance</Label>
-                    <p className="text-3xl font-bold">KES {(user?.walletBalance || 0).toLocaleString()}</p>
+                    <p className="text-3xl font-bold">KES {(user?.wallet_balance || 0).toLocaleString()}</p>
                 </div>
                  <div className="flex gap-2">
                      <Dialog onOpenChange={(open) => !open && setTopUpAmount('')}>
@@ -401,7 +388,7 @@ export default function ShylockPage() {
                         </Dialog>
                     <Dialog onOpenChange={(open) => !open && (setWithdrawalAmount(''), setWithdrawalMethod('mobile_money'), setWithdrawalDestination(''))}>
                         <DialogTrigger asChild>
-                            <Button variant="outline" disabled={(user?.walletBalance || 0) <= 0}>
+                            <Button variant="outline" disabled={(user?.wallet_balance || 0) <= 0}>
                                 <ArrowDownToLine className="mr-2 h-4 w-4" />
                                 Withdraw
                             </Button>
@@ -419,7 +406,7 @@ export default function ShylockPage() {
                                             <CardContent className="p-4 space-y-2">
                                                 <div>
                                                     <Label>Available Balance</Label>
-                                                    <p className="text-2xl font-bold">KES {(user?.walletBalance || 0).toLocaleString()}</p>
+                                                    <p className="text-2xl font-bold">KES {(user?.wallet_balance || 0).toLocaleString()}</p>
                                                 </div>
                                             </CardContent>
                                         </Card>
@@ -428,7 +415,7 @@ export default function ShylockPage() {
                                             <Input
                                                 id="withdrawal-amount"
                                                 type="number"
-                                                placeholder={`e.g., ${Math.floor(user?.walletBalance || 0)}, Min: ${MINIMUM_WITHDRAWAL_AMOUNT}`}
+                                                placeholder={`e.g., ${Math.floor(user?.wallet_balance || 0)}, Min: ${MINIMUM_WITHDRAWAL_AMOUNT}`}
                                                 value={withdrawalAmount}
                                                 onChange={(e) => setWithdrawalAmount(e.target.value)}
                                             />
@@ -482,7 +469,7 @@ export default function ShylockPage() {
                                 <DialogFooter className="pt-4 border-t">
                                     <Button
                                         onClick={handleRequestWithdrawal}
-                                        disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) < MINIMUM_WITHDRAWAL_AMOUNT || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
+                                        disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) < MINIMUM_WITHDRAWAL_AMOUNT || parseFloat(withdrawalAmount) > (user.wallet_balance || 0)}
                                     >
                                         Confirm Withdrawal
                                     </Button>
