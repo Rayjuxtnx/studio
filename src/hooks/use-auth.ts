@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import type { User, UserRole, Notification } from '@/lib/types';
+import type { User, UserRole, Notification, SellerCategory } from '@/lib/types';
 import { createClient } from '@/lib/supabase/client';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -209,21 +209,32 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   const updateUser = async (newUserData: Partial<User>) => {
     if (authState === 'authenticated' && user) {
-      const { data, error } = await supabase
-        .from('users')
-        .update(newUserData)
-        .eq('id', user.id)
-        .select()
-        .single();
-      
-      if (error) {
-        toast({ title: "Update Failed", description: error.message, variant: "destructive" });
-      } else if (data) {
-        setUser(data as User);
-        toast({ title: "Profile Updated", description: "Your information has been saved." });
-      }
+        let updateData = { ...newUserData };
+
+        // Supabase expects snake_case for column names. If we pass a camelCase key
+        // that doesn't have a corresponding snake_case column, it will fail if the
+        // schema cache is stale. Explicitly mapping it can solve this.
+        if (newUserData.sellerCategory) {
+            updateData['seller_category' as keyof typeof updateData] = newUserData.sellerCategory;
+            delete updateData.sellerCategory;
+        }
+
+        const { data, error } = await supabase
+            .from('users')
+            .update(updateData)
+            .eq('id', user.id)
+            .select()
+            .single();
+
+        if (error) {
+            toast({ title: "Update Failed", description: error.message, variant: "destructive" });
+        } else if (data) {
+            setUser(data as User);
+            toast({ title: "Profile Updated", description: "Your information has been saved." });
+        }
     }
-  };
+};
+
 
   const toggleFollow = async (targetUserId: string) => {
     if (!user) {
