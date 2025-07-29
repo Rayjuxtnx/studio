@@ -18,57 +18,60 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GenericPost } from '@/components/shared/generic-post';
 import Link from 'next/link';
 import Image from 'next/image';
+import { createClient } from '@/lib/supabase/client';
 
 export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
+  const supabase = createClient();
   
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   
-  const { sellerId } = params;
+  const sellerId = params.sellerId;
 
-  const loadData = React.useCallback(() => {
+  const loadData = React.useCallback(async () => {
     if (sellerId) {
         setIsLoading(true);
         try {
-            const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-            const foundSeller = allUsers.find(u => u.id === sellerId);
-            setSeller(foundSeller || null);
+            const { data: userData, error: userError } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', sellerId)
+                .single();
 
-            if (foundSeller) {
-                if (foundSeller.status === 'frozen') {
-                    setSellerProducts([]);
-                } else {
-                    const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
-                    const filteredProducts = allProducts.filter(p => p.sellerId === sellerId && p.status === 'Active');
-                    setSellerProducts(filteredProducts);
+            if (userError || !userData) {
+                console.error("Error fetching seller:", userError);
+                setSeller(null);
+            } else {
+                setSeller(userData as User);
+                if ((userData as User).status !== 'frozen') {
+                    const { data: productsData, error: productsError } = await supabase
+                        .from('products')
+                        .select('*')
+                        .eq('seller_id', sellerId)
+                        .eq('status', 'Active');
+                    
+                    if (productsError) {
+                        console.error("Error fetching products:", productsError);
+                    } else {
+                        setSellerProducts(productsData as Product[]);
+                    }
                 }
             }
         } catch (e) {
-            console.error("Failed to parse data from localStorage", e);
+            console.error("Failed to load seller profile data", e);
             setSeller(null);
         } finally {
             setIsLoading(false);
         }
     }
-  }, [sellerId]);
+  }, [sellerId, supabase]);
 
   React.useEffect(() => {
     loadData();
-
-    const handleStorageChange = (event: StorageEvent) => {
-        if (event.key === 'users' || event.key === 'products') {
-            loadData();
-        }
-    };
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-
   }, [loadData]);
 
 

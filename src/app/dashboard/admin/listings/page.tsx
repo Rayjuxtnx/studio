@@ -32,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { createClient } from '@/lib/supabase/client';
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Active: 'default',
@@ -41,67 +42,77 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive'
 };
 
 export default function AdminListingsPage() {
+    const supabase = createClient();
     const { toast } = useToast();
     const [allProducts, setAllProducts] = React.useState<Product[]>([]);
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
 
-    React.useEffect(() => {
-        try {
-            const productsFromStorage = localStorage.getItem('products');
-            const usersFromStorage = localStorage.getItem('users');
-            if (productsFromStorage) {
-                setAllProducts(JSON.parse(productsFromStorage));
-            }
-            if (usersFromStorage) {
-                setAllUsers(JSON.parse(usersFromStorage));
-            }
-        } catch (error) {
-            console.error("Failed to load data from storage", error);
+    const fetchData = React.useCallback(async () => {
+        const { data: productsData, error: productsError } = await supabase.from('products').select('*');
+        if (productsError) {
+            toast({ title: 'Error fetching products', variant: 'destructive' });
+        } else {
+            setAllProducts(productsData as Product[]);
         }
-    }, []);
 
-    const updateProductInStateAndStorage = (updatedProduct: Product) => {
-        const newProducts = allProducts.map(p => p.id === updatedProduct.id ? updatedProduct : p);
-        setAllProducts(newProducts);
-        localStorage.setItem('products', JSON.stringify(newProducts));
-    };
+        const { data: usersData, error: usersError } = await supabase.from('users').select('*');
+        if (usersError) {
+            toast({ title: 'Error fetching users', variant: 'destructive' });
+        } else {
+            setAllUsers(usersData as User[]);
+        }
+    }, [supabase, toast]);
     
-    const deleteProductFromStateAndStorage = (productId: string) => {
-        const productToDelete = allProducts.find(p => p.id === productId);
-        if (productToDelete) {
-            const newProducts = allProducts.filter(p => p.id !== productId);
-            setAllProducts(newProducts);
-            localStorage.setItem('products', JSON.stringify(newProducts));
-            toast({
-                title: 'Product Deleted',
-                description: `Product "${productToDelete.name}" has been permanently removed.`,
-                variant: 'destructive',
-            });
+    React.useEffect(() => {
+        fetchData();
+    }, [fetchData]);
+
+    const updateProductStatus = async (productId: string, newStatus: Product['status']) => {
+        const { data: updatedProduct, error } = await supabase
+            .from('products')
+            .update({ status: newStatus })
+            .eq('id', productId)
+            .select()
+            .single();
+
+        if (error) {
+            toast({ title: `Error updating product`, description: error.message, variant: 'destructive' });
+        } else {
+            toast({ title: `Listing ${updatedProduct.status}`, description: `Product "${updatedProduct.name}" has been updated.` });
+            await fetchData();
         }
     };
     
-    const handleListingAction = (productId: string, newStatus: Product['status']) => {
-        const product = allProducts.find(p => p.id === productId);
-        if (product) {
-            const updatedProduct: Product = { ...product, status: newStatus };
-            updateProductInStateAndStorage(updatedProduct);
-            toast({
-                title: `Listing ${newStatus}`,
-                description: `Product "${product.name}" has been updated.`,
-            });
+    const deleteProduct = async (productId: string) => {
+        const { error } = await supabase.from('products').delete().eq('id', productId);
+        if (error) {
+            toast({ title: 'Error deleting product', variant: 'destructive' });
+        } else {
+            toast({ title: 'Product Deleted', variant: 'destructive' });
+            await fetchData();
         }
     };
-    
-    const toggleFeatured = (productId: string) => {
+
+    const toggleFeatured = async (productId: string) => {
         const product = allProducts.find(p => p.id === productId);
         if (product) {
-            const updatedProduct: Product = { ...product, isFeatured: !product.isFeatured };
-            updateProductInStateAndStorage(updatedProduct);
-            toast({
-                title: product.isFeatured ? 'Featured Removed' : 'Product Featured',
-                description: `"${product.name}" is ${!product.isFeatured ? 'now' : 'no longer'} featured.`,
-            });
+            const { data: updatedProduct, error } = await supabase
+                .from('products')
+                .update({ isFeatured: !product.isFeatured })
+                .eq('id', productId)
+                .select()
+                .single();
+
+             if (error) {
+                toast({ title: `Error updating feature status`, variant: 'destructive' });
+            } else {
+                toast({
+                    title: updatedProduct.isFeatured ? 'Product Featured' : 'Feature Removed',
+                    description: `"${updatedProduct.name}" is ${updatedProduct.isFeatured ? 'now' : 'no longer'} featured.`,
+                });
+                await fetchData();
+            }
         }
     };
 
@@ -136,11 +147,11 @@ export default function AdminListingsPage() {
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
-                                             <DropdownMenuItem onClick={() => handleListingAction(product.id, 'Active')}>Approve</DropdownMenuItem>
-                                             <DropdownMenuItem onClick={() => handleListingAction(product.id, 'Rejected')}>Reject</DropdownMenuItem>
+                                             <DropdownMenuItem onClick={() => updateProductStatus(product.id, 'Active')}>Approve</DropdownMenuItem>
+                                             <DropdownMenuItem onClick={() => updateProductStatus(product.id, 'Rejected')}>Reject</DropdownMenuItem>
                                              <DropdownMenuItem onClick={() => toggleFeatured(product.id)}>{product.isFeatured ? 'Un-feature' : 'Feature'}</DropdownMenuItem>
                                              <DropdownMenuSeparator/>
-                                             <DropdownMenuItem className="text-destructive" onClick={() => deleteProductFromStateAndStorage(product.id)}>Delete</DropdownMenuItem>
+                                             <DropdownMenuItem className="text-destructive" onClick={() => deleteProduct(product.id)}>Delete</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </div>
@@ -207,10 +218,10 @@ export default function AdminListingsPage() {
                                                 </Link>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
-                                            <DropdownMenuItem onClick={() => handleListingAction(product.id, 'Active')}>
+                                            <DropdownMenuItem onClick={() => updateProductStatus(product.id, 'Active')}>
                                                 <Check className="mr-2 h-4 w-4 text-green-500" /> Approve
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleListingAction(product.id, 'Rejected')}>
+                                            <DropdownMenuItem onClick={() => updateProductStatus(product.id, 'Rejected')}>
                                                 <X className="mr-2 h-4 w-4 text-red-500" /> Reject
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => toggleFeatured(product.id)}>
@@ -239,7 +250,7 @@ export default function AdminListingsPage() {
                                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                                                         <AlertDialogAction
                                                             className="bg-destructive hover:bg-destructive/90"
-                                                            onClick={() => deleteProductFromStateAndStorage(product.id)}
+                                                            onClick={() => deleteProduct(product.id)}
                                                         >
                                                             Yes, delete product
                                                         </AlertDialogAction>
