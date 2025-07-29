@@ -31,9 +31,8 @@ const mergeAuthAndProfile = (authUser: AuthUser, profile: Profile | null): User 
         email: authUser.email!,
         role: (authUser.user_metadata?.role as UserRole) || 'buyer',
         name: authUser.user_metadata?.name || '',
-        image: authUser.user_metadata?.avatar_url || '',
+        image: authUser.user_metadata?.image || authUser.user_metadata?.avatar_url || '',
         business_name: profile?.business_name || '',
-        // Add other fields from your User type, initializing from authUser or profile as needed
         ...authUser.user_metadata,
         ...profile,
     } as User;
@@ -50,7 +49,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (userToRedirect.role === 'admin') {
         router.push('/dashboard/admin/overview');
     } else if (!userToRedirect.name) {
-        // This is the most reliable check for a new profile
         router.push('/welcome/profile');
     } else if (userToRedirect.role === 'seller' && !userToRedirect.seller_category) {
         router.push('/welcome/seller-category');
@@ -69,7 +67,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             .eq('user_id', session.user.id)
             .single();
 
-        if (error && error.code !== 'PGRST116') { // Ignore "No rows found" error
+        if (error && error.code !== 'PGRST116') {
              console.error('Error fetching profile:', error);
              logout();
         } else {
@@ -151,12 +149,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
             email: userData.email,
             password: userData.password,
-            phone: userData.phone,
             options: {
                 data: {
-                    name: userData.name, // This goes into raw_user_meta_data for the trigger
+                    name: userData.name,
                     role: userData.role,
                     location: userData.location,
+                    phone: userData.phone
                 },
                  emailRedirectTo: `${window.location.origin}/auth/callback`
             }
@@ -209,33 +207,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (authState !== 'authenticated' || !user) return;
     
     // Separate auth data from profile data
-    const { name, image, business_name, ...otherProfileData } = newUserData;
-    const authUpdate: { data?: { [key: string]: any }, password?: string, email?: string, phone?: string } = { data: {} };
+    const { name, image, ...otherData } = newUserData;
+    const authUpdate: { data?: { [key: string]: any } } = { data: {} };
     const profileUpdate: { [key:string]: any } = {};
 
     if (name) authUpdate.data!.name = name;
-    if (image) authUpdate.data!.avatar_url = image;
+    if (image) authUpdate.data!.image = image; // Use a consistent key
     
-    if (Object.keys(authUpdate.data!).length === 0) {
-        delete authUpdate.data;
-    }
-    
-    if (business_name) profileUpdate.business_name = business_name;
-    
-    // --- Update Auth User Metadata ---
-    if (Object.keys(authUpdate).length > 0) {
+    // Update Supabase auth user metadata
+    if (Object.keys(authUpdate.data!).length > 0) {
         const { data: updatedAuthUser, error: authError } = await supabase.auth.updateUser(authUpdate);
         if (authError) {
             toast({ title: "Auth Update Failed", description: authError.message, variant: "destructive" });
-            return; // Stop if auth update fails
-        }
-        if(updatedAuthUser.user) {
-            // Merge updated auth data into local user state
-            setUser(prev => prev ? mergeAuthAndProfile(updatedAuthUser.user!, prev) : null);
+            return;
         }
     }
-
-    // --- Update Public Profile Data ---
+    
+    // Update public profile data
+    if (otherData.business_name) {
+        profileUpdate.business_name = otherData.business_name;
+    }
+    
     if (Object.keys(profileUpdate).length > 0) {
         const { data: updatedProfile, error: profileError } = await supabase
             .from('profiles')
@@ -246,11 +238,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (profileError) {
             toast({ title: "Profile Update Failed", description: profileError.message, variant: "destructive" });
-        } else if (updatedProfile) {
-            // Merge updated profile data into local user state
-            setUser(prev => prev ? mergeAuthAndProfile(prev, updatedProfile) : null);
+            return;
         }
     }
+
+    // After all updates, refetch the user to update the state
+    await checkUser();
 };
 
   const toggleFollow = async (targetUserId: string) => {
@@ -269,5 +262,3 @@ export const useAuth = () => {
   }
   return context;
 };
-
-    
