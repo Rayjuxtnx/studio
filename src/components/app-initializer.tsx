@@ -52,8 +52,8 @@ export function AppInitializer() {
                         status: 'active',
                         business_name: 'Shop Za Africa Loans',
                         image: '/logo.svg', 
-                        kyc: { shylockStatus: 'verified' },
-                        lending_packages: [shopZaLendingPackage]
+                        kyc: JSON.stringify({ shylockStatus: 'verified' }),
+                        lending_packages: JSON.stringify([shopZaLendingPackage])
                      }]);
                      
                     if (insertError) throw insertError;
