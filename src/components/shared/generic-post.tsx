@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { TimeAgo } from './time-ago';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { createClient } from '@/lib/supabase/client';
 
 const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: { comments: PostComment[], onCommentSubmit: (comment: string) => void, user: User | null, isClosed?: boolean }) => {
     const [newComment, setNewComment] = React.useState('');
@@ -75,6 +76,7 @@ const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: {
 export function GenericPost({ item }: { item: Post }) {
     const { user } = useAuth();
     const { toast } = useToast();
+    const supabase = createClient();
 
     // Ensure likes and comments are always arrays
     const itemLikes = Array.isArray(item.likes) ? item.likes : [];
@@ -93,24 +95,35 @@ export function GenericPost({ item }: { item: Post }) {
     }, [item, user]);
 
 
-    const updatePostInLocalStorage = (updatedPost: Post, newNotification?: Notification) => {
-        const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-        const authorIndex = allUsers.findIndex(u => u.id === updatedPost.authorId);
-        
-        if (authorIndex > -1) {
-            const author = allUsers[authorIndex];
-            const postIndex = author.posts?.findIndex(p => p.id === updatedPost.id);
-            if (author.posts && postIndex !== undefined && postIndex > -1) {
-                author.posts[postIndex] = updatedPost;
-                
-                // Add notification to the post author if it's not the current user
-                if (newNotification && author.id !== user?.id) {
-                    author.notifications = [newNotification, ...(author.notifications || [])];
-                }
+    const updatePostInDatabase = async (updatedPost: Post) => {
+        try {
+            const { error } = await supabase
+                .from('users')
+                .select('posts')
+                .eq('id', updatedPost.authorId)
+                .single()
+                .then(async ({ data, error }) => {
+                    if (error || !data) throw error || new Error("Author not found");
 
-                localStorage.setItem('users', JSON.stringify(allUsers));
-                window.dispatchEvent(new StorageEvent('storage', {key: 'users'}));
-            }
+                    const currentPosts: Post[] = data.posts || [];
+                    const postIndex = currentPosts.findIndex(p => p.id === updatedPost.id);
+
+                    if (postIndex > -1) {
+                        currentPosts[postIndex] = updatedPost;
+                    } else {
+                        currentPosts.push(updatedPost);
+                    }
+                    
+                    return await supabase
+                        .from('users')
+                        .update({ posts: currentPosts })
+                        .eq('id', updatedPost.authorId);
+                });
+            
+            if (error) throw error;
+        } catch(e) {
+            console.error("Failed to update post:", e);
+            toast({ title: "Error", description: "Could not update post.", variant: "destructive" });
         }
     };
 
@@ -122,24 +135,17 @@ export function GenericPost({ item }: { item: Post }) {
         }
         
         let updatedLikes: PostLike[];
-        let newNotification: Notification | undefined = undefined;
-
+        
         if (isLiked) {
             updatedLikes = likes.filter(like => like.userId !== user.id);
         } else {
             updatedLikes = [...likes, { userId: user.id, userName: user.name, createdAt: new Date().toISOString() }];
-            newNotification = {
-                type: 'like',
-                message: `<b>${user.name}</b> liked your post.`,
-                createdAt: new Date().toISOString(),
-                isRead: false,
-            }
         }
         
         setLikes(updatedLikes);
         setIsLiked(!isLiked);
 
-        updatePostInLocalStorage({ ...item, likes: updatedLikes }, newNotification);
+        updatePostInDatabase({ ...item, likes: updatedLikes });
     };
 
     const handleCommentSubmit = (commentText: string) => {
@@ -157,14 +163,7 @@ export function GenericPost({ item }: { item: Post }) {
         const updatedComments = [...comments, newComment];
         setComments(updatedComments);
         
-        const newNotification: Notification = {
-            type: 'comment',
-            message: `<b>${user.name}</b> commented on your post: "${commentText.substring(0, 30)}..."`,
-            createdAt: new Date().toISOString(),
-            isRead: false,
-        };
-
-        updatePostInLocalStorage({ ...item, comments: updatedComments }, newNotification);
+        updatePostInDatabase({ ...item, comments: updatedComments });
     };
 
     const handleShare = (platform: 'whatsapp' | 'twitter' | 'facebook' | 'copy') => {

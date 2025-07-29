@@ -28,14 +28,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogFooter, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { GenericPost } from '@/components/shared/generic-post';
+import { createClient } from '@/lib/supabase/client';
 
 type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' }) | (Post & { type: 'post' });
 
 export default function Home() {
-  const { products } = useProducts();
   const { requests } = useRequests();
   const { user, updateUser, toggleFollow } = useAuth();
   const router = useRouter();
+  const supabase = createClient();
   
   const [allFeedItems, setAllFeedItems] = React.useState<FeedItem[]>([]);
   const [displayedFeed, setDisplayedFeed] = React.useState<FeedItem[]>([]);
@@ -85,20 +86,24 @@ export default function Home() {
   }, [user]);
 
 
-    const loadData = React.useCallback(() => {
+    const loadData = React.useCallback(async () => {
         try {
-            const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
-            setAllUsers(users);
-            const frozenSellerIds = new Set(users.filter(u => u.status === 'frozen').map(u => u.id));
+            const { data: usersData, error: usersError } = await supabase.from('users').select('*');
+            if (usersError) throw usersError;
+            setAllUsers(usersData as User[]);
             
-            const allProducts: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
-            const activeProducts = allProducts.filter(p => p.status === 'Active' && !frozenSellerIds.has(p.sellerId));
+            const frozenSellerIds = new Set(usersData.filter(u => u.status === 'frozen').map(u => u.id));
             
-            const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product', createdAt: p.createdAt || new Date().toISOString() }));
+            const { data: productsData, error: productsError } = await supabase.from('products').select('*').eq('status', 'Active');
+            if (productsError) throw productsError;
+
+            const activeProducts = productsData.filter(p => !frozenSellerIds.has(p.seller_id));
+            
+            const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.is_ad ? 'announcement' : 'product', createdAt: p.created_at || new Date().toISOString() }));
             const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
 
-            const allPosts: FeedItem[] = users
-                .flatMap(u => u.posts?.map(post => ({...post, type: 'post' as const})) || []);
+            const allPosts: FeedItem[] = usersData
+                .flatMap(u => (u.posts || []).map(post => ({...post, type: 'post' as const}))) || [];
 
             const combinedFeed = [...productFeedItems, ...requestFeedItems, ...allPosts];
             const sortedFeed = sortFeed(combinedFeed);
@@ -109,13 +114,14 @@ export default function Home() {
                 setDisplayedFeed(sortedFeed);
             }
             
-            const sortedByReviews = [...activeProducts].sort((a,b) => (b.reviewCount || 0) - (a.reviewCount || 0));
-            setTrendingItems(sortedByReviews.slice(0, 3));
+            const sortedByReviews = [...activeProducts].sort((a,b) => (b.review_count || 0) - (a.review_count || 0));
+            setTrendingItems(sortedByReviews as Product[]);
 
         } catch (e) {
             console.error("Failed to load data for homepage feed", e);
+            toast({ title: "Error", description: "Could not load feed data.", variant: "destructive" });
         }
-    }, [requests, sortFeed, displayedFeed.length]);
+    }, [requests, sortFeed, displayedFeed.length, supabase, toast]);
 
 
   React.useEffect(() => {
@@ -127,10 +133,16 @@ export default function Home() {
       }
     };
     window.addEventListener('storage', handleStorageChange);
+
+    const productsChannel = supabase.channel('public:products').on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => loadData()).subscribe();
+    const usersChannel = supabase.channel('public:users').on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => loadData()).subscribe();
+
     return () => {
       window.removeEventListener('storage', handleStorageChange);
+      supabase.removeChannel(productsChannel);
+      supabase.removeChannel(usersChannel);
     };
-  }, [loadData]);
+  }, [loadData, supabase]);
   
   // Effect for smart refreshing
   React.useEffect(() => {
@@ -446,7 +458,7 @@ export default function Home() {
                         <ThumbsUp className={cn("mr-2", isLiked && "fill-primary")} /> Like
                     </Button>
                     <Button variant="ghost" className="text-muted-foreground" onClick={() => setShowComments(!showComments)}>
-                        <MessageCircle className="mr-2" /> Comment
+                        <MessageCircle className="mr-2" /> Respond
                     </Button>
                     <Button variant="ghost" className="text-muted-foreground" onClick={handleShare}>
                         <Share2 className="mr-2" /> Share
@@ -578,7 +590,7 @@ export default function Home() {
         const newPost: Post = {
             id: `post_${Date.now()}`,
             authorId: user.id,
-            authorName: user.businessName || user.name,
+            authorName: user.business_name || user.name,
             authorImage: user.image,
             text: postContent,
             imageUrl: postImage || undefined,
@@ -665,9 +677,9 @@ export default function Home() {
                 {displayedFeed.map((item) => {
                     switch(item.type) {
                         case 'product':
-                            return <ProductPost key={item.id} item={item} />;
+                            return <ProductPost key={item.id} item={item as Product} />;
                         case 'announcement':
-                            return <ProductPost key={item.id} item={item} isAnnouncement={true} />;
+                            return <ProductPost key={item.id} item={item as Product} isAnnouncement={true} />;
                         case 'request':
                             return <RequestPost key={item.id} item={item as PublicRequest} />;
                         case 'post':
@@ -743,7 +755,7 @@ export default function Home() {
                             </Avatar>
                             <div>
                                 <Link href={`/seller/${seller.id}`} className="font-semibold text-sm hover:underline">{seller.name}</Link>
-                                <p className="text-xs text-muted-foreground">{seller.sellerCategory || 'Seller'}</p>
+                                <p className="text-xs text-muted-foreground">{seller.seller_category || 'Seller'}</p>
                             </div>
                         </div>
                     ))}
