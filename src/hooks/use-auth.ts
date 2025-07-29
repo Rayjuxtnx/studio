@@ -30,8 +30,6 @@ type AuthState = {
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
 
-const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [authState, setAuthState] = React.useState<AuthStatus>('loading');
   const [user, setUser] = React.useState<User | null>(null);
@@ -43,56 +41,52 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
         const { data: { session } } = await supabase.auth.getSession();
         
-        if (session) {
+        if (session?.user) {
             const { data: userProfile, error: profileError } = await supabase
                 .from('users')
                 .select('*')
                 .eq('id', session.user.id)
                 .single();
-
+            
             if (profileError || !userProfile) {
                 if (profileError) console.error('Error fetching user profile:', profileError);
                 await supabase.auth.signOut();
-                setAuthState('unauthenticated');
                 setUser(null);
+                setAuthState('unauthenticated');
             } else {
+                setUser(userProfile as User);
+                setAuthState('authenticated');
                 if (userProfile.status === 'frozen') {
-                    setUser(userProfile as User);
-                    router.push('/account-frozen');
-                    // We don't sign out here, just redirect. The user object is set.
-                } else {
-                    setUser(userProfile as User);
-                    setAuthState('authenticated');
+                    router.replace('/account-frozen');
                 }
             }
         } else {
-            setAuthState('unauthenticated');
             setUser(null);
+            setAuthState('unauthenticated');
         }
     } catch (error) {
         console.error("Error in checkUser:", error);
-        setAuthState('unauthenticated');
         setUser(null);
+        setAuthState('unauthenticated');
     }
   }, [supabase, router]);
 
   React.useEffect(() => {
     checkUser();
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-        // We only care about the user signing out. Signing in is handled by the login function.
-        // This prevents race conditions on initial page load.
-        if (_event === 'SIGNED_OUT') {
-            setAuthState('unauthenticated');
-            setUser(null);
-            router.push('/login');
-        } else if (_event === 'USER_UPDATED') {
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN') {
             checkUser();
-        } else if (_event === 'SIGNED_IN') {
-             checkUser();
+        }
+        if (event === 'SIGNED_OUT') {
+            setUser(null);
+            setAuthState('unauthenticated');
+            router.push('/login');
         }
     });
+
     return () => {
-      authListener?.subscription.unsubscribe();
+      authListener.subscription.unsubscribe();
     };
   }, [checkUser, supabase, router]);
   
@@ -193,13 +187,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
 
         if (session) {
-            // The onAuthStateChange listener will handle the rest
             const { data: userProfile } = await supabase
                 .from('users')
                 .select('*')
                 .eq('id', session.user.id)
                 .single();
             if (userProfile) {
+                setUser(userProfile as User);
+                setAuthState('authenticated');
                 performRedirect(userProfile as User);
             } else {
                  router.push('/dashboard');
