@@ -53,7 +53,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             .eq('id', session.user.id)
             .single();
         
-        if (profileError && profileError.code !== 'PGRST116') {
+        if (profileError && profileError.code !== 'PGRST116') { // 'PGRST116' means no rows found, which is fine for a moment during signup
+            console.error('Error fetching user profile:', profileError);
             await supabase.auth.signOut();
             setUser(null);
             setAuthState('unauthenticated');
@@ -61,8 +62,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUser(userProfile as User);
             setAuthState('authenticated');
         } else {
-            setUser(null);
-            setAuthState('unauthenticated');
+            // User exists in auth but not in public table yet. This is normal during signup.
+            // Wait for onAuthStateChange to handle it.
+            setAuthState('loading');
         }
     } else {
         setUser(null);
@@ -147,7 +149,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     name: userData.name,
                     role: userData.role,
                     location: userData.location,
-                }
+                },
+                 emailRedirectTo: `${window.location.origin}/auth/callback`
             }
         });
 

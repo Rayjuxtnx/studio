@@ -39,15 +39,10 @@ export default function SignUpPage() {
     login({ 
       email, 
       password, 
-      phone,
-      options: {
-        data: {
-          name, 
-          role, 
-          location, 
-        }
-      },
-      emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL
+      name, 
+      role, 
+      location,
+      phone
     }, true);
   };
 
