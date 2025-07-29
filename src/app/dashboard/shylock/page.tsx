@@ -83,8 +83,8 @@ export default function ShylockPage() {
         }
 
         const newTransaction: Omit<Transaction, 'id' | 'date'> = {
-            userId: user.id,
-            userName: user.name,
+            user_id: user.id,
+            user_name: user.name,
             amount: amount,
             type: 'Top-up' as const,
             status: 'Pending' as const,

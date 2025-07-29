@@ -1,6 +1,7 @@
 
 
 
+
 export type Notification = {
     type: 'like' | 'comment' | 'order' | 'system' | 'warning' | 'review';
     message: string;
@@ -167,25 +168,25 @@ export type User = {
   role: UserRole;
   status: 'active' | 'frozen';
   image?: string;
-  profile_banner?: string; // Corresponds to profileBanner
+  profileBanner?: string;
   bio?: string;
-  business_name?: string; // Corresponds to businessName
+  business_name?: string;
   location?: string;
-  contact_email?: string; // Corresponds to contactEmail
+  contactEmail?: string;
   website?: string;
-  business_catalog?: string[]; // Corresponds to businessCatalog
-  mobile_number?: string; // Corresponds to mobileNumber
-  wallet_balance?: number; // Corresponds to walletBalance
-  virtual_account_number?: string; // Corresponds to virtualAccountNumber
+  businessCatalog?: string[];
+  mobileNumber?: string;
+  wallet_balance?: number;
+  virtual_account_number?: string;
   language?: string;
   currency?: string;
-  created_at?: string; // Corresponds to createdAt
+  createdAt?: string;
   card?: {
     number: string;
     expiry: string;
     cvc: string;
   };
-  seller_payout?: { // Corresponds to sellerPayout
+  sellerPayout?: {
     mobileMoneyNumber?: string;
     paypalEmail?: string;
     bankName?: string;
@@ -203,16 +204,16 @@ export type User = {
     affiliateStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
     shylockStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
   };
-  subscription_end_date?: string; // Corresponds to subscriptionEndDate
-  ad_subscription_end_date?: string; // Corresponds to adSubscriptionEndDate
-  login_attempts?: number; // Corresponds to loginAttempts
-  account_locked_until?: string; // Corresponds to accountLockedUntil
-  last_ip_address?: string; // Corresponds to lastIpAddress
-  followed_categories?: string[]; // Corresponds to followedCategories
+  subscriptionEndDate?: string;
+  adSubscriptionEndDate?: string;
+  loginAttempts?: number;
+  accountLockedUntil?: string;
+  lastIpAddress?: string;
+  followedCategories?: string[];
   following?: string[];
   followers?: string[];
   posts?: Post[];
-  lending_packages?: LendingPackage[]; // Corresponds to lendingPackages
+  lending_packages?: LendingPackage[];
   loans?: UserLoan[];
   notifications?: Notification[];
   seller_category?: SellerCategory;
@@ -254,13 +255,13 @@ export type Report = {
 
 export type Transaction = {
   id: string;
-  userId: string;
-  userName: string;
+  user_id: string;
+  user_name: string;
   amount: number;
   type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
   status: 'Pending' | 'Completed' | 'Failed';
   method: string;
   date: string;
-  recipientId?: string;
-  recipientName?: string;
+  recipient_id?: string;
+  recipient_name?: string;
 };

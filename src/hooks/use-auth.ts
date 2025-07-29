@@ -12,11 +12,12 @@ type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
 type AuthState = {
   authState: AuthStatus;
-  login: (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string, name?: string, role?: UserRole, location?: string }, isNewUser?: boolean) => void;
+  isLoggedIn: boolean;
+  login: (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string, name?: string, role?: UserRole, location?: string, phone?: string }, isNewUser?: boolean) => void;
   loginWithPasskey: (passkey: string) => void;
   logout: () => void;
   user: User | null;
-  updateUser: (newUserData: Partial<User>) => void;
+  updateUser: (newUserData: Partial<User>) => Promise<void>;
   toggleFollow: (targetUserId: string) => void;
   checkUser: () => void;
 };
@@ -63,7 +64,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setAuthState('authenticated');
         } else {
             // User exists in auth but not in public table yet. This is normal during signup.
-            // Wait for onAuthStateChange to handle it.
             setAuthState('loading');
         }
     } else {
@@ -132,7 +132,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const login = async (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string, name?: string, role?: UserRole, location?: string }, isNewUser: boolean = false) => {
+  const login = async (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string, name?: string, role?: UserRole, location?: string, phone?: string }, isNewUser: boolean = false) => {
     
     if (isNewUser) {
         if (!userData.email || !userData.password) {
@@ -252,7 +252,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const value = { authState, login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };
+  const value = { authState, isLoggedIn: authState === 'authenticated', login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };
 
   return React.createElement(AuthContext.Provider, { value }, children);
 };
@@ -264,5 +264,3 @@ export const useAuth = () => {
   }
   return context;
 };
-
-    
