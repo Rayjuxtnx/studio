@@ -2,8 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { useParams, notFound } from 'next/navigation';
-import { useProducts } from '@/hooks/use-products';
+import { notFound } from 'next/navigation';
 import { useCart } from '@/hooks/use-cart';
 import type { Product, User } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -16,8 +15,8 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 
-export default function ProductDetailPage() {
-    const { productId } = useParams() as { productId: string };
+export default function ProductDetailPage({ params }: { params: { productId: string } }) {
+    const productId = params.productId;
     const [product, setProduct] = React.useState<Product | null>(null);
     const [seller, setSeller] = React.useState<User | null>(null);
     const [isLoading, setIsLoading] = React.useState(true);

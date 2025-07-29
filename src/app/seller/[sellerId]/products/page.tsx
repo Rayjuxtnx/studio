@@ -2,8 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { useParams, notFound, useRouter } from 'next/navigation';
-import { useProducts } from '@/hooks/use-products';
+import { notFound } from 'next/navigation';
 import { ProductCard } from '@/components/product-card';
 import type { Product, User } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -11,9 +10,8 @@ import { Store, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export default function SellerProductsPage() {
-    const { sellerId } = useParams() as { sellerId: string };
-    const { products } = useProducts();
+export default function SellerProductsPage({ params }: { params: { sellerId: string } }) {
+    const sellerId = params.sellerId;
     const [seller, setSeller] = React.useState<User | null>(null);
     const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);

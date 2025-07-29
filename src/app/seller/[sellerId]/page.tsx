@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { ProductCard } from '@/components/product-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { Product, User, Post } from '@/lib/types';
@@ -19,12 +19,11 @@ import { GenericPost } from '@/components/shared/generic-post';
 import Link from 'next/link';
 import Image from 'next/image';
 
-export default function SellerProfilePage() {
+export default function SellerProfilePage({ params }: { params: { sellerId: string } }) {
   const router = useRouter();
-  const params = useParams();
+  const sellerId = params.sellerId;
   const { toast } = useToast();
   const { user: currentUser, toggleFollow } = useAuth();
-  const sellerId = params.sellerId as string;
   
   const [seller, setSeller] = React.useState<User | null>(null);
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);

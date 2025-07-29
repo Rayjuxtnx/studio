@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import type { User, LendingPackage, LoanRequest } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,8 @@ import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Link from 'next/link';
 
-export default function LenderLoanApplicationPage() {
-    const { lenderId } = useParams() as { lenderId: string };
+export default function LenderLoanApplicationPage({ params }: { params: { lenderId: string } }) {
+    const lenderId = params.lenderId;
     const { user: currentUser } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
