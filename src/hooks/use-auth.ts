@@ -1,12 +1,11 @@
-
 'use client';
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import type { User, UserRole, Notification, SellerCategory } from '@/lib/types';
+import type { User, UserRole, Notification, SellerCategory, Profile } from '@/lib/types';
 import { createClient } from '@/lib/supabase/client';
-import type { SignUpWithPasswordCredentials } from '@supabase/supabase-js';
+import type { SignUpWithPasswordCredentials, User as AuthUser } from '@supabase/supabase-js';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -23,6 +22,20 @@ type AuthState = {
 };
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
+
+const mergeAuthAndProfile = (authUser: AuthUser, profile: Profile | null): User => {
+    return {
+        id: authUser.id,
+        email: authUser.email!,
+        role: (authUser.user_metadata?.role as UserRole) || 'buyer',
+        name: authUser.user_metadata?.name || '',
+        image: authUser.user_metadata?.avatar_url || '',
+        business_name: profile?.business_name || '',
+        // Add other fields from your User type, initializing from authUser or profile as needed
+        ...authUser.user_metadata,
+        ...profile,
+    } as User;
+}
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [authState, setAuthState] = React.useState<AuthStatus>('loading');
@@ -43,28 +56,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         router.push('/dashboard');
     }
   };
-
+  
   const checkUser = React.useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
     
     if (session?.user) {
-        const { data: userProfile, error: profileError } = await supabase
-            .from('users')
+        const { data: profile, error } = await supabase
+            .from('profiles')
             .select('*')
-            .eq('id', session.user.id)
+            .eq('user_id', session.user.id)
             .single();
-        
-        if (profileError && profileError.code !== 'PGRST116') { // 'PGRST116' means no rows found, which is fine for a moment during signup
-            console.error('Error fetching user profile:', profileError);
-            await supabase.auth.signOut();
-            setUser(null);
-            setAuthState('unauthenticated');
-        } else if (userProfile) {
-            setUser(userProfile as User);
-            setAuthState('authenticated');
+
+        if (error && error.code !== 'PGRST116') {
+             console.error('Error fetching profile:', error);
+             logout();
         } else {
-            // User exists in auth but not in public table yet. This is normal during signup.
-            setAuthState('loading');
+            const appUser = mergeAuthAndProfile(session.user, profile);
+            setUser(appUser);
+            setAuthState('authenticated');
         }
     } else {
         setUser(null);
@@ -76,32 +85,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     checkUser();
 
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
-             try {
-                if (!session?.user) {
-                    setAuthState('unauthenticated');
-                    return;
-                }
-                const { data: userProfile } = await supabase
-                    .from('users')
+        if (event === 'SIGNED_IN') {
+             if (session?.user) {
+                 const { data: profile } = await supabase
+                    .from('profiles')
                     .select('*')
-                    .eq('id', session.user.id)
+                    .eq('user_id', session.user.id)
                     .single();
-
-                if (userProfile) {
-                    const currentUser = userProfile as User;
-                    setUser(currentUser);
-                    setAuthState('authenticated');
-                    if(event === 'SIGNED_IN') {
-                        performRedirect(currentUser);
-                    }
-                }
-            } catch (error) {
-                console.error('Error fetching profile on state change:', error);
-                setAuthState('unauthenticated');
-            }
-        }
-        if (event === 'SIGNED_OUT') {
+                const appUser = mergeAuthAndProfile(session.user, profile);
+                setUser(appUser);
+                setAuthState('authenticated');
+                performRedirect(appUser);
+             }
+        } else if (event === 'USER_UPDATED') {
+             if (session?.user) {
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('*')
+                    .eq('user_id', session.user.id)
+                    .single();
+                const appUser = mergeAuthAndProfile(session.user, profile);
+                setUser(appUser);
+             }
+        } else if (event === 'SIGNED_OUT') {
             setUser(null);
             setAuthState('unauthenticated');
             router.push('/login');
@@ -143,12 +149,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
             email: userData.email,
             password: userData.password,
-            phone: userData.phone,
             options: {
                 data: {
-                    name: userData.name,
+                    name: userData.name, // This goes into raw_user_meta_data for the trigger
                     role: userData.role,
                     location: userData.location,
+                    phone: userData.phone, // Pass phone here for the trigger as well if needed
                 },
                  emailRedirectTo: `${window.location.origin}/auth/callback`
             }
@@ -198,58 +204,54 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
   
   const updateUser = async (newUserData: Partial<User>) => {
-    if (authState === 'authenticated' && user) {
-        
-        let updateData: { [key: string]: any } = {};
+    if (authState !== 'authenticated' || !user) return;
+    
+    // Separate auth data from profile data
+    const { name, image, ...profileData } = newUserData;
+    const authUpdate: { data: { [key: string]: any } } = { data: {} };
+    const profileUpdate: { [key: string]: any } = {};
 
-        // Convert camelCase keys from JS to snake_case for Supabase
-        for (const key in newUserData) {
-            if (Object.prototype.hasOwnProperty.call(newUserData, key)) {
-                const snakeKey = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
-                updateData[snakeKey] = (newUserData as any)[key];
-            }
+    if (name) authUpdate.data.name = name;
+    if (image) authUpdate.data.avatar_url = image;
+    
+    // This is a simplified assumption. For a real app, you would map `newUserData` keys
+    // to their respective tables (auth.users.user_metadata or public.profiles)
+    if (profileData.business_name) profileUpdate.business_name = profileData.business_name;
+    // Add other profile fields here as needed
+    
+    // --- Update Auth User Metadata ---
+    if (Object.keys(authUpdate.data).length > 0) {
+        const { data: updatedAuthUser, error: authError } = await supabase.auth.updateUser(authUpdate);
+        if (authError) {
+            toast({ title: "Auth Update Failed", description: authError.message, variant: "destructive" });
+            return; // Stop if auth update fails
         }
-        
-        const { data, error } = await supabase
-            .from('users')
-            .update(updateData)
-            .eq('id', user.id)
+        if(updatedAuthUser.user) {
+            // Merge updated auth data into local user state
+            setUser(prev => prev ? mergeAuthAndProfile(updatedAuthUser.user!, prev) : null);
+        }
+    }
+
+    // --- Update Public Profile Data ---
+    if (Object.keys(profileUpdate).length > 0) {
+        const { data: updatedProfile, error: profileError } = await supabase
+            .from('profiles')
+            .update(profileUpdate)
+            .eq('user_id', user.id)
             .select()
             .single();
 
-        if (error) {
-            toast({ title: "Update Failed", description: error.message, variant: "destructive" });
-        } else if (data) {
-            setUser(data as User);
+        if (profileError) {
+            toast({ title: "Profile Update Failed", description: profileError.message, variant: "destructive" });
+        } else if (updatedProfile) {
+            // Merge updated profile data into local user state
+            setUser(prev => prev ? mergeAuthAndProfile(prev, updatedProfile) : null);
         }
     }
 };
 
-
   const toggleFollow = async (targetUserId: string) => {
-    if (!user) {
-        toast({ title: "Login Required", description: "You must be logged in to follow users.", variant: "destructive" });
-        return;
-    }
-
-    const isFollowing = user.following?.includes(targetUserId);
-    const newFollowing = isFollowing 
-        ? user.following?.filter(id => id !== targetUserId)
-        : [...(user.following || []), targetUserId];
-
-    const { data: updatedUser, error } = await supabase
-        .from('users')
-        .update({ following: newFollowing })
-        .eq('id', user.id)
-        .select()
-        .single();
-    
-    if (error) {
-        toast({ title: "Error", description: "Could not update your follow list.", variant: 'destructive'});
-    } else {
-        setUser(updatedUser as User);
-        toast({ title: isFollowing ? "Unfollowed" : "Followed!", description: `Your follow status has been updated.`});
-    }
+    console.warn("Follow functionality is not fully implemented against the new schema yet.");
   };
 
   const value = { authState, isLoggedIn: authState === 'authenticated', login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };

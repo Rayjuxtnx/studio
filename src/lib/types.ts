@@ -1,6 +1,10 @@
 
 
-
+export type Profile = {
+  user_id: string;
+  business_name?: string;
+  created_at: string;
+};
 
 export type Notification = {
     type: 'like' | 'comment' | 'order' | 'system' | 'warning' | 'review';
@@ -8,7 +12,6 @@ export type Notification = {
     createdAt: string;
     isRead: boolean;
 };
-
 
 export type Product = {
   id: string;
@@ -19,17 +22,17 @@ export type Product = {
   category: string;
   'data-ai-hint'?: string;
   negotiable?: boolean;
-  sellerId: string;
+  seller_id: string; // Corresponds to user_id in profiles
   sellerName: string;
   sellerImage?: string; // Added to link product with seller avatar
   stock?: number;
   status?: 'Active' | 'Inactive' | 'Out of Stock' | 'Pending' | 'Rejected';
   rating?: number;
-  reviewCount?: number;
+  review_count?: number;
   isFeatured?: boolean;
-  createdAt?: string; // Added for tracking new products
+  created_at?: string; // Added for tracking new products
   videoUrl?: string;
-  isAd?: boolean;
+  is_ad?: boolean;
 };
 
 export type CartItem = {
@@ -44,7 +47,7 @@ export type Order = {
   subtotal: number;
   status: 'Pending' | 'Shipped' | 'Completed' | 'Cancelled';
   paymentMethod: 'card' | 'mobile_money' | 'loan' | 'virtual';
-  buyerId: string;
+  buyer_id: string;
   buyerName: string;
 };
 
@@ -124,7 +127,7 @@ export type LoanRequest = {
     borrowerId: string;
     borrowerName: string;
     borrowerImage?: string;
-    lenderId: string;
+    lender_id: string;
     packageId: string;
     packageName: string;
     requestedAmount: number;
@@ -160,7 +163,7 @@ export type Post = {
     comments: PostComment[];
 };
 
-
+// Represents the combined user data from auth.users and public.profiles
 export type User = {
   id:string;
   name: string;
@@ -168,7 +171,7 @@ export type User = {
   role: UserRole;
   status: 'active' | 'frozen';
   image?: string;
-  profileBanner?: string;
+  profile_banner?: string;
   bio?: string;
   business_name?: string;
   location?: string;
@@ -180,7 +183,7 @@ export type User = {
   virtual_account_number?: string;
   language?: string;
   currency?: string;
-  createdAt?: string;
+  created_at?: string;
   card?: {
     number: string;
     expiry: string;
