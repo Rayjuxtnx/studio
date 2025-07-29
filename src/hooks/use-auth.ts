@@ -209,14 +209,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   const updateUser = async (newUserData: Partial<User>) => {
     if (authState === 'authenticated' && user) {
-        let updateData = { ...newUserData };
+        let updateData: { [key: string]: any } = { ...newUserData };
 
-        // Supabase expects snake_case for column names. If we pass a camelCase key
-        // that doesn't have a corresponding snake_case column, it will fail if the
-        // schema cache is stale. Explicitly mapping it can solve this.
-        if (newUserData.sellerCategory) {
-            updateData['seller_category' as keyof typeof updateData] = newUserData.sellerCategory;
-            delete updateData.sellerCategory;
+        const camelToSnakeCase = (str: string) => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+
+        for (const key in updateData) {
+            if (Object.prototype.hasOwnProperty.call(updateData, key)) {
+                const snakeKey = camelToSnakeCase(key);
+                if (snakeKey !== key) {
+                    updateData[snakeKey] = updateData[key];
+                    delete updateData[key];
+                }
+            }
         }
 
         const { data, error } = await supabase
