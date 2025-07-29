@@ -153,13 +153,14 @@ export default function DashboardLayout({
   const isAdmin = user?.role === 'admin';
 
   React.useEffect(() => {
-    // Only redirect when auth check is complete and user is unauthenticated
+    // Redirect if auth check is complete and user is unauthenticated
+    // This check is now more reliable due to the middleware
     if (authState === 'unauthenticated') {
       router.replace('/login');
     }
   }, [authState, router]);
 
-  if (authState === 'loading') {
+  if (authState === 'loading' || !user) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="w-full max-w-md p-8 space-y-4">
@@ -173,19 +174,6 @@ export default function DashboardLayout({
       </div>
     );
   }
-
-  // If loading is done but we still have no user, it means they are unauthenticated.
-  // The useEffect above will handle the redirect. We return a loader here to avoid content flash.
-  if (!user) {
-     return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="w-full max-w-md p-8 space-y-4">
-            <h1 className='text-2xl font-headline text-center'>Redirecting to login...</h1>
-        </div>
-      </div>
-    );
-  }
-
 
   if (isAdmin) {
     return (
