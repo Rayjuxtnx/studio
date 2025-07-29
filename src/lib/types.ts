@@ -1,6 +1,7 @@
 
 
 
+
 export type Profile = {
   user_id: string;
   business_name?: string;
