@@ -43,21 +43,19 @@ export function AppInitializer() {
                         description: 'Official short-term loan for urgent needs from Shop Za Africa. Subject to higher interest rates.',
                         createdAt: new Date().toISOString(),
                     };
-
-                    const shopZaLender: Omit<User, 'id'> = {
+                    
+                    const { error: insertError } = await supabase.from('users').insert([{ 
+                        id: 'shopza_lender', 
                         name: 'Shop Za Africa',
                         email: 'loans@shopza.africa',
                         role: 'shylock',
                         status: 'active',
                         business_name: 'Shop Za Africa Loans',
                         image: '/logo.svg', 
-                        kyc: {
-                            shylockStatus: 'verified'
-                        },
+                        kyc: { shylockStatus: 'verified' },
                         lending_packages: [shopZaLendingPackage]
-                    };
-                    
-                    const { error: insertError } = await supabase.from('users').insert([{ id: 'shopza_lender', ...shopZaLender }]);
+                     }]);
+                     
                     if (insertError) throw insertError;
 
                     console.log('Official Shop Za Africa lender created.');
