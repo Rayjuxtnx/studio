@@ -1,5 +1,6 @@
 
 
+
 export type Profile = {
   user_id: string;
   business_name?: string;
@@ -268,3 +269,5 @@ export type Transaction = {
   recipient_id?: string;
   recipient_name?: string;
 };
+
+    

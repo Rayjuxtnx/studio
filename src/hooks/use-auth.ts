@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -67,7 +68,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             .eq('user_id', session.user.id)
             .single();
 
-        if (error && error.code !== 'PGRST116') {
+        if (error && error.code !== 'PGRST116') { // Ignore "No rows found" error
              console.error('Error fetching profile:', error);
              logout();
         } else {
@@ -266,3 +267,5 @@ export const useAuth = () => {
   }
   return context;
 };
+
+    
