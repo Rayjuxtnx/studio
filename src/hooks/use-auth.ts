@@ -59,8 +59,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 if (userProfile.status === 'frozen') {
                     setUser(userProfile as User);
                     router.push('/account-frozen');
-                    await supabase.auth.signOut();
-                    setAuthState('unauthenticated');
+                    // We don't sign out here, just redirect. The user object is set.
                 } else {
                     setUser(userProfile as User);
                     setAuthState('authenticated');
@@ -80,13 +79,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   React.useEffect(() => {
     checkUser();
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (_event === 'SIGNED_IN' && session) {
-            checkUser();
-        }
+        // We only care about the user signing out. Signing in is handled by the login function.
+        // This prevents race conditions on initial page load.
         if (_event === 'SIGNED_OUT') {
             setAuthState('unauthenticated');
             setUser(null);
             router.push('/login');
+        } else if (_event === 'USER_UPDATED') {
+            checkUser();
+        } else if (_event === 'SIGNED_IN') {
+             checkUser();
         }
     });
     return () => {
