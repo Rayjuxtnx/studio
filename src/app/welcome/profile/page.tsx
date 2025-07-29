@@ -56,7 +56,7 @@ export default function ProfileSetupPage() {
             return;
         }
 
-        await updateUser({ name, bio, businessName, image: imagePreview || undefined });
+        await updateUser({ name, bio, business_name: businessName, image: imagePreview || undefined });
         
         toast({
             title: 'Profile Updated!',

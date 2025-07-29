@@ -1,7 +1,8 @@
 
 
+
 export type Notification = {
-    type: 'like' | 'comment' | 'order' | 'system';
+    type: 'like' | 'comment' | 'order' | 'system' | 'warning' | 'review';
     message: string;
     createdAt: string;
     isRead: boolean;
@@ -166,25 +167,25 @@ export type User = {
   role: UserRole;
   status: 'active' | 'frozen';
   image?: string;
-  profileBanner?: string;
+  profile_banner?: string; // Corresponds to profileBanner
   bio?: string;
-  businessName?: string;
+  business_name?: string; // Corresponds to businessName
   location?: string;
-  contactEmail?: string;
+  contact_email?: string; // Corresponds to contactEmail
   website?: string;
-  businessCatalog?: string[];
-  mobileNumber?: string;
-  walletBalance?: number;
-  virtualAccountNumber?: string;
+  business_catalog?: string[]; // Corresponds to businessCatalog
+  mobile_number?: string; // Corresponds to mobileNumber
+  wallet_balance?: number; // Corresponds to walletBalance
+  virtual_account_number?: string; // Corresponds to virtualAccountNumber
   language?: string;
   currency?: string;
-  createdAt?: string;
+  created_at?: string; // Corresponds to createdAt
   card?: {
     number: string;
     expiry: string;
     cvc: string;
   };
-  sellerPayout?: {
+  seller_payout?: { // Corresponds to sellerPayout
     mobileMoneyNumber?: string;
     paypalEmail?: string;
     bankName?: string;
@@ -202,18 +203,19 @@ export type User = {
     affiliateStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
     shylockStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
   };
-  subscriptionEndDate?: string;
-  adSubscriptionEndDate?: string;
-  loginAttempts?: number;
-  accountLockedUntil?: string;
-  lastIpAddress?: string;
-  followedCategories?: string[];
+  subscription_end_date?: string; // Corresponds to subscriptionEndDate
+  ad_subscription_end_date?: string; // Corresponds to adSubscriptionEndDate
+  login_attempts?: number; // Corresponds to loginAttempts
+  account_locked_until?: string; // Corresponds to accountLockedUntil
+  last_ip_address?: string; // Corresponds to lastIpAddress
+  followed_categories?: string[]; // Corresponds to followedCategories
   following?: string[];
   followers?: string[];
   posts?: Post[];
-  lendingPackages?: LendingPackage[];
+  lending_packages?: LendingPackage[]; // Corresponds to lendingPackages
   loans?: UserLoan[];
   notifications?: Notification[];
+  seller_category?: SellerCategory;
 };
 
 export type PublicRequest = {

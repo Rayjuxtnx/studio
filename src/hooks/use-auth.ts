@@ -78,7 +78,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const performRedirect = (userToRedirect: User) => {
     if (userToRedirect.role === 'admin') {
         router.push('/dashboard/admin/overview');
-    } else if (!userToRedirect.bio && !userToRedirect.businessName && !userToRedirect.image) {
+    } else if (!userToRedirect.name) {
+        // This is the most reliable check for a new profile
         router.push('/welcome/profile');
     } else if (userToRedirect.role === 'seller' && !userToRedirect.seller_category) {
         router.push('/welcome/seller-category');
@@ -93,10 +94,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
         if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
              try {
+                if (!session?.user) {
+                    setAuthState('unauthenticated');
+                    return;
+                }
                 const { data: userProfile } = await supabase
                     .from('users')
                     .select('*')
-                    .eq('id', session!.user.id)
+                    .eq('id', session.user.id)
                     .single();
 
                 if (userProfile) {
@@ -127,7 +132,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       authListener.subscription.unsubscribe();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkUser, supabase]);
+  }, []);
 
 
   const loginWithPasskey = (passkey: string) => {
@@ -181,6 +186,32 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         
+        if (signUpData.user) {
+             // Now, insert into the public.users table
+            const { error: insertError } = await supabase
+                .from('users')
+                .insert({
+                    id: signUpData.user.id,
+                    name: userData.name,
+                    email: userData.email,
+                    role: userData.role,
+                    location: userData.location,
+                    status: 'active'
+                });
+
+            if (insertError) {
+                console.error("Failed to create user profile, trying to delete auth user.", insertError);
+                // If profile creation fails, we should delete the auth user to prevent orphans
+                await fetch('/api/delete-user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: signUpData.user.id }),
+                });
+                toast({ title: 'Sign Up Failed', description: 'Could not create user profile. Please try again.', variant: 'destructive' });
+                return;
+            }
+        }
+        
         toast({ 
             title: 'Account Created!', 
             description: 'Please check your email for a confirmation link to activate your account.',
@@ -227,8 +258,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         for (const key in newUserData) {
             if (Object.prototype.hasOwnProperty.call(newUserData, key)) {
-                const snakeKey = camelToSnakeCase(key);
-                updateData[snakeKey] = (newUserData as any)[key];
+                // Special handling for seller_category as it might be passed as sellerCategory
+                 if (key === 'seller_category' || key === 'sellerCategory') {
+                    updateData['seller_category'] = (newUserData as any)[key];
+                } else {
+                    const snakeKey = camelToSnakeCase(key);
+                    updateData[snakeKey] = (newUserData as any)[key];
+                }
             }
         }
 
