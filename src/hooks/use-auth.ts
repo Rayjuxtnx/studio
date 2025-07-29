@@ -6,20 +6,13 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import type { User, UserRole, Notification, SellerCategory } from '@/lib/types';
 import { createClient } from '@/lib/supabase/client';
+import type { SignUpWithPasswordCredentials } from '@supabase/supabase-js';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
 type AuthState = {
   authState: AuthStatus;
-  login: (userData: { 
-    identifier: string; 
-    password?: string; 
-    name?: string; 
-    role?: UserRole, 
-    email?: string, 
-    location?: string,
-    emailRedirectTo?: string,
-  }, isNewUser?: boolean) => void;
+  login: (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string }, isNewUser?: boolean) => void;
   loginWithPasskey: (passkey: string) => void;
   logout: () => void;
   user: User | null;
@@ -152,64 +145,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const login = async (userData: { 
-    identifier: string; 
-    password?: string; 
-    name?: string; 
-    role?: UserRole, 
-    email?: string, 
-    location?: string,
-    emailRedirectTo?: string,
-  }, isNewUser: boolean = false) => {
+  const login = async (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string }, isNewUser: boolean = false) => {
     
     if (isNewUser) {
-        if (!userData.email || !userData.password || !userData.name || !userData.role) {
+        if (!userData.email || !userData.password) {
             toast({ title: 'Sign Up Failed', description: 'Please fill out all required fields.', variant: 'destructive' });
             return;
         }
 
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-            email: userData.email,
-            password: userData.password,
-            options: {
-                data: {
-                    name: userData.name,
-                    role: userData.role,
-                    location: userData.location,
-                },
-                emailRedirectTo: userData.emailRedirectTo,
-            }
-        });
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp(userData);
 
         if (signUpError) {
             toast({ title: 'Sign Up Failed', description: signUpError.message, variant: 'destructive' });
             return;
-        }
-        
-        if (signUpData.user) {
-             // Now, insert into the public.users table
-            const { error: insertError } = await supabase
-                .from('users')
-                .insert({
-                    id: signUpData.user.id,
-                    name: userData.name,
-                    email: userData.email,
-                    role: userData.role,
-                    location: userData.location,
-                    status: 'active'
-                });
-
-            if (insertError) {
-                console.error("Failed to create user profile, trying to delete auth user.", insertError);
-                // If profile creation fails, we should delete the auth user to prevent orphans
-                await fetch('/api/delete-user', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: signUpData.user.id }),
-                });
-                toast({ title: 'Sign Up Failed', description: 'Could not create user profile. Please try again.', variant: 'destructive' });
-                return;
-            }
         }
         
         toast({ 

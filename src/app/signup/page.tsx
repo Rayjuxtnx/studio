@@ -21,6 +21,7 @@ export default function SignUpPage() {
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [phone, setPhone] = React.useState('');
   const [role, setRole] = React.useState<UserRole>('buyer');
   const [country, setCountry] = React.useState('');
   const [city, setCity] = React.useState('');
@@ -36,12 +37,16 @@ export default function SignUpPage() {
     e.preventDefault();
     const location = city && country ? `${city}, ${country}` : city || country;
     login({ 
-      identifier: email, 
       email, 
       password, 
-      name, 
-      role, 
-      location, 
+      phone,
+      options: {
+        data: {
+          name, 
+          role, 
+          location, 
+        }
+      },
       emailRedirectTo: process.env.NEXT_PUBLIC_SITE_URL
     }, true);
   };
@@ -93,19 +98,15 @@ export default function SignUpPage() {
             <div className="space-y-2">
               <Label htmlFor="phone" className="text-white/90">Phone Number</Label>
               <div className="flex items-center gap-2">
-                <Select name="country-code" required>
-                  <SelectTrigger className="w-[180px] bg-white/10 border-white/20 text-white focus:ring-primary [&>span]:text-white/90">
-                    <SelectValue placeholder="Country Code" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {africanCountries.map((country) => (
-                      <SelectItem key={country.value} value={country.dialCode}>
-                        {country.name} ({country.dialCode})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Input id="phone" type="tel" placeholder="712 345 678" required className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary" />
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="+254712345678"
+                  required
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/60 focus:ring-primary"
+                />
               </div>
             </div>
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
