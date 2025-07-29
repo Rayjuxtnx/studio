@@ -28,7 +28,7 @@ export default function SellerProfilePage({ params }: { params: { sellerId: stri
   const [sellerProducts, setSellerProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   
-  const sellerId = params.sellerId;
+  const { sellerId } = params;
 
   const loadData = React.useCallback(() => {
     if (sellerId) {
