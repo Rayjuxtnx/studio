@@ -12,7 +12,7 @@ type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
 type AuthState = {
   authState: AuthStatus;
-  login: (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string }, isNewUser?: boolean) => void;
+  login: (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string, name?: string, role?: UserRole, location?: string }, isNewUser?: boolean) => void;
   loginWithPasskey: (passkey: string) => void;
   logout: () => void;
   user: User | null;
@@ -30,44 +30,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { toast } = useToast();
   const supabase = createClient();
 
-  const checkUser = React.useCallback(async () => {
-    try {
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        if (session?.user) {
-            const { data: userProfile, error: profileError } = await supabase
-                .from('users')
-                .select('*')
-                .eq('id', session.user.id)
-                .single();
-            
-            if (profileError && profileError.code !== 'PGRST116') { 
-                console.error('Error fetching user profile:', profileError);
-                await supabase.auth.signOut();
-                setUser(null);
-                setAuthState('unauthenticated');
-                return;
-            }
-
-            if (userProfile) {
-                setUser(userProfile as User);
-                setAuthState('authenticated');
-            } else {
-                 // This case happens if a user is in auth.users but not public.users yet
-                 // It's a transient state during signup, so we can treat it as loading.
-                 setAuthState('loading');
-            }
-        } else {
-            setUser(null);
-            setAuthState('unauthenticated');
-        }
-    } catch (error) {
-        console.error("Error in checkUser:", error);
-        setUser(null);
-        setAuthState('unauthenticated');
-    }
-  }, [supabase]);
-
   const performRedirect = (userToRedirect: User) => {
     if (userToRedirect.role === 'admin') {
         router.push('/dashboard/admin/overview');
@@ -80,6 +42,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         router.push('/dashboard');
     }
   };
+
+  const checkUser = React.useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    
+    if (session?.user) {
+        const { data: userProfile, error: profileError } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+        
+        if (profileError && profileError.code !== 'PGRST116') {
+            await supabase.auth.signOut();
+            setUser(null);
+            setAuthState('unauthenticated');
+        } else if (userProfile) {
+            setUser(userProfile as User);
+            setAuthState('authenticated');
+        } else {
+            setUser(null);
+            setAuthState('unauthenticated');
+        }
+    } else {
+        setUser(null);
+        setAuthState('unauthenticated');
+    }
+  }, [supabase]);
   
   React.useEffect(() => {
     checkUser();
@@ -104,10 +93,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     if(event === 'SIGNED_IN') {
                         performRedirect(currentUser);
                     }
-                } else {
-                     // This can happen right after signup, before the trigger creates the public user.
-                     // We wait a bit and re-check.
-                     setTimeout(() => checkUser(), 1000);
                 }
             } catch (error) {
                 console.error('Error fetching profile on state change:', error);
@@ -145,7 +130,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const login = async (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string }, isNewUser: boolean = false) => {
+  const login = async (userData: Omit<SignUpWithPasswordCredentials, 'email'> & { identifier?: string, name?: string, role?: UserRole, location?: string }, isNewUser: boolean = false) => {
     
     if (isNewUser) {
         if (!userData.email || !userData.password) {
@@ -153,7 +138,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
 
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp(userData);
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+            email: userData.email,
+            password: userData.password,
+            phone: userData.phone,
+            options: {
+                data: {
+                    name: userData.name,
+                    role: userData.role,
+                    location: userData.location,
+                }
+            }
+        });
 
         if (signUpError) {
             toast({ title: 'Sign Up Failed', description: signUpError.message, variant: 'destructive' });
@@ -201,21 +197,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const updateUser = async (newUserData: Partial<User>) => {
     if (authState === 'authenticated' && user) {
         
-        const camelToSnakeCase = (str: string) => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
         let updateData: { [key: string]: any } = {};
 
+        // Convert camelCase keys from JS to snake_case for Supabase
         for (const key in newUserData) {
             if (Object.prototype.hasOwnProperty.call(newUserData, key)) {
-                // Special handling for seller_category as it might be passed as sellerCategory
-                 if (key === 'seller_category' || key === 'sellerCategory') {
-                    updateData['seller_category'] = (newUserData as any)[key];
-                } else {
-                    const snakeKey = camelToSnakeCase(key);
-                    updateData[snakeKey] = (newUserData as any)[key];
-                }
+                const snakeKey = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+                updateData[snakeKey] = (newUserData as any)[key];
             }
         }
-
+        
         const { data, error } = await supabase
             .from('users')
             .update(updateData)
@@ -270,3 +261,5 @@ export const useAuth = () => {
   }
   return context;
 };
+
+    

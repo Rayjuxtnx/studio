@@ -153,7 +153,6 @@ export default function DashboardLayout({
   const isAdmin = user?.role === 'admin';
 
   React.useEffect(() => {
-    // Redirect if auth check is complete and user is unauthenticated
     // This check is now more reliable due to the middleware
     if (authState === 'unauthenticated') {
       router.replace('/login');
@@ -300,3 +299,5 @@ export default function DashboardLayout({
     </SidebarProvider>
   );
 }
+
+    
