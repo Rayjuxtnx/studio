@@ -32,7 +32,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { createClient } from '@/lib/supabase/client';
 
 const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Active: 'default',
@@ -42,78 +41,29 @@ const statusVariantMap: { [key: string]: 'default' | 'secondary' | 'destructive'
 };
 
 export default function AdminListingsPage() {
-    const supabase = createClient();
     const { toast } = useToast();
     const [allProducts, setAllProducts] = React.useState<Product[]>([]);
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
 
     const fetchData = React.useCallback(async () => {
-        const { data: productsData, error: productsError } = await supabase.from('products').select('*');
-        if (productsError) {
-            toast({ title: 'Error fetching products', variant: 'destructive' });
-        } else {
-            setAllProducts(productsData as Product[]);
-        }
-
-        const { data: usersData, error: usersError } = await supabase.from('users').select('*');
-        if (usersError) {
-            toast({ title: 'Error fetching users', variant: 'destructive' });
-        } else {
-            setAllUsers(usersData as User[]);
-        }
-    }, [supabase, toast]);
+        // No-op for frontend-only mode
+    }, []);
     
     React.useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        // No-op for frontend-only mode
+    }, []);
 
     const updateProductStatus = async (productId: string, newStatus: Product['status']) => {
-        const { data: updatedProduct, error } = await supabase
-            .from('products')
-            .update({ status: newStatus })
-            .eq('id', productId)
-            .select()
-            .single();
-
-        if (error) {
-            toast({ title: `Error updating product`, description: error.message, variant: 'destructive' });
-        } else {
-            toast({ title: `Listing ${updatedProduct.status}`, description: `Product "${updatedProduct.name}" has been updated.` });
-            await fetchData();
-        }
+        // No-op for frontend-only mode
     };
     
     const deleteProduct = async (productId: string) => {
-        const { error } = await supabase.from('products').delete().eq('id', productId);
-        if (error) {
-            toast({ title: 'Error deleting product', variant: 'destructive' });
-        } else {
-            toast({ title: 'Product Deleted', variant: 'destructive' });
-            await fetchData();
-        }
+        // No-op for frontend-only mode
     };
 
     const toggleFeatured = async (productId: string) => {
-        const product = allProducts.find(p => p.id === productId);
-        if (product) {
-            const { data: updatedProduct, error } = await supabase
-                .from('products')
-                .update({ isFeatured: !product.isFeatured })
-                .eq('id', productId)
-                .select()
-                .single();
-
-             if (error) {
-                toast({ title: `Error updating feature status`, variant: 'destructive' });
-            } else {
-                toast({
-                    title: updatedProduct.isFeatured ? 'Product Featured' : 'Feature Removed',
-                    description: `"${updatedProduct.name}" is ${updatedProduct.isFeatured ? 'now' : 'no longer'} featured.`,
-                });
-                await fetchData();
-            }
-        }
+        // No-op for frontend-only mode
     };
 
     const filteredProducts = allProducts.filter(product => 
@@ -128,7 +78,7 @@ export default function AdminListingsPage() {
         <div className="space-y-4 md:hidden">
             {listings.length > 0 ? (
                 listings.map((product) => {
-                    const seller = allUsers.find(u => u.id === product.sellerId);
+                    const seller = allUsers.find(u => u.id === product.seller_id);
                     return (
                         <Card key={product.id}>
                             <CardContent className="p-4 flex gap-4">
@@ -179,7 +129,7 @@ export default function AdminListingsPage() {
             <TableBody>
                 {listings.length > 0 ? (
                     listings.map((product) => {
-                        const seller = allUsers.find(u => u.id === product.sellerId);
+                        const seller = allUsers.find(u => u.id === product.seller_id);
                         return (
                             <TableRow key={product.id}>
                                 <TableCell className="flex items-center gap-4">
@@ -213,7 +163,7 @@ export default function AdminListingsPage() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem asChild>
-                                                <Link href={`/seller/${product.sellerId}`} target="_blank">
+                                                <Link href={`/seller/${product.seller_id}`} target="_blank">
                                                     <Eye className="mr-2 h-4 w-4" /> View Seller Profile
                                                 </Link>
                                             </DropdownMenuItem>

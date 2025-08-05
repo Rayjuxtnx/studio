@@ -13,7 +13,6 @@ import { Progress } from '@/components/ui/progress';
 import type { User, Order, Product } from '@/lib/types';
 import { useProducts } from '@/hooks/use-products';
 import { useOrders } from '@/hooks/use-orders';
-import { createClient } from '@/lib/supabase/client';
 
 const chartConfig = {
     views: { label: "Views" },
@@ -21,7 +20,6 @@ const chartConfig = {
 };
 
 export default function AdminAnalyticsPage() {
-    const supabase = createClient();
     const { products } = useProducts();
     const { orders } = useOrders();
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
@@ -42,17 +40,12 @@ export default function AdminAnalyticsPage() {
     });
     
     React.useEffect(() => {
-        const fetchUsers = async () => {
-            const { data: users, error } = await supabase.from('users').select('*');
-            if (users) {
-                setAllUsers(users as User[]);
-            }
-        };
-        fetchUsers();
-    }, [supabase]);
+        // Data fetching from backend is removed. This will now be empty.
+    }, []);
 
 
     React.useEffect(() => {
+        // This is now using mock data or empty arrays.
         try {
             // --- Top Categories ---
             const categoryCounts: { [key: string]: number } = {};
@@ -68,8 +61,8 @@ export default function AdminAnalyticsPage() {
             const sellerSales: { [key: string]: { sales: number; name: string, image?: string } } = {};
             orders.forEach(order => {
                 order.items.forEach(item => {
-                    sellerSales[item.product.sellerId] = sellerSales[item.product.sellerId] || { sales: 0, name: item.product.sellerName, image: allUsers.find(u => u.id === item.product.sellerId)?.image };
-                    sellerSales[item.product.sellerId].sales += item.product.price * item.quantity;
+                    sellerSales[item.product.seller_id] = sellerSales[item.product.seller_id] || { sales: 0, name: item.product.sellerName, image: allUsers.find(u => u.id === item.product.seller_id)?.image };
+                    sellerSales[item.product.seller_id].sales += item.product.price * item.quantity;
                 });
             });
             const topSellersData = Object.entries(sellerSales)

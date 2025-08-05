@@ -20,7 +20,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { User, LendingPackage } from '@/lib/types';
-import { createClient } from '@/lib/supabase/client';
 
 
 const mockPropertyData: any[] = [];
@@ -98,26 +97,16 @@ const MarketplaceTable = ({ data, type }: { data: any[], type: string }) => {
 
 export default function AdminMarketplacesPage() {
   const [lendingPackages, setLendingPackages] = React.useState<LendingPackage[]>([]);
-  const supabase = createClient();
   const { toast } = useToast();
   
   const loadData = React.useCallback(async () => {
-    try {
-        const { data, error } = await supabase.from('users').select('lending_packages').not('lending_packages', 'is', null);
-        if (error) throw error;
-        
-        const allPackages = data.flatMap(user => user.lending_packages || []);
-        setLendingPackages(allPackages);
-    } catch (e) {
-        console.error("Failed to load marketplace data", e);
-        toast({ title: "Error", description: "Could not load lending packages." });
-    }
-  }, [supabase, toast]);
+    // No-op for frontend-only mode
+  }, []);
 
 
   React.useEffect(() => {
-    loadData();
-  }, [loadData]);
+    // No-op for frontend-only mode
+  }, []);
 
   return (
     <div className="space-y-6">

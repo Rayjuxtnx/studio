@@ -17,7 +17,6 @@ import Link from 'next/link';
 import { TimeAgo } from './time-ago';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
-import { createClient } from '@/lib/supabase/client';
 
 const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: { comments: PostComment[], onCommentSubmit: (comment: string) => void, user: User | null, isClosed?: boolean }) => {
     const [newComment, setNewComment] = React.useState('');
@@ -76,7 +75,6 @@ const CommentSection = ({ comments, onCommentSubmit, user, isClosed = false }: {
 export function GenericPost({ item }: { item: Post }) {
     const { user } = useAuth();
     const { toast } = useToast();
-    const supabase = createClient();
 
     // Ensure likes and comments are always arrays
     const itemLikes = Array.isArray(item.likes) ? item.likes : [];
@@ -96,35 +94,7 @@ export function GenericPost({ item }: { item: Post }) {
 
 
     const updatePostInDatabase = async (updatedPost: Post) => {
-        try {
-            const { error } = await supabase
-                .from('users')
-                .select('posts')
-                .eq('id', updatedPost.authorId)
-                .single()
-                .then(async ({ data, error }) => {
-                    if (error || !data) throw error || new Error("Author not found");
-
-                    const currentPosts: Post[] = data.posts || [];
-                    const postIndex = currentPosts.findIndex(p => p.id === updatedPost.id);
-
-                    if (postIndex > -1) {
-                        currentPosts[postIndex] = updatedPost;
-                    } else {
-                        currentPosts.push(updatedPost);
-                    }
-                    
-                    return await supabase
-                        .from('users')
-                        .update({ posts: currentPosts })
-                        .eq('id', updatedPost.authorId);
-                });
-            
-            if (error) throw error;
-        } catch(e) {
-            console.error("Failed to update post:", e);
-            toast({ title: "Error", description: "Could not update post.", variant: "destructive" });
-        }
+        // No-op for frontend-only mode
     };
 
 

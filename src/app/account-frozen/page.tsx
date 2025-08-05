@@ -10,14 +10,12 @@ import { useRouter } from 'next/navigation';
 import { ShieldAlert, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
-import { createClient } from '@/lib/supabase/client';
 import type { Report } from '@/lib/types';
 
 export default function AccountFrozenPage() {
     const { user } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
-    const supabase = createClient();
     const [appealMessage, setAppealMessage] = React.useState('');
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -34,51 +32,12 @@ export default function AccountFrozenPage() {
     const handleSubmitAppeal = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
-
-        if (!user) {
-            toast({ title: "Not logged in", variant: "destructive"});
-            setIsSubmitting(false);
-            return;
-        }
-
-        if (appealMessage.trim().length < 20) {
-            toast({
-                title: 'Message too short',
-                description: 'Please provide a more detailed explanation for your appeal.',
-                variant: 'destructive',
-            });
-            setIsSubmitting(false);
-            return;
-        }
-
-        const newReport: Omit<Report, 'id' | 'date'> = {
-            type: 'User',
-            reason: 'Account Suspension Appeal',
-            details: appealMessage,
-            reporter_id: user.id,
-            reporter_name: user.name,
-            target_id: user.id, // The user is reporting about themselves
-            target_name: user.name,
-            target_image: user.image,
-            status: 'Pending',
-        };
-
-        const { error } = await supabase.from('reports').insert([newReport]);
-        
-        if (error) {
-             toast({
-                title: 'Error',
-                description: 'Could not submit your appeal. Please try again.',
-                variant: 'destructive',
-            });
-            setIsSubmitting(false);
-        } else {
-            toast({
-                title: 'Appeal Submitted',
-                description: 'Your appeal is under review. Please check back after 24 hours.',
-            });
-            router.push('/');
-        }
+        // This is a frontend-only template, so we'll simulate the appeal.
+        toast({
+            title: 'Appeal Submitted',
+            description: 'Your appeal is under review. Please check back after 24 hours.',
+        });
+        setTimeout(() => router.push('/'), 2000);
     };
 
     if (!user) {
