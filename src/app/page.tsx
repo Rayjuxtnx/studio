@@ -28,7 +28,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogFooter, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { GenericPost } from '@/components/shared/generic-post';
-import { createClient } from '@/lib/supabase/client';
 
 type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' }) | (Post & { type: 'post' });
 
@@ -36,7 +35,6 @@ export default function Home() {
   const { requests } = useRequests();
   const { user, updateUser, toggleFollow } = useAuth();
   const router = useRouter();
-  const supabase = createClient();
   
   const [allFeedItems, setAllFeedItems] = React.useState<FeedItem[]>([]);
   const [displayedFeed, setDisplayedFeed] = React.useState<FeedItem[]>([]);
@@ -86,79 +84,22 @@ export default function Home() {
   }, [user]);
 
 
-    const loadData = React.useCallback(async () => {
-        try {
-            const { data: usersData, error: usersError } = await supabase.from('users').select('*');
-            if (usersError) throw usersError;
-            setAllUsers(usersData as User[]);
-            
-            const frozenSellerIds = new Set(usersData.filter(u => u.status === 'frozen').map(u => u.id));
-            
-            const { data: productsData, error: productsError } = await supabase.from('products').select('*').eq('status', 'Active');
-            if (productsError) throw productsError;
-
-            const activeProducts = productsData.filter(p => !frozenSellerIds.has(p.seller_id));
-            
-            const productFeedItems: FeedItem[] = activeProducts.map(p => ({ ...p, type: p.is_ad ? 'announcement' : 'product', createdAt: p.created_at || new Date().toISOString() }));
-            const requestFeedItems: FeedItem[] = requests.map(r => ({ ...r, type: 'request', createdAt: r.createdAt || new Date().toISOString()}));
-
-            const allPosts: FeedItem[] = usersData
-                .flatMap(u => (u.posts || []).map(post => ({...post, type: 'post' as const}))) || [];
-
-            const combinedFeed = [...productFeedItems, ...requestFeedItems, ...allPosts];
-            const sortedFeed = sortFeed(combinedFeed);
-
-            setAllFeedItems(sortedFeed);
-            
-            if (displayedFeed.length === 0) {
-                setDisplayedFeed(sortedFeed);
-            }
-            
-            const sortedByReviews = [...activeProducts].sort((a,b) => (b.review_count || 0) - (a.review_count || 0));
-            setTrendingItems(sortedByReviews as Product[]);
-
-        } catch (e) {
-            console.error("Failed to load data for homepage feed", e);
-            toast({ title: "Error", description: "Could not load feed data.", variant: "destructive" });
-        }
-    }, [requests, sortFeed, displayedFeed.length, supabase, toast]);
+  const loadData = React.useCallback(async () => {
+    // This function will now be empty as we are removing backend data fetching
+  }, []);
 
 
   React.useEffect(() => {
-    loadData();
-
-    const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === 'users' || event.key === 'products' || event.key === 'requests') {
-        loadData();
-      }
-    };
-    window.addEventListener('storage', handleStorageChange);
-
-    const productsChannel = supabase.channel('public:products').on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => loadData()).subscribe();
-    const usersChannel = supabase.channel('public:users').on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => loadData()).subscribe();
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      supabase.removeChannel(productsChannel);
-      supabase.removeChannel(usersChannel);
-    };
-  }, [loadData, supabase]);
+    // This function will now be empty
+  }, []);
   
   // Effect for smart refreshing
   React.useEffect(() => {
-    const interval = setInterval(() => {
-      const displayedIds = new Set(displayedFeed.map(item => item.id));
-      const newItems = allFeedItems.filter(item => !displayedIds.has(item.id));
-      setNewPostsCount(newItems.length);
-    }, 5000); // Check for new posts every 5 seconds
-
-    return () => clearInterval(interval);
-  }, [allFeedItems, displayedFeed]);
+    // This function will now be empty
+  }, []);
 
   const loadNewPosts = () => {
-    setDisplayedFeed(allFeedItems);
-    setNewPostsCount(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // This function will now be empty
   };
 
 

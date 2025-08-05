@@ -20,11 +20,6 @@ import { RequestsProvider } from '@/hooks/use-requests';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { BottomNav } from '@/components/layout/bottom-nav';
 
-// export const metadata: Metadata = {
-//   title: 'Shop Za Africa - The African Digital City',
-//   description: 'Your gateway to African commerce, services, and opportunities. Buy and sell goods, book services, hire talent, and connect across the continent.',
-// };
-
 export default function RootLayout({
   children,
 }: Readonly<{

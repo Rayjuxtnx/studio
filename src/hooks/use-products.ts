@@ -3,8 +3,6 @@
 
 import * as React from 'react';
 import type { Product } from '@/lib/types';
-import { getProducts, addProduct as addProductAction } from '@/app/actions/product-actions';
-import { createClient } from '@/lib/supabase/client';
 
 type ProductsState = {
   products: Product[];
@@ -15,35 +13,17 @@ const ProductsContext = React.createContext<ProductsState | undefined>(undefined
 
 export const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
   const [products, setProducts] = React.useState<Product[]>([]);
-  const supabase = createClient();
 
   const fetchProducts = React.useCallback(async () => {
-      const serverProducts = await getProducts();
-      setProducts(serverProducts);
+      // No-op for frontend-only mode
     }, []);
 
   React.useEffect(() => {
-    fetchProducts();
-    
-    const channel = supabase
-      .channel('products_changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, (payload) => {
-          console.log('Product change received!', payload);
-          fetchProducts();
-      })
-      .subscribe();
-
-    return () => {
-        supabase.removeChannel(channel);
-    };
-
-  }, [supabase, fetchProducts]);
+    // No-op for frontend-only mode
+  }, []);
 
   const addProduct = async (productData: Omit<Product, 'id' | 'createdAt'>) => {
-    const newProduct = await addProductAction(productData);
-    if (newProduct) {
-      setProducts((currentProducts) => [newProduct, ...currentProducts]);
-    }
+    // No-op for frontend-only mode
   };
 
   const value = { products, addProduct };
