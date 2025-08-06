@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import { createClient } from '@/lib/supabase/client';
 import { ArrowLeft, Mail } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDataSaver } from '@/hooks/use-data-saver';
@@ -17,7 +16,6 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
   const { toast } = useToast();
-  const supabase = createClient();
   const { isDataSaver } = useDataSaver();
   const [isMounted, setIsMounted] = React.useState(false);
 
@@ -29,24 +27,14 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/dashboard/settings`,
-    });
-
-    setIsLoading(false);
-
-    if (error) {
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
-    } else {
+    // Frontend-only: Simulate the password reset email.
+    setTimeout(() => {
+      setIsLoading(false);
       toast({
         title: 'Password Reset Email Sent',
         description: 'Please check your email for a link to reset your password.',
       });
-    }
+    }, 1000);
   };
 
   return (
