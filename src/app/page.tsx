@@ -94,8 +94,10 @@ export default function Home() {
 
       const userPosts: Post[] = storedUsers.flatMap((u: User) => (u.posts || []).map(p => ({ ...p, authorId: u.id, authorName: u.businessName || u.name, authorImage: u.image, type: 'post' })));
 
+      const activeProducts = products.filter(p => p.status === 'Active');
+
       const combinedFeed: FeedItem[] = [
-        ...products.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product' } as Product & { type: 'product' | 'announcement' })),
+        ...activeProducts.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product' } as Product & { type: 'product' | 'announcement' })),
         ...requests.map(r => ({ ...r, type: 'request' } as PublicRequest & { type: 'request' })),
         ...userPosts
       ];
