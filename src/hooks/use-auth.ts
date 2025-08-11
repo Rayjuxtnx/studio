@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const loginWithPasskey = (passkey: string) => {
-    if (passkey === '135790') {
+    if (passkey === '245224') {
         const adminUser: User = {
             id: 'admin_user',
             name: 'Admin',
