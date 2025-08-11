@@ -36,13 +36,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import type { User, Order } from '@/lib/types';
-import { createClient } from '@/lib/supabase/client';
 import type { Transaction } from '@/lib/types';
+import QRCode from 'qrcode.react';
 
 export default function VirtualPayPage() {
     const { user, updateUser } = useAuth();
     const { toast } = useToast();
-    const supabase = createClient();
     const [recipientId, setRecipientId] = React.useState('');
     const [transferAmount, setTransferAmount] = React.useState('');
     const [withdrawalAmount, setWithdrawalAmount] = React.useState('');
@@ -56,33 +55,30 @@ export default function VirtualPayPage() {
 
     const [topUpAmount, setTopUpAmount] = React.useState('');
     const [topUpMethod, setTopUpMethod] = React.useState('mobile_money');
+    
+    const fetchTransactions = React.useCallback(() => {
+        if (user) {
+            try {
+                const allTransactions: Transaction[] = JSON.parse(localStorage.getItem('transactions') || '[]');
+                const userTransactions = allTransactions
+                    .filter(t => t.userId === user.id || t.recipientId === user.id)
+                    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                setTransactions(userTransactions);
+            } catch (e) {
+                console.error("Failed to load user transactions", e);
+            }
+        }
+    }, [user]);
 
     React.useEffect(() => {
-        if (user && !user.virtual_account_number) {
+        if (user && !user.virtualAccountNumber) {
             const newAccountNumber = Math.floor(100000000000 + Math.random() * 900000000000).toString();
-            updateUser({ virtual_account_number: newAccountNumber });
+            updateUser({ virtualAccountNumber: newAccountNumber });
         }
         
-        const fetchTransactions = async () => {
-            if (user) {
-                try {
-                     const { data, error } = await supabase
-                        .from('transactions')
-                        .select('*')
-                        .or(`user_id.eq.${user.id},recipient_id.eq.${user.id}`)
-                        .order('date', { ascending: false });
-
-                    if (error) throw error;
-                    setTransactions(data as Transaction[]);
-                } catch (e) {
-                    console.error("Failed to load user transactions", e);
-                }
-            }
-        };
-
         fetchTransactions();
 
-    }, [user, updateUser, supabase]);
+    }, [user, updateUser, fetchTransactions]);
 
     const TRANSFER_FEE_PERCENTAGE = 0.04;
     const MINIMUM_TRANSFER_AMOUNT = 200;
@@ -114,7 +110,7 @@ export default function VirtualPayPage() {
             return;
         }
         
-        if (totalDeduction > (user.wallet_balance || 0)) {
+        if (totalDeduction > (user.walletBalance || 0)) {
             toast({
                 title: 'Insufficient Funds',
                 description: `Your balance is too low to cover the amount and the ${TRANSFER_FEE_PERCENTAGE * 100}% fee.`,
@@ -123,7 +119,7 @@ export default function VirtualPayPage() {
             return;
         }
 
-        if (recipientId === user.virtual_account_number) {
+        if (recipientId === user.virtualAccountNumber) {
             toast({
                 title: 'Invalid Recipient',
                 description: 'You cannot send money to your own account.',
@@ -132,13 +128,10 @@ export default function VirtualPayPage() {
             return;
         }
         
-        const { data: recipientUser, error } = await supabase
-            .from('users')
-            .select('id, name')
-            .eq('virtual_account_number', recipientId)
-            .single();
+        const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+        const recipientUser = allUsers.find(u => u.virtualAccountNumber === recipientId);
 
-        if (error || !recipientUser) {
+        if (!recipientUser) {
             toast({
                 title: 'Recipient Not Found',
                 description: 'No user found with this virtual account number.',
@@ -152,36 +145,47 @@ export default function VirtualPayPage() {
     const executeTransfer = async () => {
         if (!user) return;
         
-        const { data: recipientUser, error: recipientError } = await supabase
-            .from('users')
-            .select('id, name')
-            .eq('virtual_account_number', recipientId)
-            .single();
+        const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+        const recipientUser = allUsers.find(u => u.virtualAccountNumber === recipientId);
         
-        if (recipientError || !recipientUser) {
+        if (!recipientUser) {
             toast({ title: 'Recipient not found', variant: 'destructive' });
             return;
         }
         
-        const { error } = await supabase.rpc('create_transfer', {
-            p_sender_id: user.id,
-            p_sender_name: user.name,
-            p_recipient_id: recipientUser.id,
-            p_recipient_name: recipientUser.name,
-            p_amount: sendAmount,
-            p_fee: transferFee
-        });
+        try {
+            const allTransactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const newTransaction: Transaction = {
+                id: `txn_${Date.now()}`,
+                userId: user.id,
+                userName: user.name,
+                recipientId: recipientUser.id,
+                recipientName: recipientUser.name,
+                amount: sendAmount,
+                type: 'Transfer',
+                status: 'Pending',
+                method: 'VirtualPay',
+                date: new Date().toISOString()
+            };
+            
+            allTransactions.unshift(newTransaction);
+            localStorage.setItem('transactions', JSON.stringify(allTransactions));
+            
+            await updateUser({ walletBalance: (user.walletBalance || 0) - totalDeduction });
 
-        if (error) {
-            toast({ title: "Error", description: error.message, variant: "destructive"});
-        } else {
-            updateUser({ wallet_balance: (user.wallet_balance || 0) - totalDeduction });
+            fetchTransactions();
+
             toast({
                 title: 'Transfer Sent for Processing!',
                 description: `Your transfer of KES ${sendAmount.toLocaleString()} to ${recipientUser.name} is being processed.`,
             });
+
             setRecipientId('');
             setTransferAmount('');
+        } catch(e) {
+            toast({ title: "Error", description: "Could not complete transfer.", variant: "destructive"});
+        } finally {
+            setIsConfirmingTransfer(false);
         }
     }
     
@@ -193,7 +197,7 @@ export default function VirtualPayPage() {
             toast({ title: "Amount Too Low", description: `Minimum withdrawal amount is KES ${MINIMUM_WITHDRAWAL_AMOUNT}.`, variant: "destructive" });
             return;
         }
-        if (withdrawalAmountNum > (user.wallet_balance || 0)) {
+        if (withdrawalAmountNum > (user.walletBalance || 0)) {
             toast({ title: "Insufficient Funds", description: "Your withdrawal request exceeds your available balance.", variant: "destructive" });
             return;
         }
@@ -202,21 +206,27 @@ export default function VirtualPayPage() {
             return;
         }
 
-        const newBalance = (user.wallet_balance || 0) - withdrawalAmountNum;
+        const newBalance = (user.walletBalance || 0) - withdrawalAmountNum;
         
-        const { error } = await supabase.rpc('create_withdrawal', {
-            p_user_id: user.id,
-            p_user_name: user.name,
-            p_amount: withdrawalAmountNum,
-            p_method: withdrawalMethod,
-            p_new_balance: newBalance,
-        });
+        try {
+            const allTransactions: Transaction[] = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const newTransaction: Transaction = {
+                id: `txn_${Date.now()}`,
+                userId: user.id,
+                userName: user.name,
+                amount: withdrawalAmountNum,
+                type: 'Withdrawal',
+                status: 'Pending',
+                method: withdrawalMethod,
+                date: new Date().toISOString()
+            };
+            allTransactions.unshift(newTransaction);
+            localStorage.setItem('transactions', JSON.stringify(allTransactions));
 
-        if (error) {
-            toast({ title: "Error", description: "Could not submit withdrawal request.", variant: "destructive"});
-        } else {
-             updateUser({ wallet_balance: newBalance });
-             toast({
+            await updateUser({ walletBalance: newBalance });
+            fetchTransactions();
+            
+            toast({
                 title: "Withdrawal Request Submitted",
                 description: `Your request to withdraw KES ${withdrawalAmountNum.toLocaleString()} via ${withdrawalMethod} is now pending admin approval.`
             });
@@ -224,6 +234,8 @@ export default function VirtualPayPage() {
             setWithdrawalAmount('');
             setWithdrawalMethod('mobile_money');
             setWithdrawalDestination('');
+        } catch (e) {
+             toast({ title: "Error", description: "Could not submit withdrawal request.", variant: "destructive"});
         }
     };
 
@@ -237,27 +249,31 @@ export default function VirtualPayPage() {
             });
             return;
         }
-
-        const newTransaction: Omit<Transaction, 'id' | 'date'> = {
-            user_id: user.id,
-            user_name: user.name,
-            amount: amount,
-            type: 'Top-up' as const,
-            status: 'Pending' as const,
-            method: topUpMethod,
-        };
         
-        const { data, error } = await supabase.from('transactions').insert([newTransaction]).select().single();
+        try {
+            const allTransactions: Transaction[] = JSON.parse(localStorage.getItem('transactions') || '[]');
+            const newTransaction: Transaction = {
+                id: `txn_${Date.now()}`,
+                userId: user.id,
+                userName: user.name,
+                amount: amount,
+                type: 'Top-up' as const,
+                status: 'Pending' as const,
+                method: topUpMethod,
+                date: new Date().toISOString(),
+            };
+            
+            allTransactions.unshift(newTransaction);
+            localStorage.setItem('transactions', JSON.stringify(allTransactions));
+            fetchTransactions();
 
-        if (error) {
-             toast({ title: "Error", description: "Could not submit top-up request.", variant: "destructive"});
-        } else {
-             setTransactions(prev => [data as Transaction, ...prev]);
             toast({
                 title: 'Top-up Request Submitted',
                 description: `Your request to top up KES ${amount.toLocaleString()} is now pending review. This may take up to 24 hours.`
             });
-             setTopUpAmount('');
+            setTopUpAmount('');
+        } catch (e) {
+             toast({ title: "Error", description: "Could not submit top-up request.", variant: "destructive"});
         }
     };
 
@@ -334,7 +350,7 @@ export default function VirtualPayPage() {
                     <CardContent className="grid md:grid-cols-2 gap-6">
                         <div>
                             <p className="text-sm text-muted-foreground">Current Balance</p>
-                            <p className="text-4xl font-bold">KES {(user.wallet_balance || 0).toLocaleString()}</p>
+                            <p className="text-4xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</p>
                         </div>
                          <div>
                             <div className="flex items-center gap-2">
@@ -353,7 +369,7 @@ export default function VirtualPayPage() {
                                 "text-2xl font-semibold font-mono tracking-wider transition-all",
                                 !isAccountNumberVisible && "blur-sm"
                             )}>
-                                {user.virtual_account_number || 'Generating...'}
+                                {user.virtualAccountNumber || 'Generating...'}
                             </p>
                         </div>
                     </CardContent>
@@ -456,7 +472,7 @@ export default function VirtualPayPage() {
                                                 <div className="space-y-2 text-center">
                                                     <Label>Pay with Crypto</Label>
                                                     <div className="p-4 bg-muted rounded-md flex flex-col items-center gap-2">
-                                                        <QrCode className="h-24 w-24" />
+                                                        <QRCode value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" size={128} />
                                                         <Input readOnly disabled value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" className="text-center" />
                                                         <p className="text-xs text-muted-foreground">Send BTC to the address above</p>
                                                     </div>
@@ -479,7 +495,7 @@ export default function VirtualPayPage() {
 
                         <Dialog onOpenChange={(open) => !open && (setWithdrawalAmount(''), setWithdrawalMethod('mobile_money'), setWithdrawalDestination(''))}>
                             <DialogTrigger asChild>
-                                <Button variant="outline" disabled={(user.wallet_balance || 0) <= 0}>
+                                <Button variant="outline" disabled={(user.walletBalance || 0) <= 0}>
                                     <ArrowDownToLine className="mr-2 h-4 w-4" />
                                     Withdraw Funds
                                 </Button>
@@ -497,7 +513,7 @@ export default function VirtualPayPage() {
                                                 <CardContent className="p-4 space-y-2">
                                                     <div>
                                                         <Label>Available Balance</Label>
-                                                        <p className="text-2xl font-bold">KES {(user.wallet_balance || 0).toLocaleString()}</p>
+                                                        <p className="text-2xl font-bold">KES {(user.walletBalance || 0).toLocaleString()}</p>
                                                     </div>
                                                 </CardContent>
                                             </Card>
@@ -506,7 +522,7 @@ export default function VirtualPayPage() {
                                                 <Input
                                                     id="withdrawal-amount"
                                                     type="number"
-                                                    placeholder={`e.g., ${Math.floor(user.wallet_balance || 0)}, Min: ${MINIMUM_WITHDRAWAL_AMOUNT}`}
+                                                    placeholder={`e.g., ${Math.floor(user.walletBalance || 0)}, Min: ${MINIMUM_WITHDRAWAL_AMOUNT}`}
                                                     value={withdrawalAmount}
                                                     onChange={(e) => setWithdrawalAmount(e.target.value)}
                                                 />
@@ -560,7 +576,7 @@ export default function VirtualPayPage() {
                                     <DialogFooter className="pt-4 border-t">
                                         <Button
                                             onClick={handleRequestWithdrawal}
-                                            disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) < MINIMUM_WITHDRAWAL_AMOUNT || parseFloat(withdrawalAmount) > (user.wallet_balance || 0)}
+                                            disabled={!withdrawalAmount || !withdrawalMethod || parseFloat(withdrawalAmount) < MINIMUM_WITHDRAWAL_AMOUNT || parseFloat(withdrawalAmount) > (user.walletBalance || 0)}
                                         >
                                             Confirm Withdrawal
                                         </Button>
@@ -572,7 +588,7 @@ export default function VirtualPayPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Transfer & Pay</CardTitle>
+                        <CardTitle>Transfer &amp; Pay</CardTitle>
                         <CardDescription>Pay for your items or send money to any wallet on Shop ZA Africa.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -625,16 +641,16 @@ export default function VirtualPayPage() {
                             <TableBody>
                                 {transactions.length > 0 ? (
                                     transactions.slice(0, 5).map(t => {
-                                        const isSender = t.user_id === user.id;
+                                        const isSender = t.userId === user.id;
                                         let description, amountClass, sign;
 
                                         if (t.type === 'Transfer') {
                                             if (isSender) {
-                                                description = `To: ${t.recipient_name}`;
+                                                description = `To: ${t.recipientName}`;
                                                 amountClass = 'text-destructive';
                                                 sign = '-';
                                             } else {
-                                                description = `From: ${t.user_name}`;
+                                                description = `From: ${t.userName}`;
                                                 amountClass = 'text-green-600';
                                                 sign = '+';
                                             }
