@@ -235,7 +235,7 @@ export type PublicRequest = {
   location: string;
   budget?: number;
   timeline?: string;
-  attachments?: File[];
+  attachments?: { name: string }[];
   createdAt: string;
 };
 

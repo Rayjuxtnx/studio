@@ -12,7 +12,7 @@ import { useRequests } from '@/hooks/use-requests';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Megaphone, Paperclip } from 'lucide-react';
+import { Megaphone, Paperclip, X } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PostRequestPage() {
@@ -27,6 +27,18 @@ export default function PostRequestPage() {
   const [requestLocation, setRequestLocation] = React.useState('');
   const [requestBudget, setRequestBudget] = React.useState('');
   const [requestTimeline, setRequestTimeline] = React.useState('');
+  const [attachments, setAttachments] = React.useState<File[]>([]);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      setAttachments(Array.from(event.target.files));
+    }
+  };
+
+  const handleRemoveAttachment = (index: number) => {
+    setAttachments(prev => prev.filter((_, i) => i !== index));
+  }
 
   const handlePostRequest = () => {
     if (!user) {
@@ -46,6 +58,7 @@ export default function PostRequestPage() {
         location: requestLocation,
         timeline: requestTimeline,
         budget: requestBudget ? parseFloat(requestBudget) : undefined,
+        attachments: attachments,
     });
     
     toast({
@@ -60,6 +73,7 @@ export default function PostRequestPage() {
     setRequestLocation('');
     setRequestBudget('');
     setRequestTimeline('');
+    setAttachments([]);
     router.push('/requests');
   };
 
@@ -135,13 +149,24 @@ export default function PostRequestPage() {
                     </div>
                     <div className="md:col-span-2 space-y-2">
                         <Label htmlFor="request-attachments">Attachments (Optional)</Label>
-                        <Button variant="outline" className="w-full justify-start gap-2" asChild>
-                            <div>
-                                <Paperclip className="h-4 w-4" />
-                                <span>Add Photos or Documents</span>
-                                <input type="file" className="hidden" />
-                            </div>
+                         <Button type="button" variant="outline" className="w-full justify-start gap-2" onClick={() => fileInputRef.current?.click()}>
+                            <Paperclip className="h-4 w-4" />
+                            <span>Add Photos or Documents</span>
                         </Button>
+                        <input type="file" ref={fileInputRef} className="hidden" multiple onChange={handleFileChange} />
+                        
+                        {attachments.length > 0 && (
+                            <div className="space-y-2 pt-2">
+                                {attachments.map((file, index) => (
+                                    <div key={index} className="flex items-center justify-between text-sm p-2 bg-muted rounded-md">
+                                        <span>{file.name}</span>
+                                        <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRemoveAttachment(index)}>
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                     <div className="md:col-span-2 flex flex-col sm:flex-row gap-2">
                         <Button size="lg" className="w-full" onClick={handlePostRequest}>

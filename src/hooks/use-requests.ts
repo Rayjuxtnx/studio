@@ -8,7 +8,7 @@ import { useAuth } from './use-auth';
 
 type RequestsState = {
   requests: PublicRequest[];
-  addRequest: (request: Omit<PublicRequest, 'id' | 'createdAt' | 'requester'>) => Promise<void>;
+  addRequest: (request: Omit<PublicRequest, 'id' | 'createdAt' | 'requester'> & { attachments?: File[] }) => Promise<void>;
 };
 
 const RequestsContext = React.createContext<RequestsState | undefined>(undefined);
@@ -33,7 +33,7 @@ export const RequestsProvider = ({ children }: { children: React.ReactNode }) =>
     fetchRequests();
   }, [fetchRequests]);
 
-  const addRequest = async (requestData: Omit<PublicRequest, 'id' | 'createdAt' | 'requester'>) => {
+  const addRequest = async (requestData: Omit<PublicRequest, 'id' | 'createdAt' | 'requester'> & { attachments?: File[] }) => {
     if (!user) {
         toast({ title: 'Please log in', description: 'You must be logged in to post a request.', variant: 'destructive'});
         return;
@@ -49,7 +49,13 @@ export const RequestsProvider = ({ children }: { children: React.ReactNode }) =>
                 name: user.name,
                 image: user.image
             },
-            ...requestData
+            title: requestData.title,
+            description: requestData.description,
+            category: requestData.category,
+            location: requestData.location,
+            budget: requestData.budget,
+            timeline: requestData.timeline,
+            attachments: requestData.attachments ? requestData.attachments.map(file => ({ name: file.name })) : [],
         };
         const updatedRequests = [newRequest, ...currentRequests];
         localStorage.setItem('requests', JSON.stringify(updatedRequests));
