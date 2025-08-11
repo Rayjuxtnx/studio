@@ -121,3 +121,4 @@ Your backend will need to handle several key processes:
 -   **Wallet Management:** Securely handle all wallet balance updates. All changes to `wallet_balance` should be part of a database transaction to ensure atomicity (e.g., deducting payment and creating an order should succeed or fail together).
 
 This structure provides a robust foundation for the Shop Za Africa application.
+
