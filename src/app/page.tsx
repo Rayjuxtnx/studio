@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogFooter, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { GenericPost } from '@/components/shared/generic-post';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type FeedItem = (Product & { type: 'product' | 'announcement' }) | (PublicRequest & { type: 'request' }) | (Post & { type: 'post' });
 
@@ -39,6 +40,7 @@ export default function Home() {
   
   const [allFeedItems, setAllFeedItems] = React.useState<FeedItem[]>([]);
   const [displayedFeed, setDisplayedFeed] = React.useState<FeedItem[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
   const [newPostsCount, setNewPostsCount] = React.useState(0);
   const [trendingItems, setTrendingItems] = React.useState<Product[]>([]);
   const [allUsers, setAllUsers] = React.useState<User[]>([]);
@@ -85,6 +87,7 @@ export default function Home() {
   }, [user]);
 
   React.useEffect(() => {
+    setIsLoading(true);
     try {
       const storedUsers = JSON.parse(localStorage.getItem('users') || '[]');
       setAllUsers(storedUsers);
@@ -106,6 +109,8 @@ export default function Home() {
       
     } catch(e) {
       console.error("Failed to load data for homepage feed.", e);
+    } finally {
+        setIsLoading(false);
     }
   }, [products, requests, sortFeed]);
 
@@ -407,7 +412,22 @@ export default function Home() {
             </Card>
 
             <div className="space-y-6">
-                {displayedFeed.length > 0 ? (
+                {isLoading ? (
+                    [...Array(3)].map((_, i) => (
+                        <Card key={i} className="p-4">
+                            <div className="flex items-center gap-3">
+                                <Skeleton className="h-10 w-10 rounded-full" />
+                                <div className="space-y-2">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-3 w-16" />
+                                </div>
+                            </div>
+                            <Skeleton className="h-4 w-full mt-4" />
+                            <Skeleton className="h-4 w-3/4 mt-2" />
+                            <Skeleton className="h-48 w-full mt-4" />
+                        </Card>
+                    ))
+                ) : displayedFeed.length > 0 ? (
                     displayedFeed.map((item) => {
                         switch(item.type) {
                             case 'product':
