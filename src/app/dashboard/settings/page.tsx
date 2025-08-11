@@ -2,44 +2,39 @@
 'use client';
 
 import * as React from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone as SmartphoneIcon, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon, LayoutDashboard, Package, HandCoins, Heart, Undo2, AreaChart, Medal, Users as UsersIcon, Megaphone, Link as LinkIcon, ShoppingBag, Settings as SettingsIcon, Home, ChevronRight, Calendar, Share2, QrCode, Download, Tablet, Laptop, Smartphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useTheme } from 'next-themes';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from '@/components/ui/select';
+import { CreditCard, Mail, Phone, Smartphone, User, Camera, FileUp, Library, CheckCircle, Clock, Trash2, Eye, Building2, Globe, Shield, Briefcase, ImageIcon, Share2, Download, Tablet, Laptop, Link as LinkIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { africanCountries } from '@/lib/countries';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useDisplayMode } from '@/hooks/use-mobile';
 import { useDataSaver } from '@/hooks/use-data-saver';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useIsMobile, useDisplayMode } from '@/hooks/use-mobile';
-import Link from 'next/link';
-import type { UserRole } from '@/lib/types';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Sun, Moon, MonitorSmartphone } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { currencies } from '@/lib/currencies';
 import { mvpLanguages } from '@/lib/languages';
 import QRCode from 'qrcode.react';
 
 
 export default function SettingsPage() {
-    // --- ALL HOOKS CALLED UNCONDITIONALLY AT THE TOP ---
     const { user, updateUser, checkUser } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
     const [displayMode, setDisplayMode] = useDisplayMode();
     const { isDataSaver, setIsDataSaver } = useDataSaver();
-    const isMobile = useIsMobile();
 
     const [name, setName] = React.useState('');
     const [bio, setBio] = React.useState('');
@@ -75,7 +70,8 @@ export default function SettingsPage() {
     const [language, setLanguage] = React.useState('English');
     const [currency, setCurrency] = React.useState('KES');
     
-    const profileUrl = typeof window !== 'undefined' ? `${window.location.origin}/seller/${user?.id}` : '';
+    const profileSlug = (user?.businessName || user?.name || '').toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    const profileUrl = `https://shopza.africa/${profileSlug}`;
 
     const profileFileInputRef = React.useRef<HTMLInputElement>(null);
     const bannerFileInputRef = React.useRef<HTMLInputElement>(null);
@@ -83,9 +79,6 @@ export default function SettingsPage() {
     const catalogFileInputRef = React.useRef<HTMLInputElement>(null);
     const qrCodeRef = React.useRef<HTMLDivElement>(null);
 
-
-    // --- LOGIC & EFFECTS ---
-    
     React.useEffect(() => {
         if (user) {
             checkUser();
@@ -140,7 +133,6 @@ export default function SettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     
-    // --- HANDLER FUNCTIONS ---
     const handleProfileImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
@@ -355,7 +347,6 @@ export default function SettingsPage() {
     const isBusinessKycFormComplete = businessKycName && businessLocation;
     const isSeller = user?.role === 'seller';
     
-    // --- JSX RENDER LOGIC ---
     if (!user) {
         return (
             <div className="space-y-8">
@@ -374,13 +365,11 @@ export default function SettingsPage() {
         );
     }
 
-    // This view is now used for all screen sizes.
     return (
         <div className="space-y-8">
             <h1 className="text-3xl font-bold font-headline">My Profile & Settings</h1>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 <div className="lg:col-span-2 space-y-8">
-                    {/* Public Profile */}
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><User className="h-5 w-5" /> Public Profile</CardTitle>
@@ -500,7 +489,6 @@ export default function SettingsPage() {
                         </CardFooter>
                     </Card>
 
-                    {/* Business Catalog */}
                      <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><Briefcase className="h-5 w-5" /> Business Catalog</CardTitle>
@@ -542,7 +530,6 @@ export default function SettingsPage() {
                         </CardFooter>
                     </Card>
                     
-                    {/* Account Information */}
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5" /> Account Information</CardTitle>
@@ -560,7 +547,6 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
 
-                    {/* Identity Verification (KYC) */}
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><Library className="h-5 w-5" /> Identity Verification (KYC)</CardTitle>
@@ -690,7 +676,6 @@ export default function SettingsPage() {
                     </Card>
                     )}
 
-                    {/* Delivery Instructions */}
                     <Card>
                         <CardHeader>
                             <CardTitle>Delivery Instructions</CardTitle>
@@ -708,7 +693,6 @@ export default function SettingsPage() {
                         </CardFooter>
                     </Card>
                     
-                    {/* Seller Payout Settings */}
                     {user.role !== 'buyer' && (
                         <Card>
                             <CardHeader>
@@ -719,7 +703,7 @@ export default function SettingsPage() {
                                 <Tabs defaultValue="mobile_money">
                                     <TabsList className="grid w-full grid-cols-3">
                                         <TabsTrigger value="mobile_money">
-                                            <SmartphoneIcon className="h-4 w-4 mr-2" />
+                                            <Smartphone className="h-4 w-4 mr-2" />
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
@@ -784,29 +768,9 @@ export default function SettingsPage() {
                             </CardFooter>
                         </Card>
                     )}
-
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><LifeBuoy className="h-5 w-5" /> Support</CardTitle>
-                            <CardDescription>Need help? Reach out to our team.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Button className="w-full" onClick={() => {
-                                toast({
-                                    title: 'Coming Soon!',
-                                    description: 'Live chat with our support team will be available shortly.',
-                                });
-                            }}>
-                                <MessageSquare className="mr-2 h-4 w-4" />
-                                Chat with Support
-                            </Button>
-                        </CardContent>
-                    </Card>
                 </div>
 
                 <div className="lg:col-span-1 space-y-8">
-                    {/* Share Profile */}
                     <Card>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2"><Share2 className="h-5 w-5" /> Share Your Profile</CardTitle>
@@ -831,7 +795,6 @@ export default function SettingsPage() {
                         </CardFooter>
                     </Card>
                     
-                    {/* Payment Methods */}
                     <Card>
                         <CardHeader>
                             <CardTitle>Payment Methods</CardTitle>
@@ -845,7 +808,7 @@ export default function SettingsPage() {
                                         Card
                                     </TabsTrigger>
                                     <TabsTrigger value="mobile_money">
-                                        <SmartphoneIcon className="h-4 w-4 mr-2" />
+                                        <Smartphone className="h-4 w-4 mr-2" />
                                         Mobile Money
                                     </TabsTrigger>
                                 </TabsList>
@@ -904,7 +867,6 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
 
-                    {/* App Settings */}
                     <Card>
                         <CardHeader>
                              <CardTitle>App Settings</CardTitle>
@@ -941,8 +903,7 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
 
-                    {/* Theme */}
-                        <Card>
+                    <Card>
                         <CardHeader>
                             <CardTitle>Display Theme</CardTitle>
                             <CardDescription>Select your preferred color scheme.</CardDescription>
