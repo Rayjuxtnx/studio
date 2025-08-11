@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (userData: any, isNewUser: boolean = false) => {
     try {
-        let allUsers: User[] = JSON.parse(localStorage.getItem('users') || JSON.stringify(placeholderUsers));
+        let allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
         let currentUser: User | null = null;
         
         if (isNewUser) {
@@ -89,7 +89,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 mobileNumber: userData.phone,
                 status: 'active',
                 createdAt: new Date().toISOString(),
-                walletBalance: 1000,
+                walletBalance: 0,
                 lendingPackages: [],
                 loans: [],
                 posts: [],
