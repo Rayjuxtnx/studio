@@ -17,20 +17,29 @@ import { AppInitializer } from '@/components/app-initializer';
 import { OrdersProvider } from '@/hooks/use-orders';
 import { DataSaverProvider } from '@/hooks/use-data-saver';
 import { RequestsProvider } from '@/hooks/use-requests';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile, DisplayModeProvider } from '@/hooks/use-mobile';
 import { BottomNav } from '@/components/layout/bottom-nav';
+
+function AppContent({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isMobile = useIsMobile();
+  const isDashboard = pathname.startsWith('/dashboard');
+  const isAuthPage = ['/login', '/signup', '/forgot-password', '/welcome/profile', '/welcome/payouts', '/welcome/seller-category', '/account-frozen'].some(p => pathname.startsWith(p));
+  
+  return (
+    <div className="min-h-screen flex flex-col">
+      {!isDashboard && !isAuthPage && <Header />}
+      <main className="flex-grow">{children}</main>
+      {isMobile && isDashboard && !isAuthPage && <BottomNav />}
+    </div>
+  );
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const pathname = usePathname();
-  const isMobile = useIsMobile();
-  const isDashboard = pathname.startsWith('/dashboard');
-  const isAuthPage = ['/login', '/signup', '/welcome/profile', '/welcome/payouts', '/welcome/seller-category', '/account-frozen'].some(p => pathname.startsWith(p));
-
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -54,6 +63,7 @@ export default function RootLayout({
         >
           <LoadingProvider>
             <AuthProvider>
+              <DisplayModeProvider>
                 <RequestsProvider>
                   <ProductsProvider>
                     <OrdersProvider>
@@ -61,11 +71,7 @@ export default function RootLayout({
                         <CartProvider>
                           <WishlistProvider>
                             <AppInitializer />
-                            <div className="min-h-screen flex flex-col">
-                              {!isDashboard && !isAuthPage && <Header />}
-                              <main className="flex-grow">{children}</main>
-                            </div>
-                            {isMobile && isDashboard && <BottomNav />}
+                            <AppContent>{children}</AppContent>
                             <Toaster />
                             <LoadingOverlay />
                           </WishlistProvider>
@@ -74,6 +80,7 @@ export default function RootLayout({
                     </OrdersProvider>
                   </ProductsProvider>
                 </RequestsProvider>
+              </DisplayModeProvider>
             </AuthProvider>
           </LoadingProvider>
         </ThemeProvider>

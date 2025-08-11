@@ -60,7 +60,7 @@ function UserDashboardHeader() {
   return (
     <header className="flex items-center justify-between p-4 border-b h-16 sticky top-0 bg-background/95 backdrop-blur-sm z-10">
       <div className="md:hidden">
-        <Logo />
+        <SidebarTrigger />
       </div>
       <div className="hidden md:flex">
          <SidebarTrigger />
@@ -224,7 +224,6 @@ export default function DashboardLayout({
         <UserDashboardHeader />
         <div className="p-4 md:p-8 pb-20 md:pb-8">{children}</div>
       </SidebarInset>
-      {isMobile && <BottomNav />}
     </SidebarProvider>
     )
   }
@@ -295,9 +294,6 @@ export default function DashboardLayout({
         <UserDashboardHeader />
         <div className="p-4 md:p-8 pb-20 md:pb-8">{children}</div>
       </SidebarInset>
-      {isMobile && <BottomNav />}
     </SidebarProvider>
   );
 }
-
-    

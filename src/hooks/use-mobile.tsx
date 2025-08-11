@@ -1,44 +1,64 @@
+
 import * as React from "react"
 
 const MOBILE_BREAKPOINT = 768
 
 type DisplayMode = 'auto' | 'mobile' | 'desktop';
 
-// Custom hook to read and write to localStorage
-function useLocalStorage<T>(key: string, initialValue: T) {
-  const [storedValue, setStoredValue] = React.useState<T>(() => {
-    if (typeof window === "undefined") {
-      return initialValue;
-    }
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch (error) {
-      console.log(error);
-      return initialValue;
-    }
-  });
+// Context to provide display mode and its setter
+const DisplayModeContext = React.createContext<{
+  displayMode: DisplayMode;
+  setDisplayMode: React.Dispatch<React.SetStateAction<DisplayMode>>;
+} | undefined>(undefined);
 
-  const setValue = (value: T | ((val: T) => T)) => {
+// Provider component
+export function DisplayModeProvider({ children }: { children: React.ReactNode }) {
+  const [displayMode, setDisplayMode] = React.useState<DisplayMode>('auto');
+
+  // Load from localStorage on mount
+  React.useEffect(() => {
     try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
+      const savedMode = window.localStorage.getItem('displayMode') as DisplayMode;
+      if (savedMode && ['auto', 'mobile', 'desktop'].includes(savedMode)) {
+        setDisplayMode(savedMode);
       }
     } catch (error) {
       console.log(error);
     }
-  };
+  }, []);
 
-  return [storedValue, setValue] as const;
+  // Save to localStorage whenever it changes
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem('displayMode', displayMode);
+    } catch (error) {
+      console.log(error);
+    }
+  }, [displayMode]);
+
+  return (
+    <DisplayModeContext.Provider value={{ displayMode, setDisplayMode }}>
+      {children}
+    </DisplayModeContext.Provider>
+  );
 }
 
+// Hook to use the display mode context
+export function useDisplayMode() {
+  const context = React.useContext(DisplayModeContext);
+  if (context === undefined) {
+    throw new Error('useDisplayMode must be used within a DisplayModeProvider');
+  }
+  return [context.displayMode, context.setDisplayMode] as const;
+}
 
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState(false)
-  const [displayMode] = useLocalStorage<DisplayMode>('displayMode', 'auto');
-
+  const context = React.useContext(DisplayModeContext);
+  if (context === undefined) {
+    throw new Error('useIsMobile must be used within a DisplayModeProvider');
+  }
+  const { displayMode } = context;
+  const [isMobile, setIsMobile] = React.useState(false);
 
   React.useEffect(() => {
     const checkDevice = () => {
@@ -47,21 +67,17 @@ export function useIsMobile() {
       } else if (displayMode === 'desktop') {
         setIsMobile(false);
       } else {
-        setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+        setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
       }
-    }
+    };
 
-    checkDevice()
-    window.addEventListener("resize", checkDevice)
+    checkDevice();
+    window.addEventListener("resize", checkDevice);
 
     return () => {
-      window.removeEventListener("resize", checkDevice)
-    }
-  }, [displayMode])
+      window.removeEventListener("resize", checkDevice);
+    };
+  }, [displayMode]);
 
-  return isMobile
-}
-
-export function useDisplayMode() {
-    return useLocalStorage<DisplayMode>('displayMode', 'auto');
+  return isMobile;
 }
