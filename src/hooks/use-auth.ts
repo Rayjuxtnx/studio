@@ -86,7 +86,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 name: userData.name,
                 role: userData.role,
                 location: userData.location,
-                phone: userData.phone,
+                mobileNumber: userData.phone,
                 status: 'active',
                 createdAt: new Date().toISOString(),
                 walletBalance: 1000,
