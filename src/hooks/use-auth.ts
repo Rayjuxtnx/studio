@@ -5,7 +5,6 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import type { User, UserRole, SellerCategory, Profile, Post } from '@/lib/types';
-import { allUsers as placeholderUsers } from '@/lib/placeholder-data';
 
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -128,7 +127,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem('currentUser');
     setUser(null);
     setAuthState('unauthenticated');
-    router.push('/login');
+    router.push('/');
   };
   
   const updateUser = async (newUserData: Partial<User>) => {
