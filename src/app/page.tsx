@@ -89,7 +89,7 @@ export default function Home() {
       const storedUsers = JSON.parse(localStorage.getItem('users') || '[]');
       setAllUsers(storedUsers);
 
-      const userPosts: Post[] = storedUsers.flatMap((u: User) => (u.posts || []).map(p => ({ ...p, authorId: u.id, authorName: u.business_name || u.name, authorImage: u.image, type: 'post' })));
+      const userPosts: Post[] = storedUsers.flatMap((u: User) => (u.posts || []).map(p => ({ ...p, authorId: u.id, authorName: u.businessName || u.name, authorImage: u.image, type: 'post' })));
 
       const combinedFeed: FeedItem[] = [
         ...products.map(p => ({ ...p, type: p.isAd ? 'announcement' : 'product' } as Product & { type: 'product' | 'announcement' })),
@@ -101,7 +101,7 @@ export default function Home() {
       setAllFeedItems(sorted);
       setDisplayedFeed(sorted);
 
-      const popularProducts = products.filter(p => !p.isAd && p.review_count && p.review_count > 50).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 3);
+      const popularProducts = products.filter(p => !p.isAd && p.reviewCount && p.reviewCount > 50).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 3);
       setTrendingItems(popularProducts);
       
     } catch(e) {
@@ -407,19 +407,29 @@ export default function Home() {
             </Card>
 
             <div className="space-y-6">
-                {displayedFeed.map((item) => {
-                    switch(item.type) {
-                        case 'product':
-                        case 'announcement':
-                            return <GenericPost key={item.id} item={item as Post & { type: 'product' | 'announcement' }} />;
-                        case 'request':
-                            return <RequestPost key={item.id} item={item as PublicRequest} />;
-                        case 'post':
-                            return <GenericPost key={item.id} item={item as Post} />;
-                        default:
-                            return null;
-                    }
-                })}
+                {displayedFeed.length > 0 ? (
+                    displayedFeed.map((item) => {
+                        switch(item.type) {
+                            case 'product':
+                            case 'announcement':
+                                return <GenericPost key={item.id} item={item as Post & { type: 'product' | 'announcement' }} />;
+                            case 'request':
+                                return <RequestPost key={item.id} item={item as PublicRequest} />;
+                            case 'post':
+                                return <GenericPost key={item.id} item={item as Post} />;
+                            default:
+                                return null;
+                        }
+                    })
+                ) : (
+                    <Card>
+                        <CardContent className="p-8 text-center text-muted-foreground">
+                            <Rss className="h-12 w-12 mx-auto mb-4" />
+                            <h3 className="font-semibold text-lg">The feed is currently empty.</h3>
+                            <p className="text-sm">Follow some categories or users to get started!</p>
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </main>
     )
