@@ -122,3 +122,4 @@ Your backend will need to handle several key processes:
 
 This structure provides a robust foundation for the Shop Za Africa application.
 
+
