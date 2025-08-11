@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const checkUser = React.useCallback(async () => {
     try {
       const loggedInUser = localStorage.getItem('currentUser');
-      if (loggedInUser) {
+      if (loggedInUser && loggedInUser !== '[]') {
         setUser(JSON.parse(loggedInUser));
         setAuthState('authenticated');
       } else {
