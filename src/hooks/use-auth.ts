@@ -1,11 +1,11 @@
 
-
 'use client';
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import type { User, UserRole, SellerCategory, Profile } from '@/lib/types';
+import type { User, UserRole, SellerCategory, Profile, Post } from '@/lib/types';
+import { allUsers as placeholderUsers } from '@/lib/placeholder-data';
 
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -24,55 +24,141 @@ type AuthState = {
 
 const AuthContext = React.createContext<AuthState | undefined>(undefined);
 
-const mergeAuthAndProfile = (authUser: any, profile: Profile | null): User => {
-    return {
-        id: authUser.id,
-        email: authUser.email!,
-        role: (authUser.user_metadata?.role as UserRole) || 'buyer',
-        name: authUser.user_metadata?.name || '',
-        image: authUser.user_metadata?.image || authUser.user_metadata?.avatar_url || '',
-        business_name: profile?.business_name || '',
-        ...authUser.user_metadata,
-        ...profile,
-    } as User;
-}
-
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [authState, setAuthState] = React.useState<AuthStatus>('unauthenticated');
+  const [authState, setAuthState] = React.useState<AuthStatus>('loading');
   const [user, setUser] = React.useState<User | null>(null);
   const router = useRouter();
   const { toast } = useToast();
 
   const checkUser = React.useCallback(async () => {
-    // This function will be a no-op as we are removing backend
+    try {
+      const loggedInUser = localStorage.getItem('currentUser');
+      if (loggedInUser) {
+        setUser(JSON.parse(loggedInUser));
+        setAuthState('authenticated');
+      } else {
+        setAuthState('unauthenticated');
+      }
+    } catch (e) {
+      console.error("Auth check failed", e);
+      setAuthState('unauthenticated');
+    }
   }, []);
   
   React.useEffect(() => {
-    // This effect will be a no-op
+    checkUser();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-
   const loginWithPasskey = (passkey: string) => {
-    // No-op
+    if (passkey === '135790') {
+        const adminUser: User = {
+            id: 'admin_user',
+            name: 'Admin',
+            email: 'admin@shopza.africa',
+            role: 'admin',
+            status: 'active',
+            createdAt: new Date().toISOString(),
+        }
+        localStorage.setItem('currentUser', JSON.stringify(adminUser));
+        setUser(adminUser);
+        setAuthState('authenticated');
+        router.push('/dashboard/admin/overview');
+    } else {
+        toast({ title: "Invalid Passkey", variant: "destructive"});
+    }
   };
 
   const login = async (userData: any, isNewUser: boolean = false) => {
-    // No-op
+    try {
+        let allUsers: User[] = JSON.parse(localStorage.getItem('users') || JSON.stringify(placeholderUsers));
+        let currentUser: User | null = null;
+        
+        if (isNewUser) {
+            const existingUser = allUsers.find(u => u.email.toLowerCase() === userData.email.toLowerCase());
+            if (existingUser) {
+                toast({ title: "User Already Exists", description: "An account with this email already exists.", variant: "destructive" });
+                return;
+            }
+            currentUser = {
+                id: `user_${Math.floor(Math.random() * 1000000)}`,
+                email: userData.email,
+                name: userData.name,
+                role: userData.role,
+                location: userData.location,
+                phone: userData.phone,
+                status: 'active',
+                createdAt: new Date().toISOString(),
+                walletBalance: 1000,
+                lendingPackages: [],
+                loans: [],
+                posts: [],
+                notifications: [],
+                following: [],
+            };
+            allUsers.push(currentUser);
+            localStorage.setItem('users', JSON.stringify(allUsers));
+        } else {
+            currentUser = allUsers.find(u => u.email.toLowerCase() === userData.identifier.toLowerCase()) || null;
+            if (!currentUser) {
+                toast({ title: "Login Failed", description: "No user found with that email.", variant: "destructive" });
+                return;
+            }
+        }
+        
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        setUser(currentUser);
+        setAuthState('authenticated');
+        if (isNewUser) {
+            router.push('/welcome/profile');
+        } else {
+             if (currentUser.role === 'admin') {
+                router.push('/dashboard/admin/overview');
+            } else {
+                router.push('/dashboard');
+            }
+        }
+    } catch (e) {
+        console.error("Login/Signup failed", e);
+        toast({ title: "Error", description: "An unexpected error occurred.", variant: "destructive" });
+    }
   };
 
   const logout = async () => {
-    // No-op
+    localStorage.removeItem('currentUser');
     setUser(null);
     setAuthState('unauthenticated');
     router.push('/login');
   };
   
   const updateUser = async (newUserData: Partial<User>) => {
-    // No-op
+    if (!user) return;
+    try {
+      const updatedUser = { ...user, ...newUserData };
+      setUser(updatedUser);
+      localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+      
+      const allUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+      const userIndex = allUsers.findIndex(u => u.id === user.id);
+      if (userIndex > -1) {
+        allUsers[userIndex] = updatedUser;
+        localStorage.setItem('users', JSON.stringify(allUsers));
+      }
+
+    } catch (e) {
+        console.error("Failed to update user", e);
+    }
 };
 
   const toggleFollow = async (targetUserId: string) => {
-    console.warn("Follow functionality is not implemented in frontend-only mode.");
+    if (!user) return;
+    const currentFollowing = user.following || [];
+    const isFollowing = currentFollowing.includes(targetUserId);
+    const newFollowing = isFollowing 
+        ? currentFollowing.filter(id => id !== targetUserId)
+        : [...currentFollowing, targetUserId];
+
+    updateUser({ following: newFollowing });
   };
 
   const value = { authState, isLoggedIn: authState === 'authenticated', login, loginWithPasskey, logout, user, updateUser, toggleFollow, checkUser };

@@ -96,7 +96,7 @@ export default function SellPage() {
         <Card>
           <CardHeader>
             <CardTitle className="font-headline text-3xl">List a New Product</CardTitle>
-            <CardDescription>Fill in the details below. Use our AI assistant to craft the perfect product description!</CardDescription>
+            <CardDescription>Fill in the details below to add a new product to your store.</CardDescription>
           </CardHeader>
           <CardContent>
             <AddProductForm />

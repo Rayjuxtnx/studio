@@ -29,7 +29,7 @@ export default function ProfileSetupPage() {
             router.replace('/login');
         } else {
             setName(user.name || '');
-            setBusinessName(user.business_name || '');
+            setBusinessName(user.businessName || '');
             setImagePreview(user.image || null);
         }
     }, [user, router]);
@@ -57,7 +57,7 @@ export default function ProfileSetupPage() {
 
         await updateUser({ 
             name: name, 
-            business_name: businessName, 
+            businessName: businessName, 
             image: imagePreview || undefined 
         });
         
@@ -66,9 +66,9 @@ export default function ProfileSetupPage() {
             description: 'Your profile information has been saved.',
         });
 
-        if (user?.role === 'seller' && !user.seller_category) {
+        if (user?.role === 'seller' && !user.sellerCategory) {
             router.push('/welcome/seller-category');
-        } else if (user?.role === 'seller' && user.seller_category) {
+        } else if (user?.role === 'seller' && user.sellerCategory) {
              router.push('/dashboard');
         } else if (user?.role === 'shylock' || user?.role === 'affiliate') {
             router.push('/welcome/payouts');

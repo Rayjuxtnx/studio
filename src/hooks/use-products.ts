@@ -3,10 +3,11 @@
 
 import * as React from 'react';
 import type { Product } from '@/lib/types';
+import { allProducts as placeholderProducts } from '@/lib/placeholder-data';
 
 type ProductsState = {
   products: Product[];
-  addProduct: (product: Omit<Product, 'id' | 'createdAt'>) => Promise<void>;
+  addProduct: (product: Product) => Promise<void>;
 };
 
 const ProductsContext = React.createContext<ProductsState | undefined>(undefined);
@@ -14,16 +15,35 @@ const ProductsContext = React.createContext<ProductsState | undefined>(undefined
 export const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
   const [products, setProducts] = React.useState<Product[]>([]);
 
-  const fetchProducts = React.useCallback(async () => {
-      // No-op for frontend-only mode
-    }, []);
-
-  React.useEffect(() => {
-    // No-op for frontend-only mode
+  const fetchProducts = React.useCallback(() => {
+    try {
+      const storedProducts = localStorage.getItem('products');
+      if (storedProducts) {
+        setProducts(JSON.parse(storedProducts));
+      } else {
+        // Initialize with placeholder data if nothing is in storage
+        localStorage.setItem('products', JSON.stringify(placeholderProducts));
+        setProducts(placeholderProducts);
+      }
+    } catch (e) {
+      console.error("Failed to load products from localStorage", e);
+      setProducts(placeholderProducts); // Fallback
+    }
   }, []);
 
-  const addProduct = async (productData: Omit<Product, 'id' | 'createdAt'>) => {
-    // No-op for frontend-only mode
+  React.useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const addProduct = async (productData: Product) => {
+    try {
+      const currentProducts = JSON.parse(localStorage.getItem('products') || '[]');
+      const updatedProducts = [productData, ...currentProducts];
+      localStorage.setItem('products', JSON.stringify(updatedProducts));
+      setProducts(updatedProducts);
+    } catch (e) {
+      console.error("Failed to add product to localStorage", e);
+    }
   };
 
   const value = { products, addProduct };

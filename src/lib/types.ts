@@ -23,17 +23,17 @@ export type Product = {
   category: string;
   'data-ai-hint'?: string;
   negotiable?: boolean;
-  seller_id: string; 
+  sellerId: string; 
   sellerName: string;
   sellerImage?: string; 
   stock?: number;
   status?: 'Active' | 'Inactive' | 'Out of Stock' | 'Pending' | 'Rejected';
   rating?: number;
-  review_count?: number;
+  reviewCount?: number;
   isFeatured?: boolean;
-  created_at?: string; 
+  createdAt?: string; 
   videoUrl?: string;
-  is_ad?: boolean;
+  isAd?: boolean;
 };
 
 export type CartItem = {
@@ -48,7 +48,7 @@ export type Order = {
   subtotal: number;
   status: 'Pending' | 'Shipped' | 'Completed' | 'Cancelled';
   paymentMethod: 'card' | 'mobile_money' | 'loan' | 'virtual';
-  buyer_id: string;
+  buyerId: string;
   buyerName: string;
 };
 
@@ -128,11 +128,11 @@ export type LoanRequest = {
     borrowerId: string;
     borrowerName: string;
     borrowerImage?: string;
-    lender_id: string;
+    lenderId: string;
     packageId: string;
     packageName: string;
-    requestedAmount: number;
     repaymentPeriodDays: number;
+    requestedAmount: number;
     status: 'pending' | 'approved' | 'rejected';
     createdAt: string;
 };
@@ -171,19 +171,19 @@ export type User = {
   role: UserRole;
   status: 'active' | 'frozen';
   image?: string;
-  profile_banner?: string;
+  profileBanner?: string;
   bio?: string;
-  business_name?: string;
+  businessName?: string;
   location?: string;
   contactEmail?: string;
   website?: string;
   businessCatalog?: string[];
   mobileNumber?: string;
-  wallet_balance?: number;
-  virtual_account_number?: string;
+  walletBalance?: number;
+  virtualAccountNumber?: string;
   language?: string;
   currency?: string;
-  created_at?: string;
+  createdAt?: string;
   card?: {
     number: string;
     expiry: string;
@@ -216,10 +216,10 @@ export type User = {
   following?: string[];
   followers?: string[];
   posts?: Post[];
-  lending_packages?: LendingPackage[];
+  lendingPackages?: LendingPackage[];
   loans?: UserLoan[];
   notifications?: Notification[];
-  seller_category?: SellerCategory;
+  sellerCategory?: SellerCategory;
 };
 
 export type PublicRequest = {
@@ -258,13 +258,13 @@ export type Report = {
 
 export type Transaction = {
   id: string;
-  user_id: string;
-  user_name: string;
+  userId: string;
+  userName: string;
   amount: number;
   type: 'Top-up' | 'Withdrawal' | 'Purchase' | 'Transfer';
   status: 'Pending' | 'Completed' | 'Failed';
   method: string;
   date: string;
-  recipient_id?: string;
-  recipient_name?: string;
+  recipientId?: string;
+  recipientName?: string;
 };

@@ -2,7 +2,152 @@
 // In a production environment, this data would be fetched from a database or API.
 
 import type { User, Product, Order, Report, Transaction, PublicRequest, Post, UserLoan, LendingPackage, LoanRequest, Notification } from '@/lib/types';
-import { Briefcase, Building, Clock, Globe, Heart, Users, PackageCheck, XCircle, ShoppingCart } from 'lucide-react';
+import { Briefcase, Building, Clock, Globe, Heart, Users, PackageCheck, XCircle, ShoppingCart, CheckCircle } from 'lucide-react';
+
+
+// --- Sample Users ---
+export const allUsers: User[] = [
+  {
+    id: 'user_1',
+    name: 'Adjoa Creations',
+    email: 'adjoa@example.com',
+    role: 'seller',
+    status: 'active',
+    image: 'https://placehold.co/100x100.png',
+    createdAt: new Date().toISOString(),
+    kyc: { status: 'verified', businessStatus: 'verified' },
+    businessName: 'Adjoa Creations',
+    bio: 'Handcrafted goods from the heart of Ghana. We specialize in authentic Kente cloth and recycled glass beads, celebrating our rich heritage.',
+    location: 'Accra, Ghana',
+    sellerCategory: 'Product Vendor',
+    walletBalance: 15200,
+    subscriptionEndDate: new Date(new Date().setDate(new Date().getDate() + 25)).toISOString(),
+    adSubscriptionEndDate: new Date(new Date().setDate(new Date().getDate() + 15)).toISOString(),
+  },
+  {
+    id: 'user_2',
+    name: 'Yirgacheffe Gold',
+    email: 'yirgacheffe@example.com',
+    role: 'seller',
+    status: 'active',
+    image: 'https://placehold.co/100x100.png',
+    createdAt: new Date().toISOString(),
+    kyc: { status: 'pending' },
+    businessName: 'Yirgacheffe Gold',
+    bio: 'Premium, single-origin organic coffee beans sourced directly from the Yirgacheffe region of Ethiopia. Experience the true taste of Africa.',
+    location: 'Addis Ababa, Ethiopia',
+    sellerCategory: 'Product Vendor',
+    walletBalance: 8500,
+    subscriptionEndDate: new Date(new Date().setDate(new Date().getDate() - 5)).toISOString(), // Expired
+  },
+  {
+    id: 'user_3',
+    name: 'Akinyi Mwangi',
+    email: 'akinyi@example.com',
+    role: 'buyer',
+    status: 'active',
+    image: 'https://placehold.co/100x100.png',
+    createdAt: new Date().toISOString(),
+    walletBalance: 500,
+  },
+   {
+    id: 'user_4',
+    name: 'Kofi Finance',
+    email: 'kofi@example.com',
+    role: 'shylock',
+    status: 'active',
+    image: 'https://placehold.co/100x100.png',
+    createdAt: new Date().toISOString(),
+    kyc: { shylockStatus: 'verified' },
+    businessName: 'Kofi Finance Solutions',
+    bio: 'Providing fast and reliable capital for small businesses and sellers on the platform. Let us help you grow.',
+    location: 'Lagos, Nigeria',
+    walletBalance: 500000,
+    lendingPackages: [
+       {
+            id: 'pkg_kofi_01',
+            lenderId: 'user_4',
+            lenderName: 'Kofi Finance Solutions',
+            packageName: 'Small Business Starter',
+            minAmount: 10000,
+            maxAmount: 100000,
+            interestRate: 12,
+            repaymentPeriodDays: 60,
+            description: 'Ideal for new sellers looking to stock up on inventory.',
+            createdAt: new Date().toISOString()
+        }
+    ]
+  },
+];
+
+// --- Sample Products ---
+export const allProducts: Product[] = [
+    {
+        id: 'prod_1',
+        name: 'Handwoven Kente Scarf',
+        description: 'Vibrant and authentic Kente scarf, handwoven by artisans in Ghana. Made with high-quality silk and cotton threads.',
+        price: 3500,
+        image: 'https://placehold.co/600x400.png',
+        'data-ai-hint': 'kente scarf',
+        category: 'Fashion & Apparel',
+        negotiable: true,
+        sellerId: 'user_1',
+        sellerName: 'Adjoa Creations',
+        stock: 15,
+        status: 'Active',
+        rating: 4.8,
+        reviewCount: 172,
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
+    },
+    {
+        id: 'prod_2',
+        name: 'Organic Yirgacheffe Coffee Beans (1kg)',
+        description: 'Single-origin, medium-roast coffee beans from the Yirgacheffe region of Ethiopia. Features a bright, floral aroma with notes of citrus and berry.',
+        price: 2500,
+        image: 'https://placehold.co/600x400.png',
+        'data-ai-hint': 'coffee beans',
+        category: 'Food & Beverages',
+        sellerId: 'user_2',
+        sellerName: 'Yirgacheffe Gold',
+        stock: 50,
+        status: 'Active',
+        rating: 4.9,
+        reviewCount: 250,
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
+    },
+    {
+        id: 'prod_3',
+        name: 'Recycled Glass Beads Necklace',
+        description: 'Eco-friendly and stylish necklace made from recycled glass beads by the Krobo people of Ghana. Each bead is unique.',
+        price: 1800,
+        image: 'https://placehold.co/600x400.png',
+        'data-ai-hint': 'beaded necklace',
+        category: 'Fashion & Apparel',
+        sellerId: 'user_1',
+        sellerName: 'Adjoa Creations',
+        stock: 30,
+        status: 'Active',
+        rating: 4.7,
+        reviewCount: 88,
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1).toISOString(),
+    },
+    {
+        id: 'prod_4',
+        name: 'Hand-carved Maasai Sculpture',
+        description: 'Intricate wooden sculpture depicting a Maasai warrior, hand-carved from mahogany wood by Kenyan artisans.',
+        price: 7500,
+        image: 'https://placehold.co/600x400.png',
+        'data-ai-hint': 'maasai sculpture',
+        category: 'Home & Decor',
+        sellerId: 'user_2', // Placeholder seller
+        sellerName: 'Yirgacheffe Gold',
+        stock: 5,
+        status: 'Pending',
+        rating: 5.0,
+        reviewCount: 12,
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
+    }
+];
 
 
 // --- src/app/about/page.tsx ---

@@ -46,24 +46,66 @@ export default function AdminListingsPage() {
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
 
-    const fetchData = React.useCallback(async () => {
-        // No-op for frontend-only mode
+    const fetchData = React.useCallback(() => {
+        try {
+            const storedProducts = localStorage.getItem('products');
+            const storedUsers = localStorage.getItem('users');
+            if (storedProducts) {
+                setAllProducts(JSON.parse(storedProducts).sort((a:Product, b:Product) => (a.status === 'Pending' ? -1 : 1)));
+            }
+            if (storedUsers) {
+                setAllUsers(JSON.parse(storedUsers));
+            }
+        } catch (e) {
+            console.error("Failed to load data from localStorage", e);
+        }
     }, []);
     
     React.useEffect(() => {
-        // No-op for frontend-only mode
-    }, []);
+        fetchData();
+    }, [fetchData]);
 
     const updateProductStatus = async (productId: string, newStatus: Product['status']) => {
-        // No-op for frontend-only mode
+        try {
+            const updatedProducts = allProducts.map(p => p.id === productId ? { ...p, status: newStatus } : p);
+            localStorage.setItem('products', JSON.stringify(updatedProducts));
+            fetchData(); // Refetch to update UI
+            toast({
+                title: 'Product Status Updated',
+                description: `The product has been marked as ${newStatus}.`
+            });
+        } catch(e) {
+             toast({ title: 'Error', description: 'Could not update product status.', variant: 'destructive'});
+        }
     };
     
     const deleteProduct = async (productId: string) => {
-        // No-op for frontend-only mode
+         try {
+            const updatedProducts = allProducts.filter(p => p.id !== productId);
+            localStorage.setItem('products', JSON.stringify(updatedProducts));
+            fetchData(); // Refetch to update UI
+            toast({
+                title: 'Product Deleted',
+                description: `The product has been permanently removed.`
+            });
+        } catch(e) {
+             toast({ title: 'Error', description: 'Could not delete product.', variant: 'destructive'});
+        }
     };
 
     const toggleFeatured = async (productId: string) => {
-        // No-op for frontend-only mode
+        try {
+            const updatedProducts = allProducts.map(p => p.id === productId ? { ...p, isFeatured: !p.isFeatured } : p);
+            localStorage.setItem('products', JSON.stringify(updatedProducts));
+            fetchData(); // Refetch to update UI
+            const product = updatedProducts.find(p => p.id === productId);
+            toast({
+                title: product?.isFeatured ? 'Product Featured' : 'Product Un-featured',
+                description: `The product is now ${product?.isFeatured ? 'featured on the homepage' : 'no longer featured'}.`
+            });
+        } catch (e) {
+             toast({ title: 'Error', description: 'Could not update featured status.', variant: 'destructive'});
+        }
     };
 
     const filteredProducts = allProducts.filter(product => 
@@ -78,7 +120,7 @@ export default function AdminListingsPage() {
         <div className="space-y-4 md:hidden">
             {listings.length > 0 ? (
                 listings.map((product) => {
-                    const seller = allUsers.find(u => u.id === product.seller_id);
+                    const seller = allUsers.find(u => u.id === product.sellerId);
                     return (
                         <Card key={product.id}>
                             <CardContent className="p-4 flex gap-4">
@@ -129,7 +171,7 @@ export default function AdminListingsPage() {
             <TableBody>
                 {listings.length > 0 ? (
                     listings.map((product) => {
-                        const seller = allUsers.find(u => u.id === product.seller_id);
+                        const seller = allUsers.find(u => u.id === product.sellerId);
                         return (
                             <TableRow key={product.id}>
                                 <TableCell className="flex items-center gap-4">
@@ -163,7 +205,7 @@ export default function AdminListingsPage() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem asChild>
-                                                <Link href={`/seller/${product.seller_id}`} target="_blank">
+                                                <Link href={`/seller/${product.sellerId}`} target="_blank">
                                                     <Eye className="mr-2 h-4 w-4" /> View Seller Profile
                                                 </Link>
                                             </DropdownMenuItem>
@@ -255,11 +297,11 @@ export default function AdminListingsPage() {
                     </div>
                 </div>
                 <TabsContent value="pending" className="mt-0">
-                     <div className="md:hidden"><ListingsTable listings={pendingListings} /></div>
+                     <div className="md:hidden p-4"><ListingsTable listings={pendingListings} /></div>
                      <div className="hidden md:block"><DesktopListingsTable listings={pendingListings} /></div>
                 </TabsContent>
                 <TabsContent value="all" className="mt-0">
-                    <div className="md:hidden"><ListingsTable listings={filteredProducts} /></div>
+                    <div className="md:hidden p-4"><ListingsTable listings={filteredProducts} /></div>
                      <div className="hidden md:block"><DesktopListingsTable listings={filteredProducts} /></div>
                 </TabsContent>
             </Tabs>

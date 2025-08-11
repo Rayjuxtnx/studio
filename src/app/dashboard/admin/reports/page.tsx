@@ -12,7 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Report } from '@/lib/types';
-import { createClient } from '@/lib/supabase/client';
 
 const statusVariantMap: { [key: string]: 'secondary' | 'default' } = {
   Pending: 'secondary',
@@ -28,19 +27,19 @@ const typeIconMap: { [key: string]: React.ElementType } = {
 
 export default function AdminReportsPage() {
   const { toast } = useToast();
-  const supabase = createClient();
   const [reports, setReports] = React.useState<Report[]>([]);
 
   const loadReports = React.useCallback(async () => {
     try {
-      const { data, error } = await supabase.from('reports').select('*').order('date', { ascending: false });
-      if (error) throw error;
-      setReports(data as Report[]);
+      const storedReports = localStorage.getItem('reports');
+      if (storedReports) {
+          setReports(JSON.parse(storedReports).sort((a: Report,b: Report) => new Date(b.date).getTime() - new Date(a.date).getTime()));
+      }
     } catch (error) {
       console.error("Failed to load reports", error);
       toast({ title: "Error", description: "Could not fetch reports."});
     }
-  }, [supabase, toast]);
+  }, [toast]);
 
   React.useEffect(() => {
     loadReports();
@@ -67,9 +66,9 @@ export default function AdminReportsPage() {
               <TableRow key={report.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    {report.target_image ? (
+                    {report.targetImage ? (
                       <Avatar>
-                        <AvatarImage src={report.target_image} />
+                        <AvatarImage src={report.targetImage} />
                         <AvatarFallback>
                           <Icon className="h-4 w-4" />
                         </AvatarFallback>
@@ -80,13 +79,13 @@ export default function AdminReportsPage() {
                       </div>
                     )}
                     <div>
-                      <p className="font-medium">{report.target_name}</p>
+                      <p className="font-medium">{report.targetName}</p>
                       <p className="text-xs text-muted-foreground">{report.type}</p>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>{report.reason}</TableCell>
-                <TableCell>{report.reporter_name}</TableCell>
+                <TableCell>{report.reporterName}</TableCell>
                 <TableCell>{new Date(report.date).toLocaleDateString()}</TableCell>
                 <TableCell>
                   <Badge variant={statusVariantMap[report.status]}>{report.status}</Badge>

@@ -38,12 +38,11 @@ import { isAfter } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { createClient } from '@/lib/supabase/client';
 
 
 export default function AdminUsersPage() {
     const { toast } = useToast();
-    const { user: adminUser } = useAuth();
+    const { user: adminUser, login: createNewUser } = useAuth();
     const router = useRouter();
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [searchTerm, setSearchTerm] = React.useState('');
@@ -55,21 +54,19 @@ export default function AdminUsersPage() {
     const [newUserEmail, setNewUserEmail] = React.useState('');
     const [newUserPassword, setNewUserPassword] = React.useState('');
     const [newUserRole, setNewUserRole] = React.useState<UserRole>('buyer');
-    const supabase = createClient();
 
 
     const fetchUsers = React.useCallback(async () => {
         try {
-            const { data, error } = await supabase.from('users').select('*').neq('role', 'admin');
-            if (error) throw error;
-            if (data) {
-                setAllUsers(data as User[]);
+            const storedUsers = localStorage.getItem('users');
+            if (storedUsers) {
+                setAllUsers(JSON.parse(storedUsers).filter((u: User) => u.role !== 'admin'));
             }
         } catch (error) {
-            console.error("Failed to load users from supabase", error);
+            console.error("Failed to load users from localStorage", error);
             toast({ title: "Error fetching users", variant: "destructive" });
         }
-    }, [supabase, toast]);
+    }, [toast]);
     
     React.useEffect(() => {
         fetchUsers();
@@ -83,88 +80,84 @@ export default function AdminUsersPage() {
             return;
         }
 
-        const { data, error } = await supabase.auth.signUp({
-            email: newUserEmail,
-            password: newUserPassword,
-            options: {
-                data: {
-                    name: newUserName,
-                    role: newUserRole,
-                }
-            }
-        });
-
-        if (error) {
-            toast({ title: "User creation failed", description: error.message, variant: 'destructive'});
-            return;
-        }
-
-        if (data.user) {
-            await fetchUsers();
+        try {
+            createNewUser({
+                email: newUserEmail,
+                password: newUserPassword,
+                name: newUserName,
+                role: newUserRole,
+            }, true);
+            
+            await fetchUsers(); // Refetch users after creation
             toast({ title: "User Created!", description: `${newUserName} has been added to the system.` });
             setIsAddUserDialogOpen(false);
             setNewUserName('');
             setNewUserEmail('');
             setNewUserPassword('');
             setNewUserRole('buyer');
+
+        } catch (error: any) {
+             toast({ title: "User creation failed", description: error.message, variant: 'destructive'});
         }
     }
 
     const handleDeleteUser = async (userId: string) => {
-        const { error } = await supabase.rpc('delete_user', { user_id_to_delete: userId });
-
-        if (error) {
-            toast({ title: "Error deleting user", description: error.message, variant: "destructive" });
-        } else {
-            toast({ title: "User Deleted", description: "The user has been removed from the system." });
+        try {
+            const currentUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const updatedUsers = currentUsers.filter(u => u.id !== userId);
+            localStorage.setItem('users', JSON.stringify(updatedUsers));
             await fetchUsers();
+            toast({ title: "User Deleted", description: "The user has been removed from the system." });
+        } catch (error) {
+            toast({ title: "Error deleting user", variant: "destructive" });
         }
     };
     
     const handleKycAction = async (userId: string, newStatus: 'verified' | 'rejected') => {
-        const { data, error } = await supabase
-            .from('users')
-            .update({ kyc: { status: newStatus } } as any) // Using any to bypass strict type checking for partial JSONB update
-            .eq('id', userId)
-            .select()
-            .single();
-        
-        if (error) {
-            toast({ title: 'Error updating KYC', description: error.message, variant: 'destructive' });
-        } else if (data) {
+        try {
+            const currentUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const updatedUsers = currentUsers.map(u => 
+                u.id === userId ? { ...u, kyc: { ...u.kyc, status: newStatus } } : u
+            );
+            localStorage.setItem('users', JSON.stringify(updatedUsers));
             await fetchUsers();
-            toast({ title: `User KYC ${newStatus}`, description: `${(data as User).name}'s KYC status has been updated.` });
+            const user = updatedUsers.find(u => u.id === userId);
+            toast({ title: `User KYC ${newStatus}`, description: `${user?.name}'s KYC status has been updated.` });
+        } catch (error) {
+            toast({ title: 'Error updating KYC', variant: 'destructive' });
         }
     };
     
     const handleBusinessKycAction = async (userId: string, newStatus: 'verified' | 'rejected') => {
         const user = allUsers.find(u => u.id === userId);
         if (user) {
-             const updatedKyc = { ...user.kyc, businessStatus: newStatus };
-             const { data, error } = await supabase.from('users').update({ kyc: updatedKyc }).eq('id', userId);
-             if (error) {
+             try {
+                const currentUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+                const updatedUsers = currentUsers.map(u => 
+                    u.id === userId ? { ...u, kyc: { ...u.kyc, businessStatus: newStatus } } : u
+                );
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
+                await fetchUsers();
+                toast({ title: `Business KYC ${newStatus}`, description: `${user.name}'s business KYC has been updated.`});
+             } catch (error) {
                  toast({ title: 'Error updating Business KYC', variant: 'destructive' });
-             } else {
-                 await fetchUsers();
-                 toast({ title: `Business KYC ${newStatus}`, description: `${user.name}'s business KYC has been updated.`});
              }
         }
     };
 
 
     const handleFreezeAction = async (userId: string, newStatus: 'active' | 'frozen') => {
-        const { data, error } = await supabase
-            .from('users')
-            .update({ status: newStatus })
-            .eq('id', userId)
-            .select()
-            .single();
-        
-        if (error) {
-             toast({ title: 'Error updating user status', description: error.message, variant: 'destructive' });
-        } else if (data) {
+         try {
+            const currentUsers: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+            const updatedUsers = currentUsers.map(u => 
+                u.id === userId ? { ...u, status: newStatus } : u
+            );
+            localStorage.setItem('users', JSON.stringify(updatedUsers));
             await fetchUsers();
-            toast({ title: `User Account ${newStatus}`, description: `${(data as User).name}'s account has been ${newStatus}.`});
+            const user = updatedUsers.find(u => u.id === userId);
+            toast({ title: `User Account ${newStatus}`, description: `${user?.name}'s account has been ${newStatus}.`});
+        } catch (error) {
+            toast({ title: 'Error updating user status', variant: 'destructive' });
         }
     };
 
@@ -435,7 +428,7 @@ export default function AdminUsersPage() {
                     </div>
                 </div>
                 <TabsContent value="all" className="mt-0">
-                    <UserTable users={filteredUsers} />
+                    <div className="md:hidden p-4"><UserTable users={filteredUsers} /></div>
                     <div className="hidden md:block">
                         <UserDesktopTable users={filteredUsers} />
                     </div>

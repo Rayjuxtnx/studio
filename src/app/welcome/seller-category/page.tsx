@@ -49,7 +49,7 @@ export default function SellerCategoryPage() {
             return;
         }
 
-        updateUser({ seller_category: selectedCategory });
+        updateUser({ sellerCategory: selectedCategory });
 
         toast({
             title: 'Category Saved!',

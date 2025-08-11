@@ -18,20 +18,45 @@ export const RequestsProvider = ({ children }: { children: React.ReactNode }) =>
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const fetchRequests = React.useCallback(async () => {
-      // No-op for frontend-only mode
-    }, []);
+  const fetchRequests = React.useCallback(() => {
+    try {
+      const storedRequests = localStorage.getItem('requests');
+      if (storedRequests) {
+        setRequests(JSON.parse(storedRequests));
+      }
+    } catch (e) {
+      console.error("Failed to load requests from localStorage", e);
+    }
+  }, []);
 
   React.useEffect(() => {
-    // No-op for frontend-only mode
-  }, []);
+    fetchRequests();
+  }, [fetchRequests]);
 
   const addRequest = async (requestData: Omit<PublicRequest, 'id' | 'createdAt' | 'requester'>) => {
     if (!user) {
-        toast({ title: 'Please log in', description: 'This is a demo. Login functionality is not implemented.', variant: 'destructive'});
+        toast({ title: 'Please log in', description: 'You must be logged in to post a request.', variant: 'destructive'});
         return;
     }
-    // No-op for frontend-only mode
+
+    try {
+        const currentRequests: PublicRequest[] = JSON.parse(localStorage.getItem('requests') || '[]');
+        const newRequest: PublicRequest = {
+            id: `req_${Date.now()}`,
+            createdAt: new Date().toISOString(),
+            requester: {
+                id: user.id,
+                name: user.name,
+                image: user.image
+            },
+            ...requestData
+        };
+        const updatedRequests = [newRequest, ...currentRequests];
+        localStorage.setItem('requests', JSON.stringify(updatedRequests));
+        setRequests(updatedRequests);
+    } catch (e) {
+        console.error("Failed to add request to localStorage", e);
+    }
   };
   
   const value = { requests, addRequest };

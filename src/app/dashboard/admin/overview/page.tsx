@@ -13,10 +13,8 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { createClient } from '@/lib/supabase/client';
 
 export default function AdminOverviewPage() {
-    const supabase = createClient();
     const [stats, setStats] = React.useState({
         totalRevenue: 0,
         subscriptions: 0,
@@ -32,25 +30,20 @@ export default function AdminOverviewPage() {
     React.useEffect(() => {
         const fetchData = async () => {
             try {
-                const { data: users, error: usersError } = await supabase.from('users').select('*');
-                if (usersError) throw usersError;
-                
-                const { data: orders, error: ordersError } = await supabase.from('orders').select('*');
-                if (ordersError) throw ordersError;
-
-                const { data: reports, error: reportsError } = await supabase.from('reports').select('*', { count: 'exact' }).eq('status', 'Pending');
-                if (reportsError) throw reportsError;
+                const users: User[] = JSON.parse(localStorage.getItem('users') || '[]');
+                const orders: Order[] = JSON.parse(localStorage.getItem('orders') || '[]');
+                const reports: Report[] = JSON.parse(localStorage.getItem('reports') || '[]');
 
                 const totalRevenue = orders.reduce((sum, order) => sum + order.subtotal, 0);
-                const subscriptions = (users.filter(u => u.subscription_end_date).length * 500); // Assuming 500 KES per sub
+                const subscriptions = (users.filter(u => u.subscriptionEndDate).length * 500); // Assuming 500 KES per sub
                 
                 setStats({
                     totalRevenue,
                     subscriptions,
                     totalUsers: users.length,
                     pendingVerifications: users.filter(u => u.kyc?.status === 'pending').length,
-                    reportedListings: reports.filter(r => r.type === 'Listing' || r.type === 'Product').length,
-                    flaggedUsers: reports.filter(r => r.type === 'User').length,
+                    reportedListings: reports.filter(r => (r.type === 'Listing' || r.type === 'Product') && r.status === 'Pending').length,
+                    flaggedUsers: reports.filter(r => r.type === 'User' && r.status === 'Pending').length,
                 });
 
                 setRecentSales(orders.slice(0, 5));
@@ -74,11 +67,11 @@ export default function AdminOverviewPage() {
                 setSalesData(weeklySales);
 
             } catch (error) {
-                console.error("Failed to load admin data from supabase", error);
+                console.error("Failed to load admin data from localStorage", error);
             }
         }
         fetchData();
-    }, [supabase]);
+    }, []);
 
     const chartConfig = {
         total: {
