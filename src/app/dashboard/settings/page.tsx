@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
-import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon, LayoutDashboard, Package, HandCoins, Heart, Undo2, AreaChart, Medal, Users as UsersIcon, Megaphone, Link as LinkIcon, ShoppingBag, Settings as SettingsIcon, Home, ChevronRight, Calendar, Share2, QrCode, Download } from 'lucide-react';
+import { User, Moon, Sun, MonitorSmartphone, CreditCard, Phone, MapPin, Mail, Smartphone as SmartphoneIcon, Banknote, Fingerprint, LifeBuoy, MessageSquare, Wallet, Camera, FileUp, Library, SignalZero, CheckCircle, Clock, FileImage, Trash2, Eye, Building2, Globe, Shield, Briefcase, Image as ImageIcon, LayoutDashboard, Package, HandCoins, Heart, Undo2, AreaChart, Medal, Users as UsersIcon, Megaphone, Link as LinkIcon, ShoppingBag, Settings as SettingsIcon, Home, ChevronRight, Calendar, Share2, QrCode, Download, Tablet, Laptop, Smartphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { FormDescription } from '@/components/ui/form';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useIsMobile, useDisplayMode } from '@/hooks/use-mobile';
 import Link from 'next/link';
 import type { UserRole } from '@/lib/types';
 import { currencies } from '@/lib/currencies';
@@ -38,6 +38,7 @@ export default function SettingsPage() {
     const router = useRouter();
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
+    const [displayMode, setDisplayMode] = useDisplayMode();
     const { isDataSaver, setIsDataSaver } = useDataSaver();
     const isMobile = useIsMobile();
 
@@ -821,7 +822,7 @@ export default function SettingsPage() {
                                 <Tabs defaultValue="mobile_money">
                                     <TabsList className="grid w-full grid-cols-3">
                                         <TabsTrigger value="mobile_money">
-                                            <Smartphone className="h-4 w-4 mr-2" />
+                                            <SmartphoneIcon className="h-4 w-4 mr-2" />
                                             Mobile Money
                                         </TabsTrigger>
                                         <TabsTrigger value="paypal">
@@ -947,7 +948,7 @@ export default function SettingsPage() {
                                         Card
                                     </TabsTrigger>
                                     <TabsTrigger value="mobile_money">
-                                        <Smartphone className="h-4 w-4 mr-2" />
+                                        <SmartphoneIcon className="h-4 w-4 mr-2" />
                                         Mobile Money
                                     </TabsTrigger>
                                 </TabsList>
@@ -1006,28 +1007,39 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
 
-                    {/* Data Saver */}
+                    {/* App Settings */}
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <SignalZero className="h-5 w-5" />
-                                Data Saver
-                            </CardTitle>
-                            <CardDescription>Reduce data usage on slower connections.</CardDescription>
+                             <CardTitle>App Settings</CardTitle>
                         </CardHeader>
-                        <CardContent>
-                                <div className="flex items-center justify-between rounded-lg border p-4">
+                        <CardContent className="space-y-4">
+                           <div className="space-y-2">
+                                <Label>Display Mode</Label>
+                                <RadioGroup value={displayMode} onValueChange={(v) => setDisplayMode(v as any)} className="grid grid-cols-3 gap-2">
+                                    <Label htmlFor="auto-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                                        <RadioGroupItem value="auto" id="auto-mode" className="sr-only" />
+                                        <Tablet className="mb-2 h-6 w-6" />
+                                        Auto
+                                    </Label>
+                                    <Label htmlFor="desktop-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                                        <RadioGroupItem value="desktop" id="desktop-mode" className="sr-only" />
+                                        <Laptop className="mb-2 h-6 w-6" />
+                                        Desktop
+                                    </Label>
+                                     <Label htmlFor="mobile-mode" className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                                        <RadioGroupItem value="mobile" id="mobile-mode" className="sr-only" />
+                                        <Smartphone className="mb-2 h-6 w-6" />
+                                        Mobile
+                                    </Label>
+                                </RadioGroup>
+                                <FormDescription>Force a specific layout for testing.</FormDescription>
+                           </div>
+                           <div className="flex items-center justify-between rounded-lg border p-4">
                                 <div className="space-y-0.5">
-                                <Label className="text-base" htmlFor="data-saver-switch">Lite Mode</Label>
-                                <p className="text-sm text-muted-foreground">
-                                    Disables loading of all images to save data.
-                                </p>
+                                    <Label className="text-base" htmlFor="data-saver-switch">Lite Mode</Label>
+                                    <p className="text-sm text-muted-foreground">Disables loading of all images.</p>
                                 </div>
-                                <Switch
-                                    id="data-saver-switch"
-                                    checked={isDataSaver}
-                                    onCheckedChange={setIsDataSaver}
-                                />
+                                <Switch id="data-saver-switch" checked={isDataSaver} onCheckedChange={setIsDataSaver} />
                             </div>
                         </CardContent>
                     </Card>
@@ -1043,7 +1055,7 @@ export default function SettingsPage() {
                                 <div>
                                     <Label htmlFor="light" className="cursor-pointer">
                                         <RadioGroupItem value="light" id="light" className="sr-only" />
-                                        <div className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary">
+                                        <div className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
                                             <Sun className="mb-3 h-6 w-6" />
                                             Light
                                         </div>
@@ -1052,7 +1064,7 @@ export default function SettingsPage() {
                                  <div>
                                     <Label htmlFor="dark" className="cursor-pointer">
                                         <RadioGroupItem value="dark" id="dark" className="sr-only" />
-                                        <div className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary">
+                                        <div className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
                                             <Moon className="mb-3 h-6 w-6" />
                                             Dark
                                         </div>
@@ -1061,7 +1073,7 @@ export default function SettingsPage() {
                                  <div>
                                     <Label htmlFor="system" className="cursor-pointer">
                                         <RadioGroupItem value="system" id="system" className="sr-only" />
-                                        <div className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary">
+                                        <div className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
                                             <MonitorSmartphone className="mb-3 h-6 w-6" />
                                             System
                                         </div>
