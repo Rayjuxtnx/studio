@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { CreditCard, Mail, Phone, Smartphone, User, Camera, FileUp, Library, CheckCircle, Clock, Trash2, Eye, Building2, Globe, Shield, Briefcase, ImageIcon, Share2, Download, Tablet, Laptop, Link as LinkIcon } from 'lucide-react';
+import { CreditCard, Mail, Phone, Smartphone, User, Camera, FileUp, Library, CheckCircle, Clock, Trash2, Eye, Building2, Globe, Shield, Briefcase, ImageIcon, Share2, Download, Tablet, Laptop, Link as LinkIcon, Banknote } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDisplayMode } from '@/hooks/use-mobile';
@@ -26,6 +26,7 @@ import { useTheme } from 'next-themes';
 import { currencies } from '@/lib/currencies';
 import { mvpLanguages } from '@/lib/languages';
 import QRCode from 'qrcode.react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 export default function SettingsPage() {
