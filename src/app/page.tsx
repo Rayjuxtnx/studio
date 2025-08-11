@@ -8,7 +8,7 @@ import { useProducts } from '@/hooks/use-products';
 import * as React from 'react';
 import type { Product, User, PublicRequest, Post, PostComment, PostLike } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageCircle, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins, Image as ImageIcon, Facebook, Twitter, Link as LinkIcon, Briefcase, Building2 } from 'lucide-react';
+import { HeartPulse, MapPin, Search, Rss, Star, User as UserIcon, Tag, HelpCircle, Settings, Package, ThumbsUp, MessageSquare, Share2, PlusCircle, ArrowUp, Megaphone, Paperclip, Calendar, ChevronDown, Wallet, Annoyed, CheckCircle, Video, HandCoins, Image as ImageIcon, Facebook, Twitter, Link as LinkIcon, Briefcase, Building2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { useRequests } from '@/hooks/use-requests';
